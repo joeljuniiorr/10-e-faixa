@@ -20,6 +20,7 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { InvitePage } from './pages/InvitePage'
 import { RankingsPage } from './pages/RankingsPage'
 import { AppNoticeBanner } from './components/AppNoticeBanner'
+import { BrandLogo } from './components/BrandLogo'
 import { useAppNotice } from './hooks/useAppNotice'
 import { supabaseErrorMessage } from './utils/supabaseErrorMessage'
 import { invitePathPattern, loginPath, passwordResetPath } from './lib/authRoutes'
@@ -33,6 +34,7 @@ import {
   getNextRoundDate,
 } from './utils/roundDate'
 import './App.css'
+import './styles/brand.css'
 import type {
   AuthenticatedGroupMembership,
   AuthenticatedPlayer,
@@ -1025,7 +1027,12 @@ function protect(element: ReactElement) {
 return (
   <main className="app">
     <header className="app-header">
-      <span className="brand">10 e Faixa</span>
+      <Link className="brand" to="/" aria-label="10 e Faixa, início">
+        <BrandLogo size={36} />
+        <span className="brand__name">
+          10 <span className="brand__e">e</span> Faixa
+        </span>
+      </Link>
 
       {authenticatedPlayer && (
         <Link

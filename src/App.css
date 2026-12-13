@@ -24,7 +24,7 @@
   height: 42px;
   border: 0;
   border-radius: 50%;
-  background: #222b25;
+  background: var(--ink);
   color: #ffffff;
   font-weight: 700;
   cursor: pointer;
@@ -43,12 +43,12 @@
 
 .welcome p:last-child {
   margin: 0;
-  color: #647067;
+  color: var(--text-muted);
 }
 
 .eyebrow {
   margin: 0;
-  color: #268c4b;
+  color: var(--brand);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -57,10 +57,10 @@
 
 .match-card,
 .summary-card {
-  border: 1px solid #e3e8e4;
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #ffffff;
-  box-shadow: 0 10px 32px rgb(25 44 31 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .match-card {
@@ -83,7 +83,7 @@
 
 .status {
   display: inline-block;
-  color: #268c4b;
+  color: var(--brand);
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -91,14 +91,14 @@
 .match-time {
   padding: 8px 10px;
   border-radius: 10px;
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
   font-weight: 800;
 }
 
 .deadline {
   margin: 18px 0 22px;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.5;
 }
@@ -118,15 +118,15 @@
 }
 
 .confirmation-button--inside {
-  border: 1px solid #268c4b;
-  background: #268c4b;
+  border: 1px solid var(--brand);
+  background: var(--brand);
   color: #ffffff;
 }
 
 .confirmation-button--outside {
-  border: 1px solid #dce2dd;
+  border: 1px solid var(--line-strong);
   background: #ffffff;
-  color: #344039;
+  color: var(--text-2);
 }
 
 .summary-card {
@@ -135,7 +135,7 @@
 }
 
 .section-heading > span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.8125rem;
 }
 
@@ -149,7 +149,7 @@
 .summary-item {
   padding: 14px 8px;
   border-radius: 14px;
-  background: #f3f6f4;
+  background: var(--surface-muted);
   text-align: center;
 }
 
@@ -164,7 +164,7 @@
 
 .summary-item span {
   margin-top: 4px;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
 }
 
@@ -190,15 +190,15 @@
 }
 
 .confirmation-button--outside.confirmation-button--selected {
-  border-color: #344039;
-  background: #344039;
+  border-color: var(--text-2);
+  background: var(--text-2);
   color: #ffffff;
 }
 
 .confirmation-feedback {
   min-height: 21px;
   margin: 14px 0 0;
-  color: #344039;
+  color: var(--text-2);
   font-size: 0.8125rem;
   font-weight: 700;
   text-align: center;
@@ -207,10 +207,10 @@
 .players-card {
   margin-top: 18px;
   padding: 22px;
-  border: 1px solid #e3e8e4;
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #ffffff;
-  box-shadow: 0 10px 32px rgb(25 44 31 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .players-list {
@@ -228,7 +228,7 @@
   gap: 16px;
   min-height: 64px;
   padding: 10px 0;
-  border-bottom: 1px solid #edf0ed;
+  border-bottom: 1px solid var(--surface-muted);
 }
 
 .player-link {
@@ -242,7 +242,7 @@
 }
 
 .player-link:hover .player-information strong {
-  color: #1d753d;
+  color: var(--brand-strong);
 }
 
 .player-item:last-child {
@@ -263,8 +263,8 @@
   height: 40px;
   place-items: center;
   border-radius: 50%;
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
   font-size: 0.875rem;
   font-weight: 800;
 }
@@ -296,8 +296,8 @@
 }
 
 .confirmation-badge--inside {
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
 }
 
 .confirmation-badge--outside {
@@ -329,7 +329,7 @@
 
 .page-heading > p:last-child {
   margin: 0;
-  color: #647067;
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
@@ -351,7 +351,7 @@
   margin: 0 auto;
   padding: 6px;
 
-  border: 1px solid #e3e8e4;
+  border: 1px solid var(--line);
   border-radius: 18px;
 
   background: rgb(255 255 255 / 94%);
@@ -365,7 +365,7 @@
 
   border-radius: 13px;
 
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
@@ -376,21 +376,21 @@
 }
 
 .bottom-navigation__link--active {
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
 }
 
 .back-link {
   display: inline-block;
   margin-bottom: 28px;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
 }
 
 .back-link:hover {
-  color: #1d753d;
+  color: var(--brand-strong);
 }
 
 .player-profile {
@@ -407,8 +407,8 @@
   height: 72px;
   place-items: center;
   border-radius: 50%;
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
   font-size: 1.5rem;
   font-weight: 800;
 }
@@ -422,16 +422,16 @@
 
 .player-profile > div > p:last-child {
   margin: 0;
-  color: #647067;
+  color: var(--text-muted);
 }
 
 .profile-card {
   margin-top: 16px;
   padding: 22px;
-  border: 1px solid #e3e8e4;
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #ffffff;
-  box-shadow: 0 10px 32px rgb(25 44 31 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .profile-card h2 {
@@ -447,12 +447,12 @@
 }
 
 .profile-information-row span {
-  color: #647067;
+  color: var(--text-muted);
 }
 
 .profile-placeholder {
   margin: 16px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -467,7 +467,7 @@
 .profile-stat-item {
   padding: 14px 10px;
   border-radius: 14px;
-  background: #f3f6f4;
+  background: var(--surface-muted);
   text-align: center;
 }
 
@@ -477,7 +477,7 @@
 }
 
 .profile-stat-item span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -502,7 +502,7 @@
 
 .profile-stats-note {
   margin: 14px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.8125rem;
   line-height: 1.5;
 }
@@ -516,16 +516,16 @@
 }
 
 .empty-state p {
-  color: #647067;
+  color: var(--text-muted);
 }
 
 .games-round-card,
 .games-empty-card {
   padding: 22px;
-  border: 1px solid #e3e8e4;
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #ffffff;
-  box-shadow: 0 10px 32px rgb(25 44 31 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .games-round-card {
@@ -542,7 +542,7 @@
 
 .games-round-card div > p:last-child {
   margin: 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
 }
 
@@ -555,8 +555,8 @@
 }
 
 .results-status--open {
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
 }
 
 .results-status--waiting {
@@ -575,7 +575,7 @@
 
 .games-empty-card p {
   margin: 10px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -586,7 +586,7 @@
   margin-top: 20px;
   border: 0;
   border-radius: 14px;
-  background: #268c4b;
+  background: var(--brand);
   color: #ffffff;
   font-size: 0.9375rem;
   font-weight: 800;
@@ -608,18 +608,18 @@
 
 .team-lineup-card {
   overflow: hidden;
-  border: 1px solid #e3e8e4;
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #ffffff;
-  box-shadow: 0 10px 32px rgb(25 44 31 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .team-lineup-card--blue {
-  border-top: 4px solid #2563eb;
+  border-top: 4px solid var(--team-blue);
 }
 
 .team-lineup-card--black {
-  border-top: 4px solid #222b25;
+  border-top: 4px solid var(--ink);
 }
 
 .team-lineup-card__header {
@@ -636,7 +636,7 @@
 }
 
 .team-lineup-card__header > span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
 }
 
@@ -652,7 +652,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 58px;
-  border-top: 1px solid #edf0ed;
+  border-top: 1px solid var(--surface-muted);
 }
 
 .team-lineup-player__information {
@@ -678,8 +678,8 @@
 }
 
 .position-badge--line {
-  background: #f3f6f4;
-  color: #647067;
+  background: var(--surface-muted);
+  color: var(--text-muted);
 }
 
 .position-badge--reserve {
@@ -688,8 +688,8 @@
 }
 
 .position-badge--goalkeeper {
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
 }
 
 .versus-divider {
@@ -704,7 +704,7 @@
   height: 34px;
   place-items: center;
   border-radius: 50%;
-  background: #18201b;
+  background: var(--text);
   color: #ffffff;
   font-weight: 800;
 }
@@ -712,7 +712,7 @@
 .lineup-edit-button {
   border: 0;
   background: transparent;
-  color: #1d753d;
+  color: var(--brand-strong);
   font-size: 0.8125rem;
   font-weight: 800;
   cursor: pointer;
@@ -722,12 +722,12 @@
   margin-bottom: 16px;
   padding: 16px;
   border-radius: 16px;
-  background: #ecf8ef;
+  background: var(--brand-soft);
 }
 
 .lineup-edit-panel p {
   margin: 0;
-  color: #344039;
+  color: var(--text-2);
   font-size: 0.8125rem;
   line-height: 1.5;
 }
@@ -735,7 +735,7 @@
 .lineup-edit-panel strong {
   display: block;
   margin-top: 8px;
-  color: #1d753d;
+  color: var(--brand-strong);
   font-size: 0.75rem;
 }
 
@@ -777,24 +777,24 @@
 .team-lineup-player__button--selected {
   padding: 0 8px;
   border-radius: 12px;
-  background: #ecf8ef;
-  outline: 2px solid #268c4b;
+  background: var(--brand-soft);
+  outline: 2px solid var(--brand);
 } 
 
 .round-result-card {
   margin-top: 16px;
   padding: 22px;
-  border: 1px solid #e3e8e4;
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #ffffff;
-  box-shadow: 0 10px 32px rgb(25 44 31 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .round-result-status {
   padding: 6px 8px;
   border-radius: 999px;
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
   font-size: 0.6875rem;
   font-weight: 800;
 }
@@ -802,7 +802,7 @@
 .round-result-waiting p,
 .round-result-empty p {
   margin: 18px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -829,7 +829,7 @@
 }
 
 .round-score__team span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -848,7 +848,7 @@
 .round-score__result {
   grid-column: 1 / -1;
   margin: 6px 0 0;
-  color: #1d753d;
+  color: var(--brand-strong);
   font-size: 0.875rem;
   font-weight: 800;
   text-align: center;
@@ -874,7 +874,7 @@
 .round-score-form__score label {
   display: grid;
   gap: 8px;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 700;
   text-align: center;
@@ -883,10 +883,10 @@
 .round-score-form__score input {
   width: 100%;
   min-height: 64px;
-  border: 1px solid #dce2dd;
+  border: 1px solid var(--line-strong);
   border-radius: 14px;
-  background: #f8faf8;
-  color: #18201b;
+  background: var(--surface-subtle);
+  color: var(--text);
   font: inherit;
   font-size: 1.5rem;
   font-weight: 800;
@@ -894,8 +894,8 @@
 }
 
 .round-score-form__score input:focus {
-  border-color: #268c4b;
-  outline: 3px solid rgb(38 140 75 / 12%);
+  border-color: var(--brand);
+  outline: 3px solid var(--brand-ring);
 }
 
 .round-score-form__separator {
@@ -920,7 +920,7 @@
 
 .player-round-details .profile-information-row {
   padding: 10px 0;
-  border-bottom: 1px solid #edf0ed;
+  border-bottom: 1px solid var(--surface-muted);
 }
 
 .player-round-details
@@ -935,8 +935,8 @@
 }
 
 .outcome-badge--win {
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
 }
 
 .outcome-badge--loss {
@@ -951,8 +951,8 @@
 
 .outcome-badge--pending,
 .outcome-badge--not-assigned {
-  background: #f3f6f4;
-  color: #647067;
+  background: var(--surface-muted);
+  color: var(--text-muted);
 }
 
 .profile-round-score {
@@ -963,11 +963,11 @@
   margin-top: 16px;
   padding: 14px;
   border-radius: 14px;
-  background: #f3f6f4;
+  background: var(--surface-muted);
 }
 
 .profile-round-score span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
 }
 
@@ -982,15 +982,15 @@
 .login-page {
   min-height: 100vh;
   padding: 32px 20px;
-  background: #f3f6f4;
+  background: var(--surface-muted);
 }
 
 .login-card {
   max-width: 420px;
   margin: 40px auto;
   padding: 24px;
-  border: 1px solid #e3e8e4;
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #ffffff;
 }
 
@@ -999,7 +999,7 @@
 }
 
 .login-card > p {
-  color: #647067;
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
@@ -1019,21 +1019,21 @@
 .login-form input {
   min-height: 48px;
   padding: 0 14px;
-  border: 1px solid #dce2dd;
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: #ffffff;
-  color: #18201b;
+  color: var(--text);
   font: inherit;
 }
 
 .login-form input:focus {
-  border-color: #268c4b;
-  outline: 3px solid rgb(38 140 75 / 12%);
+  border-color: var(--brand);
+  outline: 3px solid var(--brand-ring);
 }
 
 .login-message {
   margin: 4px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.5;
 }
@@ -1044,11 +1044,11 @@
   margin-top: 6px;
   padding: 16px;
   border-radius: 14px;
-  background: #f3f6f4;
+  background: var(--surface-muted);
 }
 
 .authenticated-player-card span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -1058,7 +1058,7 @@
 }
 
 .authenticated-player-card small {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
 }
 
@@ -1072,10 +1072,10 @@
 .evaluation-empty-state,
 .evaluation-player-card,
 .evaluation-summary-section {
-  border: 1px solid #e3e8e4;
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #ffffff;
-  box-shadow: 0 10px 32px rgb(25 44 31 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .evaluation-cta-card {
@@ -1090,7 +1090,7 @@
 
 .evaluation-cta-card > p:last-of-type {
   margin: 12px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -1101,7 +1101,7 @@
   margin-top: 18px;
   place-items: center;
   border-radius: 14px;
-  background: #268c4b;
+  background: var(--brand);
   color: #ffffff;
   font-size: 0.9375rem;
   font-weight: 800;
@@ -1120,22 +1120,22 @@
 
 .evaluation-status-card p {
   margin: 8px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.5;
 }
 
 .evaluation-status-card--open {
   border-color: #b9ddc3;
-  background: #ecf8ef;
+  background: var(--brand-soft);
 }
 
 .evaluation-status-card--open strong {
-  color: #1d753d;
+  color: var(--brand-strong);
 }
 
 .evaluation-status-card--closed {
-  background: #f8faf8;
+  background: var(--surface-subtle);
 }
 
 .evaluation-empty-state {
@@ -1150,7 +1150,7 @@
 
 .evaluation-empty-state p {
   margin: 10px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -1173,7 +1173,7 @@
 }
 
 .evaluation-list-heading > span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.8125rem;
   white-space: nowrap;
 }
@@ -1207,17 +1207,17 @@
   width: 100%;
   min-height: 50px;
   padding: 0 14px;
-  border: 1px solid #dce2dd;
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
-  background: #f8faf8;
-  color: #18201b;
+  background: var(--surface-subtle);
+  color: var(--text);
   font: inherit;
   font-weight: 700;
 }
 
 .evaluation-player-card select:focus {
-  border-color: #268c4b;
-  outline: 3px solid rgb(38 140 75 / 12%);
+  border-color: var(--brand);
+  outline: 3px solid var(--brand-ring);
 }
 
 .evaluation-player-card select:disabled {
@@ -1239,8 +1239,8 @@
 }
 
 .evaluation-feedback--success {
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
 }
 
 .evaluation-feedback--error {
@@ -1262,7 +1262,7 @@
 
 .evaluation-admin-card div > p:last-child {
   margin: 10px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.5;
 }
@@ -1294,7 +1294,7 @@
 
 .evaluation-summary-heading > p:last-child,
 .evaluation-summary-message {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.5;
 }
@@ -1317,7 +1317,7 @@
   display: grid;
   gap: 12px;
   padding: 16px 0;
-  border-top: 1px solid #edf0ed;
+  border-top: 1px solid var(--surface-muted);
 }
 
 .evaluation-summary-player__identity {
@@ -1336,7 +1336,7 @@
 
 .evaluation-summary-player > p {
   margin: 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.8125rem;
 }
 
@@ -1346,19 +1346,19 @@
 }
 
 .evaluation-summary-player__result strong {
-  color: #1d753d;
+  color: var(--brand-strong);
   font-size: 1rem;
 }
 
 .evaluation-summary-player__result span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
 }
 
 .history-cta-link {
   display: block;
   margin-top: 18px;
-  color: #1d753d;
+  color: var(--brand-strong);
   font-size: 0.875rem;
   font-weight: 800;
   text-align: center;
@@ -1377,10 +1377,10 @@
   min-height: 54px;
   margin-top: 16px;
   padding: 0 18px;
-  border: 1px solid #dce2dd;
+  border: 1px solid var(--line-strong);
   border-radius: 14px;
   background: #ffffff;
-  color: #1d753d;
+  color: var(--brand-strong);
   font-size: 0.875rem;
   font-weight: 800;
   text-decoration: none;
@@ -1388,27 +1388,27 @@
 
 .stats-cta-link:hover {
   border-color: #b9ddc3;
-  background: #f8faf8;
+  background: var(--surface-subtle);
 }
 
 .round-stats-status-card,
 .round-stats-empty-state,
 .round-stats-team {
-  border: 1px solid #e3e8e4;
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: #ffffff;
-  box-shadow: 0 10px 32px rgb(25 44 31 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .round-stats-status-card {
   margin-top: 20px;
   padding: 18px;
-  background: #f8faf8;
+  background: var(--surface-subtle);
 }
 
 .round-stats-status-card--open {
   border-color: #b9ddc3;
-  background: #ecf8ef;
+  background: var(--brand-soft);
 }
 
 .round-stats-status-card strong {
@@ -1416,13 +1416,13 @@
 }
 
 .round-stats-status-card--open strong {
-  color: #1d753d;
+  color: var(--brand-strong);
 }
 
 .round-stats-status-card p,
 .round-stats-empty-state p {
   margin: 8px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.5;
 }
@@ -1452,11 +1452,11 @@
 }
 
 .round-stats-team--blue {
-  border-top: 4px solid #2563eb;
+  border-top: 4px solid var(--team-blue);
 }
 
 .round-stats-team--black {
-  border-top: 4px solid #222b25;
+  border-top: 4px solid var(--ink);
 }
 
 .round-stats-team__heading {
@@ -1473,7 +1473,7 @@
 }
 
 .round-stats-team__heading span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
 }
 
@@ -1485,7 +1485,7 @@
   display: grid;
   gap: 14px;
   padding: 16px 0;
-  border-top: 1px solid #edf0ed;
+  border-top: 1px solid var(--surface-muted);
 }
 
 .round-stats-player__identity {
@@ -1524,7 +1524,7 @@
 .round-stats-fields label {
   display: grid;
   gap: 7px;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.6875rem;
   font-weight: 700;
   text-align: center;
@@ -1534,10 +1534,10 @@
   width: 100%;
   min-height: 50px;
   padding: 0 6px;
-  border: 1px solid #dce2dd;
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
-  background: #f8faf8;
-  color: #18201b;
+  background: var(--surface-subtle);
+  color: var(--text);
   font: inherit;
   font-size: 1rem;
   font-weight: 800;
@@ -1545,8 +1545,8 @@
 }
 
 .round-stats-fields input:focus {
-  border-color: #268c4b;
-  outline: 3px solid rgb(38 140 75 / 12%);
+  border-color: var(--brand);
+  outline: 3px solid var(--brand-ring);
 }
 
 .round-stats-fields input:disabled {
@@ -1557,7 +1557,7 @@
 .round-stats-values > div {
   padding: 11px 8px;
   border-radius: 12px;
-  background: #f3f6f4;
+  background: var(--surface-muted);
   text-align: center;
 }
 
@@ -1567,7 +1567,7 @@
 }
 
 .round-stats-values span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.6875rem;
   font-weight: 700;
 }
@@ -1591,8 +1591,8 @@
 }
 
 .round-stats-feedback--success {
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
 }
 
 .round-stats-feedback--error {
@@ -1611,7 +1611,7 @@
 
 .history-state-message {
   margin: 16px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -1632,7 +1632,7 @@
 .history-empty-state {
   margin-top: 16px;
   padding: 20px;
-  border: 1px solid #e3e8e4;
+  border: 1px solid var(--line);
   border-radius: 18px;
   background: #ffffff;
 }
@@ -1645,7 +1645,7 @@
 
 .history-empty-state p {
   margin: 9px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -1658,7 +1658,7 @@
 
 .round-history-card {
   padding: 18px;
-  border: 1px solid #e3e8e4;
+  border: 1px solid var(--line);
   border-radius: 18px;
   background: #ffffff;
   box-shadow: 0 8px 26px rgb(25 44 31 / 7%);
@@ -1688,7 +1688,7 @@
 }
 
 .round-history-score div span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -1705,8 +1705,8 @@
 .round-history-result {
   margin: 16px 0 0;
   padding-top: 14px;
-  border-top: 1px solid #edf0ed;
-  color: #1d753d;
+  border-top: 1px solid var(--surface-muted);
+  color: var(--brand-strong);
   font-size: 0.8125rem;
   font-weight: 800;
   text-align: center;
@@ -1731,7 +1731,7 @@
   gap: 12px;
   min-height: 72px;
   padding: 14px;
-  border: 1px solid #e3e8e4;
+  border: 1px solid var(--line);
   border-radius: 16px;
   background: #ffffff;
 }
@@ -1742,8 +1742,8 @@
   height: 34px;
   place-items: center;
   border-radius: 50%;
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
   font-size: 0.875rem;
   font-weight: 800;
 }
@@ -1762,13 +1762,13 @@
 }
 
 .evaluation-ranking-player__identity span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.6875rem;
   line-height: 1.4;
 }
 
 .evaluation-ranking-average {
-  color: #1d753d;
+  color: var(--brand-strong);
   font-size: 1.125rem;
 }
 
@@ -1776,7 +1776,7 @@
   margin-top: 22px;
   padding: 18px;
   border-radius: 16px;
-  background: #f3f6f4;
+  background: var(--surface-muted);
 }
 
 .insufficient-sample-section h3 {
@@ -1804,7 +1804,7 @@
 }
 
 .insufficient-sample-section li span {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
   text-align: right;
 }
@@ -1822,10 +1822,10 @@
 .secondary-action-button {
   width: 100%;
   min-height: 50px;
-  border: 1px solid #dce2dd;
+  border: 1px solid var(--line-strong);
   border-radius: 14px;
   background: #ffffff;
-  color: #18201b;
+  color: var(--text);
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 700;
@@ -1837,7 +1837,7 @@
   padding: 6px 10px;
   border: 0;
   background: none;
-  color: #268c4b;
+  color: var(--brand);
   font: inherit;
   font-size: 0.875rem;
   font-weight: 700;
@@ -1865,7 +1865,7 @@
 
 .app-loading {
   padding: 48px 0;
-  color: #647067;
+  color: var(--text-muted);
   text-align: center;
 }
 
@@ -1891,10 +1891,10 @@ a.profile-button {
   flex: 0 0 auto;
   min-height: 36px;
   padding: 0 14px;
-  border: 1px solid #268c4b;
+  border: 1px solid var(--brand);
   border-radius: 999px;
   background: #ffffff;
-  color: #1d753d;
+  color: var(--brand-strong);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 800;
@@ -1912,7 +1912,7 @@ a.profile-button {
   margin-top: 18px;
   padding: 20px;
   border: 1px solid #cfe9d7;
-  border-radius: 20px;
+  border-radius: var(--radius-card);
   background: #f4fbf6;
 }
 
@@ -1922,7 +1922,7 @@ a.profile-button {
 
 .invite-panel__hint {
   margin: 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
 }
 
@@ -1931,7 +1931,7 @@ a.profile-button {
   padding: 10px 12px;
   border-radius: 10px;
   background: #ffffff;
-  color: #18201b;
+  color: var(--text);
   font-size: 0.75rem;
   word-break: break-all;
 }
@@ -1947,7 +1947,7 @@ a.profile-button {
 
 .invite-feedback {
   margin: 12px 0 0;
-  color: #344039;
+  color: var(--text-2);
   font-size: 0.875rem;
   font-weight: 700;
 }
@@ -1956,14 +1956,14 @@ a.profile-button {
   margin: 16px 0 0;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
   line-height: 1.5;
 }
 
 .login-hint {
   margin: 8px 0 0;
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.5;
   text-align: center;
@@ -1983,10 +1983,10 @@ a.profile-button {
   flex: 0 0 auto;
   min-height: 38px;
   padding: 0 14px;
-  border: 1px solid #dce2dd;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: #ffffff;
-  color: #344039;
+  color: var(--text-2);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 700;
@@ -1994,8 +1994,8 @@ a.profile-button {
 }
 
 .ranking-tab--active {
-  border-color: #268c4b;
-  background: #268c4b;
+  border-color: var(--brand);
+  background: var(--brand);
   color: #ffffff;
 }
 
@@ -2022,12 +2022,12 @@ a.profile-button {
 }
 
 .ranking-item--me {
-  outline: 2px solid #268c4b;
+  outline: 2px solid var(--brand);
   outline-offset: -2px;
 }
 
 .ranking-position {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 1rem;
   font-weight: 800;
   text-align: center;
@@ -2046,8 +2046,8 @@ a.profile-button {
   margin-left: 8px;
   padding: 2px 6px;
   border-radius: 999px;
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
   font-size: 0.6875rem;
   font-weight: 800;
   vertical-align: middle;
@@ -2109,8 +2109,8 @@ a.profile-button {
 
 .app-notice--success {
   border: 1px solid #c9e8d2;
-  background: #ecf8ef;
-  color: #1d753d;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
 }
 
 .app-notice__close {
@@ -2172,16 +2172,16 @@ a.profile-button {
   min-width: 0;
   min-height: 48px;
   padding: 0 14px;
-  border: 1px solid #dce2dd;
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: #ffffff;
-  color: #18201b;
+  color: var(--text);
   font: inherit;
 }
 
 .nickname-form input:focus {
-  border-color: #268c4b;
-  outline: 3px solid rgb(38 140 75 / 12%);
+  border-color: var(--brand);
+  outline: 3px solid var(--brand-ring);
 }
 
 .nickname-form .primary-action-button {
@@ -2197,7 +2197,7 @@ a.profile-button {
 }
 
 .nickname-form__hint {
-  color: #647067;
+  color: var(--text-muted);
   font-size: 0.75rem;
   line-height: 1.4;
 }

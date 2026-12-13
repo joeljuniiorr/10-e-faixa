@@ -1,10 +1,51 @@
 :root {
-  font-family:
-    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #18201b;
-  background: #f6f8f6;
+  /* Marca */
+  --ink: #0c2a1b;
+  --ink-2: #133d28;
+  --accent: #d7ff3a;
+  --brand: #13a150;
+  --brand-strong: #0b7a3b;
+  --brand-soft: #e6f6ec;
+  --brand-ring: rgb(19 161 80 / 18%);
+
+  /* Times */
+  --team-blue: #1d5fd6;
+  --team-blue-soft: #e8f0fd;
+  --team-black: #14181b;
+  --team-black-soft: #eceeef;
+
+  /* Neutros */
+  --bg: #f2f4f1;
+  --surface: #ffffff;
+  --surface-muted: #f4f6f4;
+  --surface-subtle: #f8faf8;
+  --text: #0f1a14;
+  --text-2: #344039;
+  --text-muted: #5e6b63;
+  --line: #e4e9e5;
+  --line-strong: #d6ddd8;
+
+  /* Estados */
+  --danger: #b42318;
+  --danger-soft: #fff1ef;
+  --warning-soft: #fff6df;
+
+  /* Forma */
+  --radius-card: 22px;
+  --shadow-card: 0 1px 2px rgb(12 42 27 / 4%), 0 10px 28px rgb(12 42 27 / 7%);
+  --shadow-float: 0 14px 40px rgb(12 42 27 / 18%);
+
+  --font-body: 'Inter Variable', Inter, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Barlow Condensed', 'Inter Variable', system-ui, sans-serif;
+
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 * {
@@ -13,7 +54,7 @@
 
 html {
   min-width: 320px;
-  background: #f6f8f6;
+  background: var(--bg);
 }
 
 body {
@@ -22,11 +63,19 @@ body {
   margin: 0;
 }
 
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
 button {
   font: inherit;
 }
 
-button:focus-visible {
-  outline: 3px solid rgb(38 140 75 / 30%);
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--brand-ring);
   outline-offset: 3px;
 }
