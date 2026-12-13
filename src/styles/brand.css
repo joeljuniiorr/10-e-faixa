@@ -1,0 +1,445 @@
+/*
+ * Identidade visual do 10 e Faixa.
+ * Camada carregada depois de App.css: aqui ficam marca, tipografia esportiva,
+ * hero da rodada, cores dos times e navegação.
+ */
+
+/* ---------- Estrutura ---------- */
+.app {
+  padding: calc(16px + env(safe-area-inset-top)) 18px
+    calc(120px + env(safe-area-inset-bottom));
+}
+
+.app-header {
+  margin-bottom: 28px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand svg {
+  border-radius: 11px;
+  box-shadow: 0 4px 12px rgb(12 42 27 / 22%);
+}
+
+.brand__name {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.brand__e {
+  color: var(--brand);
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.profile-button,
+a.profile-button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 2px solid var(--accent);
+  background: var(--ink);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+/* ---------- Tipografia ---------- */
+.eyebrow {
+  color: var(--brand-strong);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+}
+
+.page-heading h1,
+.welcome h1,
+.login-card h1,
+.player-profile h1 {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.section-heading h2,
+.match-card h2,
+.team-lineup-card__header h3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.summary-item strong,
+.ranking-value strong,
+.round-score__team strong,
+.match-time,
+.ranking-position {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Hero da próxima rodada ---------- */
+.welcome {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 16px;
+  padding: 24px 22px 26px;
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(215 255 58 / 16%), transparent 55%),
+    linear-gradient(160deg, var(--ink-2) 0%, var(--ink) 70%);
+  box-shadow: var(--shadow-float);
+  color: #ffffff;
+  isolation: isolate;
+}
+
+/* Linhas do campo ao fundo */
+.welcome::before,
+.welcome::after {
+  position: absolute;
+  z-index: -1;
+  border: 2px solid rgb(255 255 255 / 8%);
+  content: '';
+}
+
+.welcome::before {
+  top: -40px;
+  right: -60px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+}
+
+.welcome::after {
+  top: -2px;
+  right: 34px;
+  bottom: -2px;
+  width: 0;
+  border-width: 0 0 0 2px;
+}
+
+.welcome .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.welcome h1 {
+  margin: 14px 0 8px;
+  font-size: 2.75rem;
+}
+
+.welcome p:last-child {
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* ---------- Cartões ---------- */
+.match-card,
+.summary-card,
+.players-card,
+.games-round-card,
+.round-result-card {
+  border-color: transparent;
+}
+
+.match-time {
+  background: var(--ink);
+  color: var(--accent);
+  font-size: 1.25rem;
+}
+
+.status {
+  color: var(--brand-strong);
+}
+
+.summary-item {
+  border-radius: 16px;
+  background: var(--surface-muted);
+}
+
+.summary-item strong {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.summary-item:first-child strong {
+  color: var(--brand);
+}
+
+.summary-item:nth-child(2) strong {
+  color: var(--danger);
+}
+
+/* ---------- Botões ---------- */
+.primary-action-button {
+  border-radius: 14px;
+  background: var(--brand);
+  box-shadow: 0 6px 16px rgb(19 161 80 / 28%);
+  transition:
+    transform 150ms ease,
+    background 150ms ease;
+}
+
+.primary-action-button:hover {
+  background: var(--brand-strong);
+}
+
+.primary-action-button:active,
+.confirmation-button:active {
+  transform: scale(0.98);
+}
+
+.confirmation-button {
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.confirmation-button--inside.confirmation-button--selected {
+  border-color: var(--brand);
+  background: var(--brand);
+  box-shadow: 0 8px 20px rgb(19 161 80 / 32%);
+  color: #ffffff;
+}
+
+.confirmation-button--outside.confirmation-button--selected {
+  border-color: var(--team-black);
+  background: var(--team-black);
+  color: #ffffff;
+}
+
+/* ---------- Times ---------- */
+.team-lineup-card {
+  border: 0;
+}
+
+.team-lineup-card--blue,
+.team-lineup-card--black {
+  border-top: 0;
+}
+
+.team-lineup-card__header {
+  padding: 16px 18px;
+  color: #ffffff;
+}
+
+.team-lineup-card--blue .team-lineup-card__header {
+  background: linear-gradient(135deg, #2a74f0, var(--team-blue));
+}
+
+.team-lineup-card--black .team-lineup-card__header {
+  background: linear-gradient(135deg, #2a3035, var(--team-black));
+}
+
+.team-lineup-card__header .eyebrow,
+.team-lineup-card__header > span {
+  color: rgb(255 255 255 / 75%);
+}
+
+.team-lineup-card__header h3 {
+  margin-top: 4px;
+  color: #ffffff;
+  font-size: 1.75rem;
+  text-transform: uppercase;
+}
+
+.team-lineup-list {
+  padding-top: 4px;
+}
+
+.team-lineup-card--blue .player-avatar {
+  background: var(--team-blue-soft);
+  color: var(--team-blue);
+}
+
+.team-lineup-card--black .player-avatar {
+  background: var(--team-black-soft);
+  color: var(--team-black);
+}
+
+.versus-divider span {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--bg);
+  background: var(--accent);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+
+.versus-divider {
+  margin: -14px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.round-score__team strong {
+  font-size: 3.25rem;
+  line-height: 1;
+}
+
+/* ---------- Avatares ---------- */
+.player-avatar {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+/* ---------- Rankings ---------- */
+.ranking-tab {
+  border-color: transparent;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(12 42 27 / 8%);
+}
+
+.ranking-tab--active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--accent);
+}
+
+.ranking-item:nth-child(-n + 3) {
+  background: var(--surface-subtle);
+}
+
+.ranking-item:first-child {
+  background: linear-gradient(90deg, rgb(215 255 58 / 35%), rgb(215 255 58 / 6%));
+}
+
+.ranking-position {
+  font-size: 1.25rem;
+}
+
+.ranking-value strong {
+  font-size: 1.625rem;
+  line-height: 1;
+}
+
+/* ---------- Entrar, convite e conta ---------- */
+.login-page {
+  background: transparent;
+  padding: 8px 0 32px;
+  min-height: auto;
+}
+
+.login-card {
+  margin: 0 auto;
+  border: 0;
+  box-shadow: var(--shadow-card);
+}
+
+.login-card > .eyebrow:first-child {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--accent);
+}
+
+/* ---------- Navegação inferior ---------- */
+.bottom-navigation {
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  padding: 6px;
+  border: 0;
+  border-radius: 22px;
+  background: rgb(12 42 27 / 96%);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(10px);
+}
+
+.bottom-navigation__link {
+  gap: 2px;
+  min-height: 56px;
+  align-content: center;
+  border-radius: 16px;
+  color: rgb(255 255 255 / 62%);
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+}
+
+.bottom-navigation__link:hover {
+  color: #ffffff;
+}
+
+.bottom-navigation__link--active {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.app-notice {
+  bottom: calc(100px + env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary-action-button,
+  .confirmation-button {
+    transition: none;
+  }
+}
+
+/* ---------- Perfil e histórico ---------- */
+.player-profile__avatar {
+  border: 3px solid var(--accent);
+  background: var(--ink);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 2rem;
+}
+
+.profile-stat-item strong,
+.round-history-score div strong,
+.profile-round-score,
+.evaluation-ranking-average,
+.evaluation-ranking-position {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-stat-item strong {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.round-history-score div strong {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.history-section-heading h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.evaluation-ranking-average {
+  font-size: 1.5rem;
+}
+
+.round-history-card,
+.evaluation-ranking-player {
+  border-color: transparent;
+}
