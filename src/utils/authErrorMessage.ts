@@ -33,5 +33,14 @@ export function getAuthErrorMessage(error: AuthErrorLike) {
     return authErrorMessages.over_request_rate_limit
   }
 
-  return 'Não foi possível concluir agora. Tente novamente em instantes.'
+  // Erro não mapeado: registra no console e mostra o detalhe para facilitar o suporte.
+  console.error('Erro de autenticação não mapeado:', error)
+
+  const detail = [error.code, error.status, error.message]
+    .filter(Boolean)
+    .join(' · ')
+
+  return detail
+    ? `Não foi possível concluir agora. Detalhe: ${detail}`
+    : 'Não foi possível concluir agora. Tente novamente em instantes.'
 }
