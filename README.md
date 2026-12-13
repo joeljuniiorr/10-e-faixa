@@ -53,4 +53,8 @@ Funções (RPC) do Supabase usadas pelo app:
 - `get_round_evaluation_summary`
 - `close_round_evaluation`
 
-> Pendente: versionar o schema, as políticas de RLS e essas funções em `supabase/migrations`, para que o banco possa ser recriado e revisado a partir do repositório.
+O schema completo (tabelas, constraints, funções, RLS e permissões) está versionado em [`supabase/migrations`](supabase/migrations). A migration `20261213000000_baseline.sql` reproduz o banco de produção exportado em 13/12/2026 e serve para recriar o banco do zero; **não rode ela de novo em produção**. Toda mudança nova no banco entra como uma nova migration.
+
+O teste [`supabase/tests/rls_smoke_test.sql`](supabase/tests/rls_smoke_test.sql) confere as regras de segurança (quem pode confirmar presença, registrar placar, avaliar, ver votos etc.) e roda no CI contra um Postgres limpo. Ele roda dentro de uma transação desfeita no final, mas use só em banco local ou staging.
+
+Para conferir se produção ainda bate com o repositório, rode [`supabase/scripts/exportar-schema.sql`](supabase/scripts/exportar-schema.sql) no SQL Editor do Supabase e compare.
