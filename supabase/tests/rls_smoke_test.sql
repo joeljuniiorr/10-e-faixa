@@ -20,14 +20,18 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-00000000000b'),
   ('00000000-0000-0000-0000-00000000000c'),
   ('00000000-0000-0000-0000-00000000000d'),
-  ('00000000-0000-0000-0000-0000000000ff');
+  ('00000000-0000-0000-0000-0000000000ff'),
+  ('00000000-0000-0000-0000-0000000000e1'),
+  ('00000000-0000-0000-0000-0000000000e2');
 
 insert into public.players (id, auth_user_id, name) values
   ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'Admin'),
   ('10000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 'Bruno'),
   ('10000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000c', 'Caio'),
   ('10000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000d', 'Davi'),
-  ('10000000-0000-0000-0000-0000000000ff', '00000000-0000-0000-0000-0000000000ff', 'Forasteiro');
+  ('10000000-0000-0000-0000-0000000000ff', '00000000-0000-0000-0000-0000000000ff', 'Forasteiro'),
+  ('10000000-0000-0000-0000-0000000000e1', null, 'Edu'),
+  ('10000000-0000-0000-0000-0000000000e2', null, 'Gil');
 
 insert into public.groups (id, name, created_by) values
   ('20000000-0000-0000-0000-000000000001', 'Grupo Teste', '10000000-0000-0000-0000-00000000000a'),
@@ -38,7 +42,9 @@ insert into public.group_members (group_id, player_id, role) values
   ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-00000000000b', 'member'),
   ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-00000000000c', 'member'),
   ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-00000000000d', 'member'),
-  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-0000000000ff', 'admin');
+  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-0000000000ff', 'admin'),
+  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000e1', 'member'),
+  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000e2', 'member');
 
 -- Rodada passada: resultado e avaliações abertos agora
 insert into public.rounds (id, group_id, scheduled_at, ends_at, confirmation_opens_at,
@@ -215,6 +221,79 @@ select pg_temp.expect_error($$
   select public.get_group_round_history('20000000-0000-0000-0000-000000000001')
 $$, 'visitante sem login chamar RPC');
 reset role;
+
+-- ---------- Convites ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($$
+  select public.create_group_invite('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000e1')
+$$, 'membro comum gerar convite');
+select pg_temp.expect_error($$ select count(*) from public.group_invites $$,
+  'ler a tabela de convites diretamente');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect_error($$
+  select public.create_group_invite('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-00000000000d')
+$$, 'convidar jogador que já tem conta');
+select pg_temp.expect_error($$
+  select public.create_group_invite('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000ff')
+$$, 'convidar jogador de outro grupo');
+select public.create_group_invite('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000e1') as invite_token \gset
+select pg_temp.expect(
+  public.create_group_invite('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000e1') = :'invite_token'::uuid,
+  'gerar de novo reaproveita o convite válido');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect(
+  (select status = 'valid' and player_name = 'Edu' and group_name = 'Grupo Teste'
+   from public.get_group_invite(:'invite_token')),
+  'visitante vê para quem é o convite');
+select pg_temp.expect(
+  (select status = 'not_found' from public.get_group_invite('99999999-9999-9999-9999-999999999999')),
+  'convite inexistente responde not_found');
+select pg_temp.expect_error(format('select public.accept_group_invite(%L)', :'invite_token'),
+  'visitante sem login aceitar convite');
+reset role;
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error(format('select public.accept_group_invite(%L)', :'invite_token'),
+  'conta já ligada a um jogador aceitar outro convite');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000e1');
+select pg_temp.expect(
+  public.accept_group_invite(:'invite_token') = '10000000-0000-0000-0000-0000000000e1',
+  'conta nova aceita o convite e vira o jogador Edu');
+select pg_temp.expect(
+  public.accept_group_invite(:'invite_token') = '10000000-0000-0000-0000-0000000000e1',
+  'aceitar de novo com a mesma conta não dá erro');
+select pg_temp.expect(
+  (select count(*) from public.rounds) = 2,
+  'depois de aceitar, Edu enxerga as rodadas do grupo');
+select pg_temp.expect(
+  (select status = 'used' from public.get_group_invite(:'invite_token')),
+  'convite usado aparece como used');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000e2');
+select pg_temp.expect_error(format('select public.accept_group_invite(%L)', :'invite_token'),
+  'outra conta reutilizar convite já usado');
+select pg_temp.logout();
+
+insert into public.group_invites (token, group_id, player_id, created_by, created_at, expires_at)
+values ('40000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001',
+        '10000000-0000-0000-0000-0000000000e2', '10000000-0000-0000-0000-00000000000a',
+        now() - interval '20 days', now() - interval '6 days');
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000e2');
+select pg_temp.expect(
+  (select status = 'expired' from public.get_group_invite('40000000-0000-0000-0000-000000000001')),
+  'convite vencido aparece como expired');
+select pg_temp.expect_error($$
+  select public.accept_group_invite('40000000-0000-0000-0000-000000000001')
+$$, 'aceitar convite vencido');
+select pg_temp.logout();
 
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 

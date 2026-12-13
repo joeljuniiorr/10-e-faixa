@@ -10,4 +10,5 @@ export type Player = {
   name: string
   role: PlayerRole
   confirmation: ConfirmationStatus
+  hasAccount: boolean
 }
