@@ -41,6 +41,19 @@ export function BottomNavigation() {
               : ''
           }`
         }
+        to="/rankings"
+      >
+        Rankings
+      </NavLink>
+
+      <NavLink
+        className={({ isActive }) =>
+          `bottom-navigation__link ${
+            isActive
+              ? 'bottom-navigation__link--active'
+              : ''
+          }`
+        }
         to="/grupo"
       >
         Grupo
