@@ -1808,3 +1808,70 @@
   font-size: 0.75rem;
   text-align: right;
 }
+
+/* Botões de ação usados nas telas de conta */
+.primary-action-button,
+.secondary-action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.secondary-action-button {
+  width: 100%;
+  min-height: 50px;
+  border: 1px solid #dce2dd;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #18201b;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.text-action-button {
+  justify-self: center;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: #268c4b;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-action-button:disabled,
+.secondary-action-button:disabled,
+.text-action-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.login-form .primary-action-button {
+  margin-top: 6px;
+}
+
+.login-message--error {
+  color: #b42318;
+}
+
+.login-message--success {
+  color: #1d6b3a;
+}
+
+.app-loading {
+  padding: 48px 0;
+  color: #647067;
+  text-align: center;
+}
+
+a.profile-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

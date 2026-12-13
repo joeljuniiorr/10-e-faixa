@@ -5,7 +5,8 @@ import {
   type Round,
 } from './data/round'
 import { useEffect, useRef, useState } from 'react'
-import { Route, Routes, Navigate } from 'react-router'
+import { Link, Route, Routes, Navigate } from 'react-router'
+import type { ReactElement } from 'react'
 import { BottomNavigation } from './components/BottomNavigation'
 import { GroupPage } from './pages/GroupPage'
 import { LoginPage } from './pages/LoginPage'
@@ -15,6 +16,8 @@ import { GamesPage } from './pages/GamesPage'
 import { EvaluationPage } from './pages/EvaluationPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { RoundStatsPage } from './pages/RoundStatsPage'
+import { ResetPasswordPage } from './pages/ResetPasswordPage'
+import { loginPath, passwordResetPath } from './lib/authRoutes'
 import { supabase } from './lib/supabase'
 import type {
   ConfirmationStatus,
@@ -926,24 +929,50 @@ if (authStatus === 'loading') {
   )
 }
 
+const profileInitials =
+  (authenticatedPlayer?.nickname ?? authenticatedPlayer?.name ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((namePart) => namePart.charAt(0).toUpperCase())
+    .join('')
+
+function protect(element: ReactElement) {
+  if (authStatus === 'loading') {
+    return (
+      <p className="app-loading" role="status">
+        Carregando...
+      </p>
+    )
+  }
+
+  if (authStatus !== 'authenticated') {
+    return <Navigate to={loginPath} replace />
+  }
+
+  return element
+}
+
 return (
   <main className="app">
     <header className="app-header">
       <span className="brand">10 e Faixa</span>
 
-      <button
-        className="profile-button"
-        type="button"
-      >
-        JR
-      </button>
+      {authenticatedPlayer && (
+        <Link
+          className="profile-button"
+          to={loginPath}
+          aria-label="Sua conta"
+        >
+          {profileInitials}
+        </Link>
+      )}
     </header>
 
     <Routes>
       <Route
         path="/"
-        element={
-          authStatus === 'authenticated' ? (
+        element={protect(
           <HomePage
           groupName={
             activeGroup?.name ?? '10 e Faixa'
@@ -965,19 +994,15 @@ return (
             playersCount={players.length}
             onConfirm={handleConfirmation}
           />
-          ) : (
-            <Navigate
-            to="/entrar"
-            replace
-          />
-          )
-        }
+          )}
       />
 
       <Route
   path="/entrar"
   element={
     <LoginPage
+      authenticatedPlayer={authenticatedPlayer}
+      groupMemberships={authenticatedGroupMemberships}
       onAuthenticated={handleAuthenticated}
       onSignedOut={handleSignedOut}
     />
@@ -985,8 +1010,13 @@ return (
 />
 
       <Route
+        path={passwordResetPath}
+        element={<ResetPasswordPage />}
+      />
+
+      <Route
         path="/jogos"
-        element={ authStatus === 'authenticated' ? (
+        element={protect(
           <GamesPage
             formattedRoundDate={formattedRoundDate}
             isResultsOpen={isResultsOpen}
@@ -1001,19 +1031,12 @@ return (
             onSwapPlayers={handleSwapPlayers}
             onSaveRoundResult={handleSaveRoundResult}
           />
-        ) : (
-          <Navigate
-        to="/entrar"
-        replace
-        />
-        )
-        }
+          )}
       />
 
       <Route
         path="/jogos/estatisticas"
-        element={
-          authStatus === 'authenticated' ? (
+        element={protect(
             <RoundStatsPage
               roundId={activeRoundId ?? null}
               currentPlayerId={
@@ -1024,16 +1047,12 @@ return (
               isAdmin={currentPlayer?.role === 'admin'}
               isResultsOpen={isResultsOpen}
             />
-          ) : (
-            <Navigate to="/entrar" replace />
-          )
-        }
+          )}
       />
 
       <Route
         path="/avaliacoes"
-        element={
-          authStatus === 'authenticated' ? (
+        element={protect(
             <EvaluationPage
               roundId={activeRoundId ?? null}
               currentPlayerId={
@@ -1051,66 +1070,47 @@ return (
                 handleEvaluationClosed
               }
             />
-          ) : (
-            <Navigate to="/entrar" replace />
-          )
-        }
+          )}
       />
 
       <Route
         path="/historico"
-        element={
-          authStatus === 'authenticated' ? (
+        element={protect(
             <HistoryPage
               groupId={activeGroup?.id ?? null}
               groupName={
                 activeGroup?.name ?? '10 e Faixa'
               }
             />
-          ) : (
-            <Navigate to="/entrar" replace />
-          )
-        }
+          )}
       />
 
       <Route
         path="/grupo"
-        element= {  authStatus === 'authenticated' ? (
-        <GroupPage
-          groupName={
-            activeGroup?.name ?? '10 e Faixa'
-          }
-          players={players}
-        />
-        ) : ( 
-          <Navigate
-            to="/entrar"
-            replace
+        element={protect(
+          <GroupPage
+            groupName={
+              activeGroup?.name ?? '10 e Faixa'
+            }
+            players={players}
           />
-        )
-      }
+          )}
       />
 
       <Route
         path="/jogadores/:playerId"
-        element={  authStatus === 'authenticated' ? (
+        element={protect(
           <PlayerPage
             groupId={activeGroup?.id ?? null}
             players={players}
             assignments={roundAssignments}
             roundResult={roundResult}
           />
-        ) : (
-          <Navigate
-            to="/entrar"
-            replace
-            />
-        )
-        }
+          )}
       />
     </Routes>
 
-    <BottomNavigation />
+    {authStatus === 'authenticated' && <BottomNavigation />}
   </main>
 )
 }

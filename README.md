@@ -1,75 +1,77 @@
-# React + TypeScript + Vite
+# 10 e Faixa
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Plataforma mobile-first para organizar o futebol semanal de um grupo de amigos: confirmação de presença, formação dos times Azul e Preto, placar, avaliações, estatísticas individuais e histórico.
 
-Currently, two official plugins are available:
+Grupo piloto: **Futebol da Raça** (segundas, 20h às 21h, 18 mensalistas).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- React 19 + TypeScript + Vite
+- Supabase (Postgres, Auth e Row Level Security)
+- React Router
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Como rodar localmente
 
-## Expanding the ESLint configuration
+1. Instale o Node.js 22 (LTS).
+2. Instale as dependências:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+   ```bash
+   npm install
+   ```
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+3. Copie `.env.example` para `.env.local` e preencha com a URL e a chave publishable do seu projeto Supabase (Supabase > Project Settings > API).
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+   > Nunca commite `.env` ou `.env.local`. Use somente a chave **publishable** (ou `anon`) no front-end. A chave `service_role`/`secret` jamais deve ir para o código do app.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+4. Suba o servidor de desenvolvimento:
 
-```
+   ```bash
+   npm run dev
+   ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Scripts
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run lint` | Verifica o código com ESLint |
+| `npm run build` | Checa tipos e gera a versão de produção em `dist/` |
+| `npm run preview` | Serve localmente a versão de produção |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+O GitHub Actions roda `lint` e `build` em todo pull request.
 
-```
+## Deploy (Vercel)
+
+1. Na Vercel, importe o repositório (Add New → Project). O framework Vite é detectado sozinho.
+2. Em *Environment Variables*, cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. O `vercel.json` já redireciona todas as rotas para o `index.html`, então atualizar a página em `/jogos` ou `/redefinir-senha` funciona.
+4. No Supabase, em *Authentication → URL Configuration*:
+   - **Site URL**: a URL de produção (ex.: `https://10-e-faixa.vercel.app`).
+   - **Redirect URLs**: `https://10-e-faixa.vercel.app/**` e `http://localhost:5173/**`.
+
+   Sem isso, o link de recuperação de senha volta para o endereço errado.
+
+## Autenticação
+
+- Login por e-mail e senha, com mensagens de erro em português.
+- **Esqueci minha senha**: envia um link para `/redefinir-senha`, onde a pessoa define a nova senha.
+- A tela `/entrar` vira "Sua conta" quando a pessoa já está logada (trocar senha e sair).
+
+## Banco de dados
+
+O modelo de dados está documentado em [`docs/modelo-de-dados.md`](docs/modelo-de-dados.md).
+
+Funções (RPC) do Supabase usadas pelo app:
+
+- `ensure_group_active_round`
+- `get_player_group_stats`
+- `get_group_round_history`
+- `get_group_evaluation_ranking`
+- `get_round_evaluation_summary`
+- `close_round_evaluation`
+
+O schema completo (tabelas, constraints, funções, RLS e permissões) está versionado em [`supabase/migrations`](supabase/migrations). A migration `20261213000000_baseline.sql` reproduz o banco de produção exportado em 13/12/2026 e serve para recriar o banco do zero; **não rode ela de novo em produção**. Toda mudança nova no banco entra como uma nova migration.
+
+O teste [`supabase/tests/rls_smoke_test.sql`](supabase/tests/rls_smoke_test.sql) confere as regras de segurança (quem pode confirmar presença, registrar placar, avaliar, ver votos etc.) e roda no CI contra um Postgres limpo. Ele roda dentro de uma transação desfeita no final, mas use só em banco local ou staging.
+
+Para conferir se produção ainda bate com o repositório, rode [`supabase/scripts/exportar-schema.sql`](supabase/scripts/exportar-schema.sql) no SQL Editor do Supabase e compare.
