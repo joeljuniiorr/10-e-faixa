@@ -56,7 +56,10 @@ export function TeamLineupCard({
           <h3>{getTeamName(team)}</h3>
         </div>
 
-        <span>{teamAssignments.length} jogadores</span>
+        <span>
+          {teamAssignments.length}{' '}
+          {teamAssignments.length === 1 ? 'jogador' : 'jogadores'}
+        </span>
       </div>
 
       <ul className="team-lineup-list">
