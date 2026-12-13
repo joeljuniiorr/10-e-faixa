@@ -19,6 +19,9 @@ import { RoundStatsPage } from './pages/RoundStatsPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { InvitePage } from './pages/InvitePage'
 import { RankingsPage } from './pages/RankingsPage'
+import { AppNoticeBanner } from './components/AppNoticeBanner'
+import { useAppNotice } from './hooks/useAppNotice'
+import { supabaseErrorMessage } from './utils/supabaseErrorMessage'
 import { invitePathPattern, loginPath, passwordResetPath } from './lib/authRoutes'
 import { supabase } from './lib/supabase'
 import type {
@@ -61,6 +64,9 @@ type RoundResultRow = {
 }
 
 function App() {
+  const { notice, showNotice, dismissNotice } = useAppNotice()
+  const isSavingConfirmationRef = useRef(false)
+
   const [players, setPlayers] =
   useState<Player[]>([])
 
@@ -304,6 +310,10 @@ useEffect(() => {
         'Erro ao carregar jogadores:',
         error,
       )
+      showNotice(
+        'error',
+        supabaseErrorMessage('carregar os jogadores do grupo', error),
+      )
       return
     }
 
@@ -332,7 +342,7 @@ useEffect(() => {
   }
 
   void loadGroupPlayers()
-}, [activeGroup?.id, authenticatedPlayer?.id])
+}, [activeGroup?.id, authenticatedPlayer?.id, showNotice])
 
 useEffect(() => {
   let ignoreResult = false
@@ -400,6 +410,10 @@ useEffect(() => {
         'Erro ao carregar rodada:',
         error,
       )
+      showNotice(
+        'error',
+        supabaseErrorMessage('carregar a rodada', error),
+      )
 
       setActiveRound(null)
       return
@@ -436,7 +450,7 @@ useEffect(() => {
     ignoreResult = true
     activeRoundIdRef.current = undefined
   }
-}, [activeGroup?.id])
+}, [activeGroup?.id, showNotice])
 
 useEffect(() => {
   async function loadRoundConfirmations() {
@@ -457,6 +471,10 @@ useEffect(() => {
       console.error(
         'Erro ao carregar confirmações da rodada:',
         error,
+      )
+      showNotice(
+        'error',
+        supabaseErrorMessage('carregar as confirmações', error),
       )
       return
     }
@@ -479,7 +497,7 @@ useEffect(() => {
   }
 
   void loadRoundConfirmations()
-}, [activeRoundId, players.length])
+}, [activeRoundId, players.length, showNotice])
 
 useEffect(() => {
   let ignoreResult = false
@@ -506,6 +524,10 @@ useEffect(() => {
       console.error(
         'Erro ao carregar formação da rodada:',
         error,
+      )
+      showNotice(
+        'error',
+        supabaseErrorMessage('carregar a formação dos times', error),
       )
       return
     }
@@ -618,7 +640,7 @@ useEffect(() => {
   return () => {
     ignoreResult = true
   }
-}, [activeRoundId, currentPlayer?.role, players])
+}, [activeRoundId, currentPlayer?.role, players, showNotice])
 
 useEffect(() => {
   let ignoreResult = false
@@ -647,6 +669,10 @@ useEffect(() => {
         'Erro ao carregar resultado da rodada:',
         error,
       )
+      showNotice(
+        'error',
+        supabaseErrorMessage('carregar o placar', error),
+      )
       return
     }
 
@@ -666,7 +692,7 @@ useEffect(() => {
   return () => {
     ignoreResult = true
   }
-}, [activeRoundId])
+}, [activeRoundId, showNotice])
 
 useEffect(() => {
   const {
@@ -717,10 +743,13 @@ useEffect(() => {
   if (
     !isConfirmationOpen ||
     !authenticatedPlayer ||
-    !activeRound
+    !activeRound ||
+    isSavingConfirmationRef.current
   ) {
     return
   }
+
+  isSavingConfirmationRef.current = true
 
   const { error } = await supabase
     .from('round_confirmations')
@@ -736,10 +765,16 @@ useEffect(() => {
       },
     )
 
+  isSavingConfirmationRef.current = false
+
   if (error) {
     console.error(
       'Erro ao salvar confirmação da rodada:',
       error,
+    )
+    showNotice(
+      'error',
+      supabaseErrorMessage('salvar sua presença', error),
     )
     return
   }
@@ -859,6 +894,10 @@ async function handleSwapPlayers(
       'Erro ao salvar formação da rodada:',
       error,
     )
+    showNotice(
+      'error',
+      supabaseErrorMessage('trocar os jogadores de time', error),
+    )
     return
   }
 
@@ -913,6 +952,10 @@ async function handleSaveRoundResult(
       'Erro ao salvar resultado da rodada:',
       error,
     )
+    showNotice(
+      'error',
+      supabaseErrorMessage('salvar o placar', error),
+    )
     return
   }
 
@@ -924,6 +967,7 @@ async function handleSaveRoundResult(
     blueScore,
     blackScore,
   })
+  showNotice('success', 'Placar salvo.')
 }
 
 if (authStatus === 'loading') {
@@ -1134,6 +1178,11 @@ return (
           )}
       />
     </Routes>
+
+    <AppNoticeBanner
+      notice={notice}
+      onDismiss={dismissNotice}
+    />
 
     {authStatus === 'authenticated' && <BottomNavigation />}
   </main>

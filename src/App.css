@@ -2070,3 +2070,83 @@ a.profile-button {
 .ranking-card .profile-placeholder {
   margin-top: 16px;
 }
+
+.app-notice {
+  position: fixed;
+  right: 16px;
+  bottom: 92px;
+  left: 16px;
+  z-index: 20;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  max-width: 448px;
+  margin: 0 auto;
+  padding: 14px 14px 14px 16px;
+
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgb(25 44 31 / 18%);
+
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+
+  animation: app-notice-in 180ms ease-out;
+}
+
+.app-notice p {
+  flex: 1;
+  margin: 0;
+}
+
+.app-notice--error {
+  border: 1px solid #f1c7c3;
+  background: #fff4f3;
+  color: #9b2c22;
+}
+
+.app-notice--success {
+  border: 1px solid #c9e8d2;
+  background: #ecf8ef;
+  color: #1d753d;
+}
+
+.app-notice__close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+
+  border: 0;
+  border-radius: 50%;
+
+  background: transparent;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.app-notice__close:hover {
+  background: rgb(0 0 0 / 6%);
+}
+
+@keyframes app-notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-notice {
+    animation: none;
+  }
+}

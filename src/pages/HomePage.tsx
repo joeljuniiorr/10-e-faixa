@@ -56,7 +56,10 @@ export function HomePage({
             <h2>Confirmações</h2>
           </div>
 
-          <span>{playersCount} jogadores</span>
+          <span>
+            {playersCount}{' '}
+            {playersCount === 1 ? 'jogador' : 'jogadores'}
+          </span>
         </div>
 
         <div className="summary-list">
