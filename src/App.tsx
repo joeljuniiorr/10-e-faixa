@@ -17,7 +17,8 @@ import { EvaluationPage } from './pages/EvaluationPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { RoundStatsPage } from './pages/RoundStatsPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
-import { loginPath, passwordResetPath } from './lib/authRoutes'
+import { InvitePage } from './pages/InvitePage'
+import { invitePathPattern, loginPath, passwordResetPath } from './lib/authRoutes'
 import { supabase } from './lib/supabase'
 import type {
   ConfirmationStatus,
@@ -38,6 +39,7 @@ type GroupRosterRow = {
     id: string
     name: string
     nickname: string | null
+    auth_user_id: string | null
   } | null
 }
 
@@ -285,7 +287,8 @@ useEffect(() => {
         players (
           id,
           name,
-          nickname
+          nickname,
+          auth_user_id
         )
       `)
       .eq('group_id', activeGroup.id)
@@ -319,6 +322,7 @@ useEffect(() => {
               player.name,
             role: membership.role,
             confirmation: 'pending',
+            hasAccount: player.auth_user_id !== null,
           },
         ]
       })
@@ -1015,6 +1019,11 @@ return (
       />
 
       <Route
+        path={invitePathPattern}
+        element={<InvitePage />}
+      />
+
+      <Route
         path="/jogos"
         element={protect(
           <GamesPage
@@ -1089,9 +1098,11 @@ return (
         path="/grupo"
         element={protect(
           <GroupPage
+            groupId={activeGroup?.id ?? null}
             groupName={
               activeGroup?.name ?? '10 e Faixa'
             }
+            isAdmin={currentPlayer?.role === 'admin'}
             players={players}
           />
           )}

@@ -56,6 +56,7 @@ O GitHub Actions roda `lint` e `build` em todo pull request.
 - Login por e-mail e senha, com mensagens de erro em português.
 - **Esqueci minha senha**: envia um link para `/redefinir-senha`, onde a pessoa define a nova senha.
 - A tela `/entrar` vira "Sua conta" quando a pessoa já está logada (trocar senha e sair).
+- **Convites**: o admin gera em *Grupo* um link `/convite/<token>` para cada jogador sem conta (vale 14 dias, uso único) e manda no WhatsApp. Quem abre cria a conta ou entra, e a conta fica ligada àquele jogador. Não há cadastro aberto: sem convite, a conta não entra em nenhum grupo.
 
 ## Banco de dados
 
@@ -69,6 +70,7 @@ Funções (RPC) do Supabase usadas pelo app:
 - `get_group_evaluation_ranking`
 - `get_round_evaluation_summary`
 - `close_round_evaluation`
+- `create_group_invite`, `get_group_invite`, `accept_group_invite` (convites)
 
 O schema completo (tabelas, constraints, funções, RLS e permissões) está versionado em [`supabase/migrations`](supabase/migrations). A migration `20261213000000_baseline.sql` reproduz o banco de produção exportado em 13/12/2026 e serve para recriar o banco do zero; **não rode ela de novo em produção**. Toda mudança nova no banco entra como uma nova migration.
 

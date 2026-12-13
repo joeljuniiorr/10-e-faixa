@@ -32,32 +32,6 @@ export function LoginPage({
   const [message, setMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
-  async function handleSignUp() {
-    if (!email || !password) {
-      setMessage('Preencha e-mail e senha para criar a conta.')
-      return
-    }
-
-    setIsLoading(true)
-    setMessage('')
-
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-    })
-
-    setIsLoading(false)
-
-    if (error) {
-      setMessage(getAuthErrorMessage(error))
-      return
-    }
-
-    setMessage(
-      'Conta criada. Verifique seu e-mail para confirmar o cadastro.',
-    )
-  }
-
   async function handleForgotPassword() {
     if (!email) {
       setMessage(
@@ -352,14 +326,10 @@ export function LoginPage({
             Esqueci minha senha
           </button>
 
-          <button
-            className="secondary-action-button"
-            type="button"
-            disabled={isLoading}
-            onClick={handleSignUp}
-          >
-            Criar conta
-          </button>
+          <p className="login-hint">
+            Ainda não tem conta? Peça o link de convite ao
+            administrador do seu grupo.
+          </p>
 
           {message && (
             <p className="login-message" role="status">

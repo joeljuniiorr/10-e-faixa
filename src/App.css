@@ -1875,3 +1875,96 @@ a.profile-button {
   justify-content: center;
   text-decoration: none;
 }
+
+/* Convites */
+.invite-counter {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #fff4e5;
+  color: #8a4b00;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.invite-button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #268c4b;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1d753d;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.invite-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.invite-panel {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid #cfe9d7;
+  border-radius: 20px;
+  background: #f4fbf6;
+}
+
+.invite-panel h2 {
+  margin: 0;
+}
+
+.invite-panel__hint {
+  margin: 0;
+  color: #647067;
+  font-size: 0.875rem;
+}
+
+.invite-panel__link {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #18201b;
+  font-size: 0.75rem;
+  word-break: break-all;
+}
+
+.invite-panel__actions {
+  display: grid;
+  gap: 10px;
+}
+
+.invite-panel__actions .primary-action-button {
+  margin-top: 4px;
+}
+
+.invite-feedback {
+  margin: 12px 0 0;
+  color: #344039;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.invite-highlight {
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ecf8ef;
+  color: #1d753d;
+  line-height: 1.5;
+}
+
+.login-hint {
+  margin: 8px 0 0;
+  color: #647067;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+}
