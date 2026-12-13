@@ -401,3 +401,45 @@ a.profile-button {
     transition: none;
   }
 }
+
+/* ---------- Perfil e histórico ---------- */
+.player-profile__avatar {
+  border: 3px solid var(--accent);
+  background: var(--ink);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 2rem;
+}
+
+.profile-stat-item strong,
+.round-history-score div strong,
+.profile-round-score,
+.evaluation-ranking-average,
+.evaluation-ranking-position {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-stat-item strong {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.round-history-score div strong {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.history-section-heading h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.evaluation-ranking-average {
+  font-size: 1.5rem;
+}
+
+.round-history-card,
+.evaluation-ranking-player {
+  border-color: transparent;
+}
