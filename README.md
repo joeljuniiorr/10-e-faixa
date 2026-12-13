@@ -40,6 +40,23 @@ Grupo piloto: **Futebol da Raça** (segundas, 20h às 21h, 18 mensalistas).
 
 O GitHub Actions roda `lint` e `build` em todo pull request.
 
+## Deploy (Vercel)
+
+1. Na Vercel, importe o repositório (Add New → Project). O framework Vite é detectado sozinho.
+2. Em *Environment Variables*, cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. O `vercel.json` já redireciona todas as rotas para o `index.html`, então atualizar a página em `/jogos` ou `/redefinir-senha` funciona.
+4. No Supabase, em *Authentication → URL Configuration*:
+   - **Site URL**: a URL de produção (ex.: `https://10-e-faixa.vercel.app`).
+   - **Redirect URLs**: `https://10-e-faixa.vercel.app/**` e `http://localhost:5173/**`.
+
+   Sem isso, o link de recuperação de senha volta para o endereço errado.
+
+## Autenticação
+
+- Login por e-mail e senha, com mensagens de erro em português.
+- **Esqueci minha senha**: envia um link para `/redefinir-senha`, onde a pessoa define a nova senha.
+- A tela `/entrar` vira "Sua conta" quando a pessoa já está logada (trocar senha e sair).
+
 ## Banco de dados
 
 O modelo de dados está documentado em [`docs/modelo-de-dados.md`](docs/modelo-de-dados.md).

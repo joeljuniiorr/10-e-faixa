@@ -1,11 +1,17 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { supabase } from '../lib/supabase'
 import type {
   AuthenticatedGroupMembership,
   AuthenticatedPlayer,
 } from '../types/auth'
+import { getAuthErrorMessage } from '../utils/authErrorMessage'
+import { passwordResetPath } from '../lib/authRoutes'
 
 type LoginPageProps = {
+  authenticatedPlayer: AuthenticatedPlayer | null
+  groupMemberships: AuthenticatedGroupMembership[]
+
   onAuthenticated: (
     player: AuthenticatedPlayer,
     memberships: AuthenticatedGroupMembership[],
@@ -15,19 +21,23 @@ type LoginPageProps = {
 }
 
 export function LoginPage({
+  authenticatedPlayer,
+  groupMemberships,
   onAuthenticated,
   onSignedOut,
 }: LoginPageProps) {
-  const [player, setPlayer] =
-  useState<AuthenticatedPlayer | null>(null)
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [groupMemberships, setGroupMemberships] =
-  useState<AuthenticatedGroupMembership[]>([])
 
   async function handleSignUp() {
+    if (!email || !password) {
+      setMessage('Preencha e-mail e senha para criar a conta.')
+      return
+    }
+
     setIsLoading(true)
     setMessage('')
 
@@ -36,99 +46,122 @@ export function LoginPage({
       password,
     })
 
+    setIsLoading(false)
+
     if (error) {
-      setMessage(error.message)
-      setIsLoading(false)
+      setMessage(getAuthErrorMessage(error))
       return
     }
 
     setMessage(
       'Conta criada. Verifique seu e-mail para confirmar o cadastro.',
     )
+  }
+
+  async function handleForgotPassword() {
+    if (!email) {
+      setMessage(
+        'Digite seu e-mail acima e toque de novo em "Esqueci minha senha".',
+      )
+      return
+    }
+
+    setIsLoading(true)
+    setMessage('')
+
+    const { error } =
+      await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}${passwordResetPath}`,
+      })
 
     setIsLoading(false)
-  }
 
-  async function loadAuthenticatedGroups(
-  playerId: string,
-) {
-  const { data, error } = await supabase
-  .from('group_members')
-  .select(`
-    role,
-    active,
-    groups (
-      id,
-      name
-    )
-  `)
-  .eq('player_id', playerId)
-  .eq('active', true)
-  .overrideTypes<
-    AuthenticatedGroupMembership[],
-    { merge: false }
-  >()
-  if (error) {
+    if (error) {
+      setMessage(getAuthErrorMessage(error))
+      return
+    }
+
+    // Mesma mensagem com ou sem conta, para não revelar quais e-mails existem.
     setMessage(
-      `Não foi possível carregar os grupos: ${error.message}`,
+      'Se houver uma conta com este e-mail, enviamos um link para criar uma nova senha. Confira também a caixa de spam.',
     )
-
-    return null
   }
 
-  if (!data || data.length === 0) {
-    setMessage(
-      'Login realizado, mas nenhum grupo ativo foi encontrado para este jogador.',
-    )
+  async function loadAuthenticatedGroups(playerId: string) {
+    const { data, error } = await supabase
+      .from('group_members')
+      .select(`
+        role,
+        active,
+        groups (
+          id,
+          name
+        )
+      `)
+      .eq('player_id', playerId)
+      .eq('active', true)
+      .overrideTypes<
+        AuthenticatedGroupMembership[],
+        { merge: false }
+      >()
 
-    return null
+    if (error) {
+      console.error('Erro ao carregar grupos do jogador:', error)
+      setMessage('Não foi possível carregar seus grupos.')
+      return null
+    }
+
+    if (!data || data.length === 0) {
+      setMessage(
+        'Login realizado, mas você ainda não faz parte de nenhum grupo ativo. Fale com o administrador do grupo.',
+      )
+      return null
+    }
+
+    return data
   }
 
-  setGroupMemberships(data)
+  async function loadAuthenticatedPlayer(userId: string) {
+    const { data, error } = await supabase
+      .from('players')
+      .select('id, name, nickname')
+      .eq('auth_user_id', userId)
+      .maybeSingle()
 
-  return data
-}
+    if (error) {
+      console.error('Erro ao carregar jogador:', error)
+      setMessage(
+        'Login realizado, mas não foi possível carregar seu jogador.',
+      )
+      return false
+    }
 
-  async function loadAuthenticatedPlayer(
-  userId: string,
-) {
-  const { data, error } = await supabase
-    .from('players')
-    .select('id, name, nickname')
-    .eq('auth_user_id', userId)
-    .maybeSingle()
+    if (!data) {
+      setMessage(
+        'Login realizado, mas esta conta ainda não está ligada a um jogador. Fale com o administrador do grupo.',
+      )
+      return false
+    }
 
-  if (error) {
-    setMessage(
-      `Login realizado, mas não foi possível carregar o jogador: ${error.message}`,
-    )
+    const memberships = await loadAuthenticatedGroups(data.id)
 
-    return null
+    if (!memberships) {
+      return false
+    }
+
+    onAuthenticated(data, memberships)
+
+    return true
   }
 
-  if (!data) {
-    setMessage(
-      'Login realizado, mas nenhum jogador foi encontrado para esta conta.',
-    )
+  async function handleSignIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
 
-    return null
-  }
+    if (!email || !password) {
+      setMessage('Preencha e-mail e senha.')
+      return
+    }
 
-  setPlayer(data)
-
-  const memberships =
-  await loadAuthenticatedGroups(data.id)
-
-if (!memberships) {
-  return false
-}
-
-onAuthenticated(data, memberships)
-
-return true
-}
-
-  async function handleSignIn() {
     setIsLoading(true)
     setMessage('')
 
@@ -139,58 +172,130 @@ return true
       })
 
     if (error) {
-      setMessage(error.message)
+      setMessage(getAuthErrorMessage(error))
       setIsLoading(false)
       return
     }
 
     if (!data.user) {
-  setMessage(
-    'O login foi realizado, mas o usuário não foi encontrado.',
-  )
+      setMessage(
+        'O login foi realizado, mas o usuário não foi encontrado.',
+      )
+      setIsLoading(false)
+      return
+    }
 
-  setIsLoading(false)
-  return
-}
-
-const playerLoaded =
-  await loadAuthenticatedPlayer(data.user.id)
-
-if (playerLoaded) {
-  setMessage('Login realizado com sucesso.')
-}
-
-setIsLoading(false)
-
-  }
-
-async function handleSignOut() {
-  setIsLoading(true)
-  setMessage('')
-
-  const { error } = await supabase.auth.signOut({
-    scope: 'local',
-  })
-
-  if (error) {
-    setMessage(
-      `Não foi possível sair da conta: ${error.message}`,
+    const playerLoaded = await loadAuthenticatedPlayer(
+      data.user.id,
     )
 
     setIsLoading(false)
-    return
+
+    if (playerLoaded) {
+      setPassword('')
+      navigate('/', { replace: true })
+    }
   }
 
-  setPlayer(null)
-  setGroupMemberships([])
-  setEmail('')
-  setPassword('')
+  async function handleSignOut() {
+    setIsLoading(true)
+    setMessage('')
 
-  onSignedOut()
+    const { error } = await supabase.auth.signOut({
+      scope: 'local',
+    })
 
-  setMessage('Você saiu da sua conta.')
-  setIsLoading(false)
-}
+    setIsLoading(false)
+
+    if (error) {
+      console.error('Erro ao sair da conta:', error)
+      setMessage('Não foi possível sair da conta. Tente de novo.')
+      return
+    }
+
+    setEmail('')
+    setPassword('')
+    onSignedOut()
+    setMessage('Você saiu da sua conta.')
+  }
+
+  if (authenticatedPlayer) {
+    return (
+      <section className="login-page">
+        <div className="login-card">
+          <p className="eyebrow">10 e Faixa</p>
+
+          <h1>Sua conta</h1>
+
+          <div className="authenticated-player-card">
+            <span>Jogador conectado</span>
+
+            <strong>
+              {authenticatedPlayer.nickname ??
+                authenticatedPlayer.name}
+            </strong>
+
+            {authenticatedPlayer.nickname && (
+              <small>{authenticatedPlayer.name}</small>
+            )}
+
+            {groupMemberships.map((membership) => {
+              const group = membership.groups
+
+              if (!group) {
+                return null
+              }
+
+              return (
+                <div
+                  className="authenticated-player-card authenticated-group-card"
+                  key={group.id}
+                >
+                  <span>Grupo</span>
+
+                  <strong>{group.name}</strong>
+
+                  <small>
+                    {membership.role === 'admin'
+                      ? 'Administrador'
+                      : 'Membro'}
+                  </small>
+                </div>
+              )
+            })}
+          </div>
+
+          <div className="login-form">
+            <Link className="primary-action-button" to="/">
+              Ir para o início
+            </Link>
+
+            <Link
+              className="secondary-action-button"
+              to={passwordResetPath}
+            >
+              Trocar senha
+            </Link>
+
+            <button
+              className="secondary-action-button"
+              type="button"
+              disabled={isLoading}
+              onClick={handleSignOut}
+            >
+              {isLoading ? 'Aguarde...' : 'Sair'}
+            </button>
+
+            {message && (
+              <p className="login-message" role="status">
+                {message}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="login-page">
@@ -200,29 +305,28 @@ async function handleSignOut() {
         <h1>Entrar</h1>
 
         <p>
-          Entre na sua conta para acessar seu
-          grupo e suas rodadas.
+          Entre na sua conta para acessar seu grupo e suas
+          rodadas.
         </p>
 
-        <div className="login-form">
+        <form className="login-form" onSubmit={handleSignIn}>
           <label>
             E-mail
-
             <input
               type="email"
+              autoComplete="email"
+              inputMode="email"
               value={email}
-              onChange={(event) =>
-                setEmail(event.target.value)
-              }
+              onChange={(event) => setEmail(event.target.value)}
               placeholder="seu@email.com"
             />
           </label>
 
           <label>
             Senha
-
             <input
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(event) =>
                 setPassword(event.target.value)
@@ -233,11 +337,19 @@ async function handleSignOut() {
 
           <button
             className="primary-action-button"
-            type="button"
+            type="submit"
             disabled={isLoading}
-            onClick={handleSignIn}
           >
             {isLoading ? 'Aguarde...' : 'Entrar'}
+          </button>
+
+          <button
+            className="text-action-button"
+            type="button"
+            disabled={isLoading}
+            onClick={handleForgotPassword}
+          >
+            Esqueci minha senha
           </button>
 
           <button
@@ -249,62 +361,12 @@ async function handleSignOut() {
             Criar conta
           </button>
 
-          {player && (
-            <button
-              className="secondary-action-button"
-              type="button"
-              disabled={isLoading}
-              onClick={handleSignOut}
-            >
-              Sair
-            </button>
-          )}
-
           {message && (
-            <p className="login-message">
+            <p className="login-message" role="status">
               {message}
             </p>
           )}
-
-          {player && (
-            <div className="authenticated-player-card">
-              <span>Jogador conectado</span>
-
-              <strong>
-                {player.nickname ?? player.name}
-              </strong>
-
-              {player.nickname && (
-                <small>{player.name}</small>
-              )}
-
-              {groupMemberships.map((membership) => {
-  const group = membership.groups
-
-  if (!group) {
-    return null
-  }
-
-  return (
-    <div
-      className="authenticated-player-card authenticated-group-card"
-      key={group.id}
-    >
-      <span>Grupo</span>
-
-      <strong>{group.name}</strong>
-
-      <small>
-        {membership.role === 'admin'
-          ? 'Administrador'
-          : 'Membro'}
-      </small>
-    </div>
-  )
-})}
-            </div>
-          )}
-        </div>
+        </form>
       </div>
     </section>
   )
