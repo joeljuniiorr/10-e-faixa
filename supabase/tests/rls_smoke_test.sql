@@ -322,6 +322,41 @@ select pg_temp.expect(
   'jogador de outro grupo não vê o ranking');
 select pg_temp.logout();
 
+-- ---------- Apelido do próprio jogador ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect(
+  public.update_my_nickname('  Brunão   da   Raça  ') = 'Brunão da Raça',
+  'jogador troca o próprio apelido (espaços limpos)');
+select pg_temp.expect(
+  (select (name, nickname) = ('Bruno', 'Brunão da Raça') from public.players
+   where id = '10000000-0000-0000-0000-00000000000b'),
+  'trocar apelido não mexe no nome');
+select pg_temp.expect(
+  (select nickname is null from public.players
+   where id = '10000000-0000-0000-0000-00000000000c'),
+  'apelido dos outros não muda');
+select pg_temp.expect_error($$
+  select public.update_my_nickname(repeat('a', 25))
+$$, 'apelido com mais de 24 caracteres');
+select pg_temp.expect(
+  public.update_my_nickname('   ') is null,
+  'apelido em branco volta para o nome');
+with tentativa as (
+  update public.players set name = 'Invasor'
+  where id = '10000000-0000-0000-0000-00000000000b'
+  returning 1
+)
+select pg_temp.expect(
+  (select count(*) from tentativa) = 0,
+  'UPDATE direto na tabela players continua bloqueado');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($$
+  select public.update_my_nickname('Anônimo')
+$$, 'visitante sem login não troca apelido');
+reset role;
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;

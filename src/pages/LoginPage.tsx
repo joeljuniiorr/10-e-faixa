@@ -7,6 +7,7 @@ import type {
 } from '../types/auth'
 import { getAuthErrorMessage } from '../utils/authErrorMessage'
 import { passwordResetPath } from '../lib/authRoutes'
+import { NicknameForm } from '../components/NicknameForm'
 
 type LoginPageProps = {
   authenticatedPlayer: AuthenticatedPlayer | null
@@ -18,6 +19,8 @@ type LoginPageProps = {
   ) => void
 
   onSignedOut: () => void
+
+  onNicknameChanged: (nickname: string | null) => void
 }
 
 export function LoginPage({
@@ -25,6 +28,7 @@ export function LoginPage({
   groupMemberships,
   onAuthenticated,
   onSignedOut,
+  onNicknameChanged,
 }: LoginPageProps) {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
@@ -238,6 +242,13 @@ export function LoginPage({
               )
             })}
           </div>
+
+          <NicknameForm
+            key={authenticatedPlayer.id}
+            playerName={authenticatedPlayer.name}
+            currentNickname={authenticatedPlayer.nickname}
+            onNicknameChanged={onNicknameChanged}
+          />
 
           <div className="login-form">
             <Link className="primary-action-button" to="/">
