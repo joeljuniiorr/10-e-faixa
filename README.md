@@ -35,10 +35,11 @@ Grupo piloto: **Futebol da Raça** (segundas, 20h às 21h, 18 mensalistas).
 | --- | --- |
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run lint` | Verifica o código com ESLint |
+| `npm run test` | Roda os testes unitários (Vitest) |
 | `npm run build` | Checa tipos e gera a versão de produção em `dist/` |
 | `npm run preview` | Serve localmente a versão de produção |
 
-O GitHub Actions roda `lint` e `build` em todo pull request.
+O GitHub Actions roda `lint`, `test` e `build` em todo pull request, além do teste de RLS do banco.
 
 ## Deploy (Vercel)
 
@@ -71,6 +72,7 @@ Funções (RPC) do Supabase usadas pelo app:
 - `get_round_evaluation_summary`
 - `close_round_evaluation`
 - `create_group_invite`, `get_group_invite`, `accept_group_invite` (convites)
+- `get_group_stats_ranking` (rankings de gols, assistências, defesas, vitórias e presença)
 
 O schema completo (tabelas, constraints, funções, RLS e permissões) está versionado em [`supabase/migrations`](supabase/migrations). A migration `20261213000000_baseline.sql` reproduz o banco de produção exportado em 13/12/2026 e serve para recriar o banco do zero; **não rode ela de novo em produção**. Toda mudança nova no banco entra como uma nova migration.
 

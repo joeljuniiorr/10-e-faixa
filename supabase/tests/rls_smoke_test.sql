@@ -295,6 +295,33 @@ select pg_temp.expect_error($$
 $$, 'aceitar convite vencido');
 select pg_temp.logout();
 
+-- ---------- Ranking do grupo (6.4) ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect(
+  (select count(*) from public.get_group_stats_ranking('20000000-0000-0000-0000-000000000001')) = 6,
+  'ranking traz uma linha por mensalista ativo');
+select pg_temp.expect(
+  (select (matches_played, wins, draws, losses, goals, assists)
+          = (1::bigint, 1::bigint, 0::bigint, 0::bigint, 2::bigint, 1::bigint)
+   from public.get_group_stats_ranking('20000000-0000-0000-0000-000000000001')
+   where player_id = '10000000-0000-0000-0000-00000000000a'),
+  'ranking bate com as estatísticas do perfil');
+select pg_temp.expect(
+  (select losses = 1 and wins = 0 from public.get_group_stats_ranking('20000000-0000-0000-0000-000000000001')
+   where player_id = '10000000-0000-0000-0000-00000000000d'),
+  'ranking calcula derrota do time perdedor');
+select pg_temp.expect(
+  (select matches_played = 0 and goals = 0 from public.get_group_stats_ranking('20000000-0000-0000-0000-000000000001')
+   where player_id = '10000000-0000-0000-0000-0000000000e2'),
+  'quem não jogou aparece zerado');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000ff');
+select pg_temp.expect(
+  (select count(*) from public.get_group_stats_ranking('20000000-0000-0000-0000-000000000001')) = 0,
+  'jogador de outro grupo não vê o ranking');
+select pg_temp.logout();
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;

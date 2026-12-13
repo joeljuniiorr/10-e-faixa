@@ -18,6 +18,7 @@ import { HistoryPage } from './pages/HistoryPage'
 import { RoundStatsPage } from './pages/RoundStatsPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { InvitePage } from './pages/InvitePage'
+import { RankingsPage } from './pages/RankingsPage'
 import { invitePathPattern, loginPath, passwordResetPath } from './lib/authRoutes'
 import { supabase } from './lib/supabase'
 import type {
@@ -1091,6 +1092,19 @@ return (
                 activeGroup?.name ?? '10 e Faixa'
               }
             />
+          )}
+      />
+
+      <Route
+        path="/rankings"
+        element={protect(
+          <RankingsPage
+            groupId={activeGroup?.id ?? null}
+            groupName={
+              activeGroup?.name ?? '10 e Faixa'
+            }
+            currentPlayerId={authenticatedPlayer?.id ?? null}
+          />
           )}
       />
 

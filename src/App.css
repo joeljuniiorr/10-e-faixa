@@ -345,7 +345,7 @@
   z-index: 10;
 
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 
   max-width: 448px;
   margin: 0 auto;
@@ -1967,4 +1967,106 @@ a.profile-button {
   font-size: 0.875rem;
   line-height: 1.5;
   text-align: center;
+}
+
+/* Rankings */
+.ranking-tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.ranking-tab {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #dce2dd;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #344039;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ranking-tab--active {
+  border-color: #268c4b;
+  background: #268c4b;
+  color: #ffffff;
+}
+
+.ranking-list {
+  display: grid;
+  gap: 2px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-item {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border-radius: 12px;
+}
+
+.ranking-item:nth-child(-n + 3) {
+  background: #f6faf7;
+}
+
+.ranking-item--me {
+  outline: 2px solid #268c4b;
+  outline-offset: -2px;
+}
+
+.ranking-position {
+  color: #647067;
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.ranking-name {
+  overflow: hidden;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-me-tag {
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #ecf8ef;
+  color: #1d753d;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.ranking-value {
+  display: grid;
+  justify-items: end;
+}
+
+.ranking-value strong {
+  font-size: 1.125rem;
+}
+
+.ranking-value small {
+  color: #7a847d;
+  font-size: 0.6875rem;
+}
+
+.ranking-card .profile-placeholder {
+  margin-top: 16px;
 }
