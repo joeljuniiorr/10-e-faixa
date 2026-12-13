@@ -1028,7 +1028,7 @@ return (
   <main className="app">
     <header className="app-header">
       <Link className="brand" to="/" aria-label="10 e Faixa, início">
-        <BrandLogo size={36} />
+        <BrandLogo size={40} />
         <span className="brand__name">
           10 <span className="brand__e">e</span> Faixa
         </span>
