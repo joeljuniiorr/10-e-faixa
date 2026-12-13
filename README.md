@@ -73,6 +73,7 @@ Funções (RPC) do Supabase usadas pelo app:
 - `close_round_evaluation`
 - `create_group_invite`, `get_group_invite`, `accept_group_invite` (convites)
 - `get_group_stats_ranking` (rankings de gols, assistências, defesas, vitórias e presença)
+- `update_my_nickname` (cada jogador troca só o próprio apelido)
 
 O schema completo (tabelas, constraints, funções, RLS e permissões) está versionado em [`supabase/migrations`](supabase/migrations). A migration `20261213000000_baseline.sql` reproduz o banco de produção exportado em 13/12/2026 e serve para recriar o banco do zero; **não rode ela de novo em produção**. Toda mudança nova no banco entra como uma nova migration.
 

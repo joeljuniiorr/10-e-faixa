@@ -804,6 +804,26 @@ function handleAuthenticated(
   setAuthStatus('authenticated')
 }
 
+function handleNicknameChanged(nickname: string | null) {
+  if (!authenticatedPlayer) {
+    return
+  }
+
+  const playerId = authenticatedPlayer.id
+  const displayName = nickname ?? authenticatedPlayer.name
+
+  setAuthenticatedPlayer((currentPlayer) =>
+    currentPlayer ? { ...currentPlayer, nickname } : currentPlayer,
+  )
+  setPlayers((currentPlayers) =>
+    currentPlayers.map((player) =>
+      player.id === playerId
+        ? { ...player, name: displayName }
+        : player,
+    ),
+  )
+}
+
 function handleSignedOut() {
   activeRoundIdRef.current = undefined
   assignmentMaterializationAttemptsRef.current.clear()
@@ -1054,6 +1074,7 @@ return (
       groupMemberships={authenticatedGroupMemberships}
       onAuthenticated={handleAuthenticated}
       onSignedOut={handleSignedOut}
+      onNicknameChanged={handleNicknameChanged}
     />
   }
 />

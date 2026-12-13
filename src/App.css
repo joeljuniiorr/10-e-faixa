@@ -2150,3 +2150,54 @@ a.profile-button {
     animation: none;
   }
 }
+
+.nickname-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.nickname-form label {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.nickname-form__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.nickname-form input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #dce2dd;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #18201b;
+  font: inherit;
+}
+
+.nickname-form input:focus {
+  border-color: #268c4b;
+  outline: 3px solid rgb(38 140 75 / 12%);
+}
+
+.nickname-form .primary-action-button {
+  width: auto;
+  margin-top: 0;
+  min-height: 48px;
+  padding: 0 18px;
+}
+
+.nickname-form .primary-action-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.nickname-form__hint {
+  color: #647067;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
