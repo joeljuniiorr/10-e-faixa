@@ -10,7 +10,8 @@
 import { supabase } from './supabase'
 import { isAppleMobile, isRunningInstalled } from './installPrompt'
 
-const configuredKey = ''
+const configuredKey =
+  'BMskXL1_9fOuuiJFAvc6QTviVC0XkgygOOkl3S0ZDwVaYDnTDUlm81iwESTAehzEXev7DTawxdq2clyWqWxQ9U4'
 
 export const vapidPublicKey: string =
   (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) || configuredKey
