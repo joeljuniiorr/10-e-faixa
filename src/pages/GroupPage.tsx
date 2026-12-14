@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { AddPlayerForm } from '../components/AddPlayerForm'
+import { MaxPlayersSetting } from '../components/MaxPlayersSetting'
+import type { AppNoticeKind } from '../hooks/useAppNotice'
+import type { GuestActionResult } from '../hooks/useRoundGuests'
 import { supabaseErrorMessage } from '../utils/supabaseErrorMessage'
 import {
   GroupPlayerList,
@@ -16,6 +19,9 @@ type GroupPageProps = {
   players: Player[]
   currentPlayerId: string | null
   onRosterChanged: () => void
+  maxPlayers: number
+  onSetMaxPlayers: (value: number) => Promise<GuestActionResult>
+  onNotice: (kind: AppNoticeKind, message: string) => void
 }
 
 type InactiveMember = {
@@ -37,6 +43,9 @@ export function GroupPage({
   players,
   currentPlayerId,
   onRosterChanged,
+  maxPlayers,
+  onSetMaxPlayers,
+  onNotice,
 }: GroupPageProps) {
   const [isAdding, setIsAdding] = useState(false)
   const [isManaging, setIsManaging] = useState(false)
@@ -215,6 +224,14 @@ export function GroupPage({
             {isManaging ? 'Concluir' : 'Gerenciar'}
           </button>
         </div>
+      )}
+
+      {canManage && !isAdding && (
+        <MaxPlayersSetting
+          maxPlayers={maxPlayers}
+          onSave={onSetMaxPlayers}
+          onNotice={onNotice}
+        />
       )}
 
       {canManage && isAdding && groupId && (

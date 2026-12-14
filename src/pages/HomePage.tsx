@@ -8,6 +8,9 @@ import { PlayerHero } from '../components/PlayerHero'
 import { usePlayerHistory } from '../hooks/usePlayerHistory'
 import type { AppNoticeKind } from '../hooks/useAppNotice'
 import { buildAttendanceShareText } from '../utils/shareText'
+import { RoundGuestsCard } from '../components/RoundGuestsCard'
+import type { GuestActionResult } from '../hooks/useRoundGuests'
+import type { GuestSplit, RoundGuest } from '../utils/roundGuests'
 
 type ConfirmationChoice = Exclude<
   ConfirmationStatus,
@@ -30,6 +33,13 @@ type HomePageProps = {
   playersCount: number
   players: Player[]
   onConfirm: (confirmation: ConfirmationChoice) => void
+  guests: RoundGuest[]
+  guestSplit: GuestSplit
+  maxPlayers: number
+  isAdmin: boolean
+  isGuestListOpen: boolean
+  onAddGuest: (name: string) => Promise<GuestActionResult>
+  onRemoveGuest: (playerId: string) => Promise<GuestActionResult>
 }
 
 export function HomePage({
@@ -48,6 +58,13 @@ export function HomePage({
   players,
   groupName,
   onConfirm,
+  guests,
+  guestSplit,
+  maxPlayers,
+  isAdmin,
+  isGuestListOpen,
+  onAddGuest,
+  onRemoveGuest,
 }: HomePageProps) {
   const { history } = usePlayerHistory(groupId, currentPlayerId)
   const me = players.find((player) => player.id === currentPlayerId) ?? null
@@ -129,10 +146,30 @@ export function HomePage({
                 appUrl: window.location.origin,
               },
               players,
+              {
+                playing: guestSplit.playing.map((guest) => guest.name),
+                waitlist: guestSplit.waitlist.map((guest) => guest.name),
+                filled: guestSplit.filled,
+                maxPlayers,
+              },
             )}
           />
         )}
       </section>
+
+      <RoundGuestsCard
+        split={guestSplit}
+        maxPlayers={maxPlayers}
+        insideCount={insideCount}
+        guests={guests}
+        players={players}
+        currentPlayerId={currentPlayerId}
+        isAdmin={isAdmin}
+        isOpen={isGuestListOpen}
+        onAdd={onAddGuest}
+        onRemove={onRemoveGuest}
+        onNotice={onNotice}
+      />
     </>
   )
 }

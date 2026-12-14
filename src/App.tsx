@@ -11,6 +11,8 @@ import { BottomNavigation } from './components/BottomNavigation'
 import { GroupPage } from './pages/GroupPage'
 import { LoginPage } from './pages/LoginPage'
 import { HomePage } from './pages/HomePage'
+import { useRoundGuests } from './hooks/useRoundGuests'
+import { guestAsPlayer, splitGuests } from './utils/roundGuests'
 import { PlayerPage } from './pages/PlayerPage'
 import { GamesPage } from './pages/GamesPage'
 import { EvaluationPage } from './pages/EvaluationPage'
@@ -822,6 +824,30 @@ useEffect(() => {
     (player) => player.confirmation === 'pending',
   ).length
 
+  const {
+    guests: roundGuests,
+    maxPlayers,
+    addGuest,
+    removeGuest,
+    setMaxPlayers,
+  } = useRoundGuests(activeRoundId ?? null, activeGroupId ?? null)
+  const guestSplit = splitGuests(roundGuests, insideCount, maxPlayers)
+  const playingGuestIds = new Set(guestSplit.playing.map((guest) => guest.playerId))
+  // Mensalistas + avulsos da rodada: quem pode aparecer nos times e no jogo.
+  const rosterPlayers = roundGuests.length === 0
+    ? players
+    : [
+        ...players,
+        ...roundGuests.map((guest) =>
+          guestAsPlayer(guest, playingGuestIds.has(guest.playerId)),
+        ),
+      ]
+  const isGuestListOpen = Boolean(
+    activeRound &&
+      activeRound.status === 'scheduled' &&
+      referenceDate < new Date(activeRound.endsAt),
+  )
+
   async function handleConfirmation(
   newConfirmation: Exclude<
     ConfirmationStatus,
@@ -1187,6 +1213,13 @@ return (
             playersCount={players.length}
             players={players}
             onConfirm={handleConfirmation}
+            guests={roundGuests}
+            guestSplit={guestSplit}
+            maxPlayers={maxPlayers}
+            isAdmin={currentPlayer?.role === 'admin'}
+            isGuestListOpen={isGuestListOpen}
+            onAddGuest={addGuest}
+            onRemoveGuest={removeGuest}
           />
           )}
       />
@@ -1228,7 +1261,7 @@ return (
             }
             isAdmin={currentPlayer?.role === 'admin'}
             canBuildLineup={canBuildLineup}
-            players={players}
+            players={rosterPlayers}
             assignments={roundAssignments}
             roundResult={roundResult}
             onSwapPlayers={handleSwapPlayers}
@@ -1241,13 +1274,13 @@ return (
         path="/jogos/montar"
         element={protect(
           <LineupBuilderPage
-            key={`${activeRoundId ?? 'sem-rodada'}-${players.length}-${roundAssignments.length}`}
+            key={`${activeRoundId ?? 'sem-rodada'}-${rosterPlayers.length}-${roundAssignments.length}`}
             roundId={activeRoundId ?? null}
             isReady={Boolean(currentPlayer)}
             isAdmin={currentPlayer?.role === 'admin'}
             canBuildLineup={canBuildLineup}
             formattedRoundDate={formattedRoundDate}
-            players={players}
+            players={rosterPlayers}
             assignments={roundAssignments}
             onSaved={(lineup) => {
               setRoundAssignments(lineup)
@@ -1265,7 +1298,7 @@ return (
             groupName={activeGroup?.name ?? '10 e Faixa'}
             isReady={Boolean(currentPlayer)}
             isAdmin={currentPlayer?.role === 'admin'}
-            players={players}
+            players={rosterPlayers}
             assignments={roundAssignments}
             matchMinutes={
               activeRound
@@ -1293,7 +1326,7 @@ return (
               currentPlayerId={
                 authenticatedPlayer?.id ?? null
               }
-              players={players}
+              players={rosterPlayers}
               assignments={roundAssignments}
               isAdmin={currentPlayer?.role === 'admin'}
               isResultsOpen={isResultsOpen}
@@ -1377,6 +1410,9 @@ return (
             onRosterChanged={() =>
               setRosterVersion((version) => version + 1)
             }
+            maxPlayers={maxPlayers}
+            onSetMaxPlayers={setMaxPlayers}
+            onNotice={showNotice}
           />
           )}
       />

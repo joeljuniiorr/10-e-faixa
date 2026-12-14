@@ -88,9 +88,17 @@ export function buildLineupShareText(
 }
 
 /** Lista de presença da rodada: dentro, fora e quem ainda não respondeu. */
+export type GuestShareInfo = {
+  playing: string[]
+  waitlist: string[]
+  filled: number
+  maxPlayers: number
+}
+
 export function buildAttendanceShareText(
   context: ShareContext,
   players: Player[],
+  guests?: GuestShareInfo,
 ) {
   const namesWith = (status: Player['confirmation']) =>
     players
@@ -113,6 +121,22 @@ export function buildAttendanceShareText(
     group('❌ Fora', outside),
     group('⏳ Sem resposta', pending),
   ]
+
+  if (guests && guests.playing.length + guests.waitlist.length > 0) {
+    lines.push(group('🎟️ Avulsos', guests.playing))
+
+    if (guests.waitlist.length > 0) {
+      lines.push(
+        `🕒 Lista de espera (${guests.waitlist.length}): ${guests.waitlist
+          .map((name, index) => `${index + 1}º ${name}`)
+          .join(', ')}`,
+      )
+    }
+  }
+
+  if (guests) {
+    lines.push(`Vagas: ${guests.filled}/${guests.maxPlayers}`)
+  }
 
   if (context.appUrl) {
     lines.push('', `Confirme no app: ${context.appUrl}`)

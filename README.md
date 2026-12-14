@@ -78,6 +78,7 @@ Funções (RPC) do Supabase usadas pelo app:
 - `admin_save_round_lineup` (admin monta os times da rodada antes de os resultados serem liberados)
 - `update_my_avatar` (cada jogador troca a própria foto; arquivos no bucket público `avatars`, cada conta só mexe na própria pasta)
 - `update_my_avatar_look` (cada jogador personaliza o próprio boneco 3D: pele, cabelo, barba, uniforme, número e chuteira; só valores da lista)
+- `add_round_guest` / `remove_round_guest` (mensalista leva até 3 avulsos por rodada; quem levou ou o admin tira até abrir os resultados) e `admin_set_max_players` (vagas por rodada; a lista de espera é calculada no app)
 - `admin_save_finance_settings`, `admin_set_monthly_payment`, `admin_add_cash_entry`, `admin_delete_cash_entry` (Caixa: só o admin muda; todo o grupo enxerga mensalidades e movimentações)
 - `admin_add_match_event`, `admin_remove_match_event`, `admin_control_live_clock`, `admin_finish_live_match` (jogo ao vivo: admin lança gols, assistências, gols contra e defesas; o apito final grava placar e estatísticas)
 - `get_player_round_history` (evolução do jogador rodada a rodada; nota só depois que a avaliação fecha e com 3+ notas)
