@@ -99,3 +99,13 @@ Para conferir se produção ainda bate com o repositório, rode [`supabase/scrip
 - O boneco 3D só começa a baixar quando o navegador fica livre.
 - `public/sw.js` (service worker, registrado só em produção): a tela vem da rede e, sem internet, da última versão guardada; `/assets/*` vem do cache. Pedidos ao Supabase não passam por ele.
 - `vercel.json`: cache de 1 ano para `/assets/*` (os nomes têm hash), `sw.js` sem cache e cabeçalhos de segurança.
+
+## Boneco 3D
+
+O boneco usa modelos gratuitos da Quaternius (licença CC0): corpo, cabelos e
+animações ficam em `public/models/player/` (gerados por
+`scripts/player3d/build-assets.mjs`, que explica como refazer). O uniforme é
+pintado pelo shader em `src/lib/player3d/kitMaterial.ts`; os lances de
+futebol (`motion.ts`) são ligados ao esqueleto em `rig.ts`, com IK nas pernas
+para o pé encostar na bola. Para trocar os arquivos 3D, aumente `?v=` em
+`character.ts` se precisar furar o cache.

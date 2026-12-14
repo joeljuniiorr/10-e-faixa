@@ -41,8 +41,9 @@ const attributeOrder: AttributeKey[] = ['fin', 'pas', 'def', 'vit', 'nota', 'exp
 
 const skillButtons: Record<SkillId, string> = {
   peito: 'Peito',
-  embaixadinha: 'Embaixadinhas',
+  embaixadinha: 'Embaixadinha',
   drible: 'Pedalada',
+  comemorar: 'Comemorar',
 }
 
 type PlayerHeroProps = {
@@ -77,6 +78,7 @@ export function PlayerHero({
   const [activeSkill, setActiveSkill] = useState<SkillId>('peito')
   const [paused, setPaused] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
+  const [ready, setReady] = useState(false)
   const idle = useWhenIdle()
 
   const look = draft ?? savedLook
@@ -85,6 +87,7 @@ export function PlayerHero({
   const tier = rating?.tier ?? 'bronze'
 
   const handleUnavailable = useCallback(() => setUnavailable(true), [])
+  const handleReady = useCallback(() => setReady(true), [])
   const handleSkillChange = useCallback((skill: SkillId) => setActiveSkill(skill), [])
 
   async function handleSave() {
@@ -129,8 +132,10 @@ export function PlayerHero({
               skill={pinnedSkill}
               paused={paused}
               onSkillChange={handleSkillChange}
+              onReady={handleReady}
               onUnavailable={handleUnavailable}
             />
+            {!ready && <div className="player-hero__loading">Aquecendo o craque...</div>}
           </Suspense>
         ) : (
           <div className="player-hero__fallback">
@@ -198,9 +203,11 @@ export function PlayerHero({
             type="button"
             className="player-hero__pause"
             aria-pressed={paused}
+            aria-label={paused ? 'Animar' : 'Pausar'}
+            title={paused ? 'Animar' : 'Pausar'}
             onClick={() => setPaused(!paused)}
           >
-            {paused ? 'Animar' : 'Pausar'}
+            <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span>
           </button>
         </div>
       )}

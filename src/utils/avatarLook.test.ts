@@ -11,7 +11,7 @@ describe('visual do boneco', () => {
   it('aceita só cores e estilos da lista', () => {
     const look = sanitizeLook({
       skin: '#7D4A2A',
-      hairStyle: 'black',
+      hairStyle: 'coque',
       hairColor: '#123456',
       beard: true,
       kit: 'black',
@@ -19,12 +19,24 @@ describe('visual do boneco', () => {
       boots: 'red',
     })
     expect(look.skin).toBe('#7d4a2a')
-    expect(look.hairStyle).toBe('black')
+    expect(look.hairStyle).toBe('coque')
     expect(look.hairColor).toBe(defaultLook.hairColor)
     expect(look.beard).toBe(true)
     expect(look.kit).toBe('black')
     expect(look.number).toBe(7)
     expect(look.boots).toBe(defaultLook.boots)
+  })
+
+  it('corpo feminino ou masculino (padrão masculino)', () => {
+    expect(sanitizeLook({ body: 'f' }).body).toBe('f')
+    expect(sanitizeLook({ body: 'x' }).body).toBe('m')
+    expect(sanitizeLook({}).body).toBe('m')
+  })
+
+  it('estilos de cabelo antigos viram um parecido que existe', () => {
+    expect(sanitizeLook({ hairStyle: 'black' }).hairStyle).toBe('raspado')
+    expect(sanitizeLook({ hairStyle: 'moicano' }).hairStyle).toBe('raspado')
+    expect(sanitizeLook({ hairStyle: 'topete' }).hairStyle).toBe(defaultLook.hairStyle)
   })
 
   it('número fora de 0 a 99 volta para o padrão', () => {
@@ -44,5 +56,6 @@ describe('visual do boneco', () => {
   it('sameLook compara tudo', () => {
     expect(sameLook(defaultLook, { ...defaultLook })).toBe(true)
     expect(sameLook(defaultLook, { ...defaultLook, beard: true })).toBe(false)
+    expect(sameLook(defaultLook, { ...defaultLook, body: 'f' })).toBe(false)
   })
 })

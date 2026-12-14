@@ -9,6 +9,7 @@ type Player3DCanvasProps = {
   skill: SkillId | null
   paused: boolean
   onSkillChange: (skill: SkillId) => void
+  onReady: () => void
   onUnavailable: () => void
 }
 
@@ -23,6 +24,7 @@ export default function Player3DCanvas({
   skill,
   paused,
   onSkillChange,
+  onReady,
   onUnavailable,
 }: Player3DCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -30,11 +32,11 @@ export default function Player3DCanvas({
   const visibleRef = useRef(true)
   const pausedRef = useRef(paused)
   const lookRef = useRef({ look, captain })
-  const callbacksRef = useRef({ onSkillChange, onUnavailable })
+  const callbacksRef = useRef({ onSkillChange, onReady, onUnavailable })
 
   useEffect(() => {
-    callbacksRef.current = { onSkillChange, onUnavailable }
-  }, [onSkillChange, onUnavailable])
+    callbacksRef.current = { onSkillChange, onReady, onUnavailable }
+  }, [onSkillChange, onReady, onUnavailable])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -51,6 +53,8 @@ export default function Player3DCanvas({
         captain: lookRef.current.captain,
         reducedMotion: prefersReducedMotion(),
         onSkillChange: (next) => callbacksRef.current.onSkillChange(next),
+        onLoad: (result) =>
+          result === 'ready' ? callbacksRef.current.onReady() : callbacksRef.current.onUnavailable(),
         onContextLost: () => callbacksRef.current.onUnavailable(),
       })
     } catch (error) {
@@ -107,7 +111,7 @@ export default function Player3DCanvas({
       ref={canvasRef}
       className="player-hero__canvas"
       role="img"
-      aria-label="Boneco 3D do jogador fazendo embaixadinhas e dribles"
+      aria-label="Boneco 3D do jogador fazendo embaixadinhas, dribles e comemorando"
     />
   )
 }
