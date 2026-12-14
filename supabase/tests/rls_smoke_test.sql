@@ -1232,10 +1232,93 @@ select pg_temp.expect(
   'rodada automática não repete a data original de um jogo remarcado');
 select pg_temp.logout();
 
+-- Encerrar rodada
+insert into public.rounds (id, group_id, scheduled_at, ends_at, confirmation_opens_at,
+  confirmation_closes_at, results_open_at, evaluation_closes_at, status) values
+  ('30000000-0000-0000-0000-000000000005', '20000000-0000-0000-0000-000000000001',
+   now() - interval '3 hours', now() - interval '2 hours', now() - interval '3 days',
+   now() - interval '4 hours', now() - interval '2 hours', now() + interval '1 day', 'scheduled');
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($q$
+  select public.admin_finalize_round('30000000-0000-0000-0000-000000000005')
+$q$, 'membro comum não encerra rodada');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect_error($q$
+  select public.admin_finalize_round('30000000-0000-0000-0000-000000000005')
+$q$, 'não encerra rodada sem placar');
+select pg_temp.expect_error(
+  format('select public.admin_finalize_round(%L)', :'after_moved'),
+  'não encerra rodada antes do jogo');
+select pg_temp.expect(
+  public.ensure_group_active_round('20000000-0000-0000-0000-000000000001')
+    = '30000000-0000-0000-0000-000000000005',
+  'rodada recém-jogada segue ativa antes de encerrar');
+insert into public.round_results (round_id, blue_score, black_score, updated_by)
+  values ('30000000-0000-0000-0000-000000000005', 4, 2, '10000000-0000-0000-0000-00000000000a');
+select public.admin_finalize_round('30000000-0000-0000-0000-000000000005');
+select public.admin_finalize_round('30000000-0000-0000-0000-000000000005');
+select pg_temp.expect(
+  (select status = 'finalized' and evaluation_closed_at is not null
+     from public.rounds where id = '30000000-0000-0000-0000-000000000005'),
+  'admin encerra a rodada e fecha a votação (e repetir não dá erro)');
+select pg_temp.expect_error($q$
+  update public.round_results set blue_score = 9
+   where round_id = '30000000-0000-0000-0000-000000000005'
+$q$, 'placar de rodada encerrada fica travado');
+select pg_temp.expect(
+  public.ensure_group_active_round('20000000-0000-0000-0000-000000000001')
+    = :'after_moved'::uuid,
+  'rodada encerrada libera a próxima como ativa');
+select public.admin_reopen_round('30000000-0000-0000-0000-000000000005');
+select pg_temp.expect(
+  (select status = 'scheduled' and evaluation_closed_at is not null
+     from public.rounds where id = '30000000-0000-0000-0000-000000000005'),
+  'admin reabre a rodada para corrigir (votação segue fechada)');
+update public.round_results set blue_score = 5
+ where round_id = '30000000-0000-0000-0000-000000000005';
+select pg_temp.expect(
+  (select blue_score = 5 from public.round_results
+    where round_id = '30000000-0000-0000-0000-000000000005'),
+  'rodada reaberta aceita correção do placar');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($q$
+  select public.admin_reopen_round('30000000-0000-0000-0000-000000000005')
+$q$, 'membro comum não reabre rodada');
+select pg_temp.logout();
+
+update public.rounds set evaluation_closes_at = now() - interval '1 minute', evaluation_closed_at = null
+ where id = '30000000-0000-0000-0000-000000000005';
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect(
+  public.ensure_group_active_round('20000000-0000-0000-0000-000000000001') is not null,
+  'membro abre o app depois do prazo da rodada');
+select pg_temp.expect(
+  (select status = 'finalized' and evaluation_closed_at = evaluation_closes_at
+     from public.rounds where id = '30000000-0000-0000-0000-000000000005'),
+  'rodada com placar encerra sozinha no fim do prazo');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect_error($q$
+  select public.admin_reopen_round('30000000-0000-0000-0000-000000000005')
+$q$, 'não reabre rodada depois do prazo');
+select pg_temp.logout();
+
 set local role anon;
 select pg_temp.expect_error($q$
   select public.admin_cancel_round('30000000-0000-0000-0000-000000000002', 'Anônimo')
 $q$, 'visitante sem login não cancela jogo');
+reset role;
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.admin_finalize_round('30000000-0000-0000-0000-000000000005')
+$q$, 'visitante sem login não encerra rodada');
 reset role;
 
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;

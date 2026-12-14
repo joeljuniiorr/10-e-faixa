@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { RoundScoreForm } from '../components/RoundScoreForm'
 import { TeamLineupCard } from '../components/TeamLineupCard'
@@ -16,6 +16,10 @@ type GamesPageProps = {
   roundTimeRange?: string
   roundStartLabel?: string
   isResultsOpen: boolean
+  /** "segunda, 21/12 às 21h": quando o placar pode ser registrado. */
+  resultsOpenLabel?: string | null
+  /** Cartão do admin para encerrar ou reabrir a rodada. */
+  roundCloseSlot?: ReactNode
   isEvaluationOpen: boolean
   evaluationStatusText: string
   isAdmin: boolean
@@ -41,6 +45,8 @@ export function GamesPage({
   roundTimeRange = '20h às 21h',
   roundStartLabel = '20h',
   isResultsOpen,
+  resultsOpenLabel = null,
+  roundCloseSlot = null,
   isEvaluationOpen,
   evaluationStatusText,
   isAdmin,
@@ -319,9 +325,9 @@ export function GamesPage({
         {!isResultsOpen && (
           <div className="round-result-waiting">
             <p>
-              O placar poderá ser registrado
-              na segunda-feira, a partir das
-              21h.
+              {resultsOpenLabel
+                ? `O placar poderá ser registrado a partir de ${resultsOpenLabel}.`
+                : 'O placar poderá ser registrado depois do jogo.'}
             </p>
           </div>
         )}
@@ -413,6 +419,8 @@ export function GamesPage({
             </div>
           )}
       </section>
+
+      {roundCloseSlot}
 
       <Link
         className="stats-cta-link"

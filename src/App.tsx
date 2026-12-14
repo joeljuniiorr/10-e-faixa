@@ -14,9 +14,12 @@ import { HomePage } from './pages/HomePage'
 import { useRoundGuests } from './hooks/useRoundGuests'
 import { useWallUnread } from './hooks/useWall'
 import { useRoundSchedule } from './hooks/useRoundSchedule'
+import { useRoundClosing } from './hooks/useRoundClosing'
+import { RoundCloseCard } from './components/RoundCloseCard'
 import {
   defaultTimeZone,
   formatRoundHour,
+  formatRoundMoment,
   formatRoundTimeRange,
   upcomingCancelledRounds,
 } from './utils/roundSchedule'
@@ -470,7 +473,7 @@ useEffect(() => {
       `)
       .eq('group_id', activeGroup.id)
       .gte('evaluation_closes_at', now)
-      .neq('status', 'cancelled')
+      .eq('status', 'scheduled')
       .order('scheduled_at', {
         ascending: true,
       })
@@ -867,6 +870,16 @@ useEffect(() => {
   const roundStartLabel = activeRound
     ? formatRoundHour(activeRound.scheduledAt, scheduleTimeZone)
     : '20h'
+  const resultsOpenLabel = activeRound
+    ? formatRoundMoment(activeRound.resultsOpenAt, scheduleTimeZone)
+    : null
+  const isAdmin = currentPlayer?.role === 'admin'
+  const roundClosing = useRoundClosing(activeGroupId ?? null, isAdmin, roundVersion, reloadRound)
+  const isRoundOver = Boolean(
+    activeRound &&
+      activeRound.status === 'scheduled' &&
+      referenceDate >= new Date(activeRound.resultsOpenAt),
+  )
   const location = useLocation()
   const wallUnread = useWallUnread(
     activeGroupId ?? null,
@@ -1307,6 +1320,22 @@ return (
             roundResult={roundResult}
             onSwapPlayers={handleSwapPlayers}
             onSaveRoundResult={handleSaveRoundResult}
+            resultsOpenLabel={resultsOpenLabel}
+            roundCloseSlot={
+              isAdmin ? (
+                <RoundCloseCard
+                  closableRoundId={
+                    isRoundOver && roundResult ? activeRound?.id ?? null : null
+                  }
+                  isMissingResult={isRoundOver && !roundResult}
+                  lastClosed={roundClosing.lastClosed}
+                  timeZone={scheduleTimeZone}
+                  onFinalize={roundClosing.finalizeRound}
+                  onReopen={roundClosing.reopenRound}
+                  onDone={(message) => showNotice('success', message)}
+                />
+              ) : null
+            }
           />
           )}
       />
