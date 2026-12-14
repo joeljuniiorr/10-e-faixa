@@ -422,6 +422,52 @@ select pg_temp.expect_error($$
 $$, 'visitante sem login não adiciona mensalista');
 reset role;
 
+-- ---------- Admin monta os times da rodada ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect(
+  public.admin_save_round_lineup('30000000-0000-0000-0000-000000000002', '[{"player_id":"10000000-0000-0000-0000-00000000000a","team":"blue","position":"line"},{"player_id":"10000000-0000-0000-0000-00000000000b","team":"blue","position":"goalkeeper"},{"player_id":"10000000-0000-0000-0000-00000000000c","team":"black","position":"line"},{"player_id":"10000000-0000-0000-0000-00000000000d","team":"black","position":"goalkeeper"}]'::jsonb) = 4,
+  'admin salva a formação completa');
+select pg_temp.expect(
+  (select count(*) from public.round_assignments where round_id = '30000000-0000-0000-0000-000000000002') = 4,
+  'formação gravada com 4 jogadores');
+select pg_temp.expect(
+  public.admin_save_round_lineup('30000000-0000-0000-0000-000000000002', '[{"player_id":"10000000-0000-0000-0000-00000000000a","team":"blue","position":"line"},{"player_id":"10000000-0000-0000-0000-00000000000b","team":"blue","position":"goalkeeper"},{"player_id":"10000000-0000-0000-0000-00000000000c","team":"black","position":"goalkeeper"}]'::jsonb) = 3,
+  'admin tira um jogador da formação');
+select pg_temp.expect(
+  (select count(*) from public.round_assignments where round_id = '30000000-0000-0000-0000-000000000002'
+     and player_id = '10000000-0000-0000-0000-00000000000d') = 0
+  and (select position from public.round_assignments where round_id = '30000000-0000-0000-0000-000000000002'
+     and player_id = '10000000-0000-0000-0000-00000000000c') = 'goalkeeper',
+  'quem saiu some e quem mudou de posição é atualizado');
+select pg_temp.expect_error($q$
+  select public.admin_save_round_lineup('30000000-0000-0000-0000-000000000002', '[{"player_id":"10000000-0000-0000-0000-00000000000a","team":"blue","position":"goalkeeper"},{"player_id":"10000000-0000-0000-0000-00000000000b","team":"blue","position":"goalkeeper"}]'::jsonb)
+$q$, 'dois goleiros no mesmo time');
+select pg_temp.expect_error($q$
+  select public.admin_save_round_lineup('30000000-0000-0000-0000-000000000002', '[{"player_id":"10000000-0000-0000-0000-00000000000a","team":"blue","position":"line"},{"player_id":"10000000-0000-0000-0000-00000000000a","team":"black","position":"line"}]'::jsonb)
+$q$, 'jogador repetido na formação');
+select pg_temp.expect_error($q$
+  select public.admin_save_round_lineup('30000000-0000-0000-0000-000000000002', '[{"player_id":"10000000-0000-0000-0000-0000000000ff","team":"blue","position":"line"}]'::jsonb)
+$q$, 'jogador de outro grupo na formação');
+select pg_temp.expect_error($q$
+  select public.admin_save_round_lineup('30000000-0000-0000-0000-000000000002', '[{"player_id":"10000000-0000-0000-0000-00000000000a","team":"green","position":"line"}]'::jsonb)
+$q$, 'time inválido');
+select pg_temp.expect_error($q$
+  select public.admin_save_round_lineup('30000000-0000-0000-0000-000000000001', '[{"player_id":"10000000-0000-0000-0000-00000000000a","team":"blue","position":"line"}]'::jsonb)
+$q$, 'rodada com resultados liberados não remonta times');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($q$
+  select public.admin_save_round_lineup('30000000-0000-0000-0000-000000000002', '[{"player_id":"10000000-0000-0000-0000-00000000000b","team":"blue","position":"line"}]'::jsonb)
+$q$, 'membro comum não monta times');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.admin_save_round_lineup('30000000-0000-0000-0000-000000000002', '[]'::jsonb)
+$q$, 'visitante sem login não monta times');
+reset role;
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;
