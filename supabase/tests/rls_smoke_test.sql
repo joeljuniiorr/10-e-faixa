@@ -941,6 +941,108 @@ select pg_temp.expect_error($q$
 $q$, 'visitante sem login não leva avulso');
 reset role;
 
+-- ---------- Mural do grupo ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select public.create_group_post('20000000-0000-0000-0000-000000000001', '  Bora que hoje tem jogo!  ') as post_one \gset
+select pg_temp.expect(
+  (select body = 'Bora que hoje tem jogo!' from public.group_posts where id = :'post_one'),
+  'membro escreve no mural (texto arrumado)');
+select pg_temp.expect(
+  public.toggle_post_reaction(:'post_one', '⚽') = true,
+  'membro reage ao recado');
+select pg_temp.expect(
+  public.toggle_post_reaction(:'post_one', '⚽') = false,
+  'reagir de novo tira a reação');
+select public.toggle_post_reaction(:'post_one', '🔥');
+select pg_temp.expect_error($q$
+  select public.create_group_post('20000000-0000-0000-0000-000000000001', '   ')
+$q$, 'recado vazio');
+select pg_temp.expect_error($q$
+  select public.create_group_post('20000000-0000-0000-0000-000000000001', repeat('a', 501))
+$q$, 'recado grande demais');
+select pg_temp.expect_error(format($q$
+  select public.toggle_post_reaction(%L, '💩')
+$q$, :'post_one'), 'reação fora da lista');
+select pg_temp.expect_error(format($q$
+  select public.admin_pin_group_post(%L, true)
+$q$, :'post_one'), 'membro comum não fixa recado');
+select pg_temp.expect_error($q$
+  insert into public.group_posts (group_id, author_id, body)
+  values ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-00000000000b', 'direto')
+$q$, 'ninguém grava recado direto na tabela');
+select pg_temp.expect(
+  public.mark_group_wall_read('20000000-0000-0000-0000-000000000001') is not null,
+  'marca o mural como lido');
+select pg_temp.expect(
+  (select count(*) = 1 from public.group_wall_reads),
+  'cada um vê só a própria leitura');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect(
+  (select count(*) = 1 from public.group_posts where id = :'post_one'),
+  'colega lê o recado');
+select pg_temp.expect(
+  (select count(*) = 1 from public.group_post_reactions where post_id = :'post_one'),
+  'colega vê as reações');
+select pg_temp.expect(
+  (select count(*) = 0 from public.group_wall_reads),
+  'colega não vê a leitura dos outros');
+select pg_temp.expect_error(format($q$
+  select public.delete_group_post(%L)
+$q$, :'post_one'), 'membro não apaga recado dos outros');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000ff');
+select pg_temp.expect(
+  (select count(*) = 0 from public.group_posts),
+  'outro grupo não lê o mural');
+select pg_temp.expect_error($q$
+  select public.create_group_post('20000000-0000-0000-0000-000000000001', 'Spam')
+$q$, 'outro grupo não escreve no mural');
+select pg_temp.expect_error(format($q$
+  select public.toggle_post_reaction(%L, '👍')
+$q$, :'post_one'), 'outro grupo não reage');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect(
+  public.admin_pin_group_post(:'post_one', true) = true,
+  'admin fixa recado');
+select public.create_group_post('20000000-0000-0000-0000-000000000001', 'Recado dois') as post_two \gset
+select public.create_group_post('20000000-0000-0000-0000-000000000001', 'Recado três') as post_three \gset
+select public.create_group_post('20000000-0000-0000-0000-000000000001', 'Recado quatro') as post_four \gset
+select public.admin_pin_group_post(:'post_two', true);
+select public.admin_pin_group_post(:'post_three', true);
+select pg_temp.expect_error(format($q$
+  select public.admin_pin_group_post(%L, true)
+$q$, :'post_four'), 'no máximo 3 recados fixados');
+select public.delete_group_post(:'post_one');
+select pg_temp.expect(
+  (select count(*) = 0 from public.group_posts where id = :'post_one'),
+  'admin apaga recado de qualquer um');
+select pg_temp.logout();
+reset role;
+select pg_temp.expect(
+  (select count(*) = 0 from public.group_post_reactions where post_id = :'post_one'),
+  'reações somem junto com o recado');
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($q$
+  select public.create_group_post('20000000-0000-0000-0000-000000000001', 'x')
+    from generate_series(1, 25)
+$q$, 'limite de 20 recados por hora');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.create_group_post('20000000-0000-0000-0000-000000000001', 'Anônimo')
+$q$, 'visitante sem login não escreve');
+select pg_temp.expect_error($q$
+  select count(*) from public.group_posts
+$q$, 'visitante não lê o mural');
+reset role;
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;

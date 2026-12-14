@@ -57,6 +57,16 @@ const navigationItems: NavigationItem[] = [
     ),
   },
   {
+    to: '/mural',
+    label: 'Mural',
+    icon: (
+      <svg {...iconProps}>
+        <path d="M4 5h16v11H9l-5 4V5Z" />
+        <path d="M8 9h8M8 12.5h5" />
+      </svg>
+    ),
+  },
+  {
     to: '/caixa',
     label: 'Caixa',
     icon: (
@@ -81,7 +91,12 @@ const navigationItems: NavigationItem[] = [
   },
 ]
 
-export function BottomNavigation() {
+type BottomNavigationProps = {
+  /** Recados novos no mural (mostra uma bolinha). */
+  wallUnread?: number
+}
+
+export function BottomNavigation({ wallUnread = 0 }: BottomNavigationProps) {
   return (
     <nav className="bottom-navigation" aria-label="Navegação principal">
       {navigationItems.map((item) => (
@@ -95,8 +110,20 @@ export function BottomNavigation() {
           to={item.to}
           end={item.end}
         >
-          {item.icon}
-          <span>{item.label}</span>
+          <span className="bottom-navigation__icon">
+            {item.icon}
+            {item.to === '/mural' && wallUnread > 0 && (
+              <span className="bottom-navigation__badge" data-testid="wall-unread">
+                {wallUnread > 9 ? '9+' : wallUnread}
+              </span>
+            )}
+          </span>
+          <span>
+            {item.label}
+            {item.to === '/mural' && wallUnread > 0 && (
+              <span className="visually-hidden">, {wallUnread} recados novos</span>
+            )}
+          </span>
         </NavLink>
       ))}
     </nav>
