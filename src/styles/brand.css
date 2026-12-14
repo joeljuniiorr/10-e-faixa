@@ -485,3 +485,116 @@ a.profile-button {
   color: var(--text);
   line-height: 1.5;
 }
+
+/* ---------- Grupo: gestão de mensalistas ---------- */
+.group-admin-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.group-admin-toolbar .primary-action-button,
+.group-admin-toolbar .secondary-action-button {
+  width: auto;
+  min-height: 48px;
+  margin-top: 0;
+  padding: 0 18px;
+}
+
+.group-admin-toolbar .secondary-action-button.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--accent);
+}
+
+.add-player-form {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.add-player-form h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.add-player-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.add-player-form input {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.add-player-form input:focus {
+  border-color: var(--brand);
+  outline: 3px solid var(--brand-ring);
+}
+
+.optional-label {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.add-player-form__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.add-player-form__actions .primary-action-button,
+.add-player-form__actions .secondary-action-button {
+  margin-top: 0;
+}
+
+.manage-button,
+.danger-button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.manage-button {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--danger);
+}
+
+.danger-button {
+  border: 0;
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.player-manage-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.inactive-members {
+  margin-top: 14px;
+  opacity: 0.92;
+}
+
+.inactive-members .player-avatar {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}

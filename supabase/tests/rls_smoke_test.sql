@@ -357,6 +357,71 @@ select pg_temp.expect_error($$
 $$, 'visitante sem login não troca apelido');
 reset role;
 
+-- ---------- Admin gerencia mensalistas ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect(
+  public.admin_add_group_player('20000000-0000-0000-0000-000000000001', '  Novo   Jogador ') is not null,
+  'admin adiciona mensalista');
+select pg_temp.expect(
+  (select count(*) from public.group_members gm join public.players p on p.id = gm.player_id
+   where gm.group_id = '20000000-0000-0000-0000-000000000001' and p.name = 'Novo Jogador' and gm.active and gm.role = 'member'
+     and p.auth_user_id is null) = 1,
+  'mensalista novo entra ativo, como membro e sem conta');
+select pg_temp.expect_error($$
+  select public.admin_add_group_player('20000000-0000-0000-0000-000000000001', 'novo jogador')
+$$, 'nome repetido no grupo');
+select pg_temp.expect_error($$
+  select public.admin_add_group_player('20000000-0000-0000-0000-000000000001', 'X')
+$$, 'nome curto demais');
+select pg_temp.expect_error($$
+  select public.admin_add_group_player('20000000-0000-0000-0000-000000000002', 'Intruso')
+$$, 'admin não adiciona em grupo dos outros');
+select public.admin_set_member_active('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000e2', false);
+select pg_temp.expect(
+  (select count(*) from public.group_members where group_id = '20000000-0000-0000-0000-000000000001'
+     and player_id = '10000000-0000-0000-0000-0000000000e2') = 0,
+  'desativado some da lista do grupo');
+select pg_temp.expect(
+  (select player_name from public.get_group_inactive_members('20000000-0000-0000-0000-000000000001')) = 'Gil',
+  'admin vê a lista de desativados');
+select public.admin_set_member_active('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000e2', true);
+select pg_temp.expect(
+  (select count(*) from public.get_group_inactive_members('20000000-0000-0000-0000-000000000001')) = 0,
+  'admin reativa mensalista');
+select pg_temp.expect_error($$
+  select public.admin_set_member_active('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-00000000000a', false)
+$$, 'admin não desativa a si mesmo');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($$
+  select public.admin_add_group_player('20000000-0000-0000-0000-000000000001', 'Penetra')
+$$, 'membro comum não adiciona mensalista');
+select pg_temp.expect_error($$
+  select public.admin_set_member_active('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-00000000000c', false)
+$$, 'membro comum não desativa ninguém');
+select pg_temp.expect(
+  (select count(*) from public.get_group_inactive_members('20000000-0000-0000-0000-000000000001')) = 0,
+  'membro comum não vê desativados');
+select pg_temp.logout();
+
+-- Desativado perde acesso ao grupo
+update public.group_members set active = false
+ where group_id = '20000000-0000-0000-0000-000000000001' and player_id = '10000000-0000-0000-0000-00000000000c';
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect(
+  (select count(*) from public.rounds where group_id = '20000000-0000-0000-0000-000000000001') = 0,
+  'mensalista desativado não vê mais as rodadas');
+select pg_temp.logout();
+update public.group_members set active = true
+ where group_id = '20000000-0000-0000-0000-000000000001' and player_id = '10000000-0000-0000-0000-00000000000c';
+
+set local role anon;
+select pg_temp.expect_error($$
+  select public.admin_add_group_player('20000000-0000-0000-0000-000000000001', 'Anônimo')
+$$, 'visitante sem login não adiciona mensalista');
+reset role;
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;

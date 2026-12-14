@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 
 export type GroupPlayer = {
@@ -13,6 +14,10 @@ type GroupPlayerListProps = {
   canInvite?: boolean
   invitingPlayerId?: string | null
   onInvite?: (player: GroupPlayer) => void
+  isManaging?: boolean
+  currentPlayerId?: string | null
+  busyPlayerId?: string | null
+  onDeactivate?: (player: GroupPlayer) => void
 }
 
 export function GroupPlayerList({
@@ -21,7 +26,15 @@ export function GroupPlayerList({
   canInvite = false,
   invitingPlayerId = null,
   onInvite,
+  isManaging = false,
+  currentPlayerId = null,
+  busyPlayerId = null,
+  onDeactivate,
 }: GroupPlayerListProps) {
+  const [confirmingPlayerId, setConfirmingPlayerId] = useState<
+    string | null
+  >(null)
+
   const playersWithoutAccount = players.filter(
     (player) => !player.hasAccount,
   ).length
@@ -67,7 +80,44 @@ export function GroupPlayerList({
               </div>
             </Link>
 
-            {canInvite && !player.hasAccount && onInvite && (
+            {isManaging &&
+              onDeactivate &&
+              player.id !== currentPlayerId &&
+              (confirmingPlayerId === player.id ? (
+                <div className="player-manage-actions">
+                  <button
+                    className="danger-button"
+                    type="button"
+                    disabled={busyPlayerId === player.id}
+                    onClick={() => {
+                      setConfirmingPlayerId(null)
+                      onDeactivate(player)
+                    }}
+                  >
+                    {busyPlayerId === player.id
+                      ? 'Salvando...'
+                      : 'Confirmar'}
+                  </button>
+                  <button
+                    className="text-action-button"
+                    type="button"
+                    onClick={() => setConfirmingPlayerId(null)}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              ) : (
+                <button
+                  className="manage-button"
+                  type="button"
+                  aria-label={`Desativar ${player.name}`}
+                  onClick={() => setConfirmingPlayerId(player.id)}
+                >
+                  Desativar
+                </button>
+              ))}
+
+            {!isManaging && canInvite && !player.hasAccount && onInvite && (
               <button
                 className="invite-button"
                 type="button"
