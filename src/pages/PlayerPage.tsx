@@ -16,6 +16,7 @@ import {
 import { AvatarContent } from '../components/AvatarContent'
 import { PlayerEvolution } from '../components/PlayerEvolution'
 import { PlayerCard } from '../components/PlayerCard'
+import { PlayerHero } from '../components/PlayerHero'
 import { usePlayerHistory } from '../hooks/usePlayerHistory'
 
 type PlayerPageProps = {
@@ -307,6 +308,15 @@ const playerOutcome = getPlayerRoundOutcome(
           </p>
         </div>
       </header>
+
+      <PlayerHero
+        player={player}
+        groupName={groupName}
+        history={history}
+        isMe={player.id === currentPlayerId}
+        isCaptain={player.role === 'admin'}
+        showAttributes={false}
+      />
 
       <PlayerCard
         player={player}
