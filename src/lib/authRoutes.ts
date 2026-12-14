@@ -9,3 +9,5 @@ export function getInviteUrl(token: string) {
 }
 
 export const privacyPath = '/privacidade'
+
+export const welcomePath = '/boas-vindas'

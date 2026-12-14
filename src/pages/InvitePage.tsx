@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { supabase } from '../lib/supabase'
-import { getInviteUrl, loginPath } from '../lib/authRoutes'
+import { getInviteUrl, loginPath, welcomePath } from '../lib/authRoutes'
 import { getAuthErrorMessage } from '../utils/authErrorMessage'
 import { AuthHero } from '../components/AuthHero'
 
@@ -138,8 +138,9 @@ export function InvitePage() {
       return
     }
 
-    // Recarrega o app para carregar jogador, grupo e rodada.
-    window.location.assign('/')
+    // Recarrega o app para carregar jogador, grupo e rodada, já na
+    // recepção do jogador novo.
+    window.location.assign(welcomePath)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
