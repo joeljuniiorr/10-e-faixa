@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { getInviteUrl, loginPath } from '../lib/authRoutes'
 import { getAuthErrorMessage } from '../utils/authErrorMessage'
+import { AuthHero } from '../components/AuthHero'
 
 type InviteStatus = 'valid' | 'expired' | 'used' | 'not_found'
 
@@ -372,22 +373,31 @@ export function InvitePage() {
 
   return (
     <section className="login-page">
-      <div className="login-card">
-        <p className="eyebrow">10 e Faixa</p>
-
-        <h1>
-          {invite?.status === 'valid' && invite.playerName
-            ? `Olá, ${invite.playerName}!`
-            : 'Convite'}
-        </h1>
-
+      <AuthHero
+        eyebrow="Convocação"
+        title={
+          invite?.status === 'valid' && invite.playerName
+            ? `Fala, ${invite.playerName}!`
+            : 'Convite'
+        }
+      >
         {invite?.status === 'valid' && (
           <p>
-            Você foi convidado para o <strong>{invite.groupName}</strong>.
-            Crie sua conta para confirmar presença, ver os times e acompanhar
-            suas estatísticas.
+            Você foi convocado para o <strong>{invite.groupName}</strong>.
+            Crie sua conta em 1 minuto para confirmar presença, ver os times
+            e acompanhar suas estatísticas.
           </p>
         )}
+      </AuthHero>
+
+      <div className="login-card">
+        {invite?.status === 'valid' &&
+          account?.kind === 'anonymous' &&
+          !awaitingEmailConfirmation && (
+            <h2 className="login-card__title">
+              {mode === 'sign-up' ? 'Crie sua conta' : 'Entre na sua conta'}
+            </h2>
+          )}
 
         {renderBody()}
       </div>

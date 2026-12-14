@@ -443,3 +443,45 @@ a.profile-button {
 .evaluation-ranking-player {
   border-color: transparent;
 }
+
+/* ---------- Topo de entrar e convite ---------- */
+.auth-hero {
+  max-width: 420px;
+  margin: 0 auto 14px;
+}
+
+.auth-hero h1 {
+  font-size: 3rem;
+}
+
+.auth-hero__text p {
+  margin: 0;
+  color: rgb(255 255 255 / 82%);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.auth-hero__text strong {
+  color: var(--accent);
+}
+
+.login-card__title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.login-card .login-form {
+  margin-top: 14px;
+}
+
+.invite-highlight {
+  margin: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--brand-soft);
+  color: var(--text);
+  line-height: 1.5;
+}
