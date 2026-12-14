@@ -4329,3 +4329,59 @@ a.profile-button {
   font-size: 0.8rem;
   overflow: hidden;
 }
+
+/* ---------- Encerrar rodada ---------- */
+.round-close-card {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgb(215 255 58 / 28%), var(--surface) 60%);
+}
+
+.round-close-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+.round-close-card p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.round-close-card--muted,
+.round-close-card--closed {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.round-close-card__confirm {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+}
+
+.round-close-card__confirm p {
+  color: var(--ink);
+}
+
+.round-close-card__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.round-close-card__actions button {
+  flex: 1;
+  margin: 0;
+}
+
+.round-close-card > .primary-action-button,
+.round-close-card > .secondary-action-button {
+  margin: 0;
+}
