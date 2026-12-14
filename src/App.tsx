@@ -5,7 +5,7 @@ import {
   type Round,
 } from './data/round'
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Link, Route, Routes, Navigate, useLocation } from 'react-router'
+import { Route, Routes, Navigate, useLocation } from 'react-router'
 import type { ReactElement } from 'react'
 import { BottomNavigation } from './components/BottomNavigation'
 import { LoginPage } from './pages/LoginPage'
@@ -24,14 +24,15 @@ import {
 } from './utils/roundSchedule'
 import { guestAsPlayer, splitGuests } from './utils/roundGuests'
 import { AppNoticeBanner } from './components/AppNoticeBanner'
-import { BrandLogo } from './components/BrandLogo'
-import { AvatarContent } from './components/AvatarContent'
+import { AppHeader } from './components/AppHeader'
 import { useAppNotice } from './hooks/useAppNotice'
 import { supabaseErrorMessage } from './utils/supabaseErrorMessage'
 import { lineupFromPreviousRound } from './utils/lineupDraft'
 import { invitePathPattern, loginPath, passwordResetPath } from './lib/authRoutes'
 import { supabase } from './lib/supabase'
 import { lazyPage, preloadWhenIdle } from './lib/lazyPage'
+import { computeRoundWindow } from './utils/roundWindow'
+import { loadPreviousRoundAssignments } from './lib/previousRound'
 import type {
   ConfirmationStatus,
   Player,
@@ -92,48 +93,6 @@ type RoundResultRow = {
   black_score: number
 }
 
-/**
- * Formação da rodada anterior do grupo, para servir de ponto de partida
- * quando uma rodada nova ainda não tem times. Falhas viram lista vazia.
- */
-async function loadPreviousRoundAssignments(
-  groupId: string,
-  beforeScheduledAt: string,
-): Promise<RoundPlayerAssignment[]> {
-  const { data: previousRound, error: roundError } = await supabase
-    .from('rounds')
-    .select('id')
-    .eq('group_id', groupId)
-    .lt('scheduled_at', beforeScheduledAt)
-    .neq('status', 'cancelled')
-    .order('scheduled_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-
-  if (roundError || !previousRound) {
-    if (roundError) {
-      console.error('Erro ao buscar a rodada anterior:', roundError)
-    }
-    return []
-  }
-
-  const { data, error } = await supabase
-    .from('round_assignments')
-    .select('player_id, team, position')
-    .eq('round_id', previousRound.id)
-    .overrideTypes<RoundAssignmentRow[], { merge: false }>()
-
-  if (error) {
-    console.error('Erro ao buscar a formação da rodada anterior:', error)
-    return []
-  }
-
-  return data.map((assignment) => ({
-    playerId: assignment.player_id,
-    team: assignment.team,
-    position: assignment.position,
-  }))
-}
 
 function App() {
   const { notice, showNotice, dismissNotice } = useAppNotice()
@@ -202,99 +161,6 @@ const roundDate = activeRound
 
 const formattedRoundDate =
   formatRoundDate(roundDate)
-
-const confirmationWindowStatus =
-  !activeRound || activeRound.status !== 'scheduled'
-    ? 'closed'
-    : referenceDate <
-        new Date(activeRound.confirmationOpensAt)
-      ? 'not-started'
-      : referenceDate <=
-          new Date(activeRound.confirmationClosesAt)
-        ? 'open'
-        : 'closed'
-
-const isConfirmationOpen =
-  confirmationWindowStatus === 'open'
-
-const canBuildLineup = Boolean(
-  activeRound &&
-    activeRound.status === 'scheduled' &&
-    referenceDate < new Date(activeRound.resultsOpenAt),
-)
-
-const isResultsOpen = Boolean(
-  activeRound &&
-    activeRound.status !== 'cancelled' &&
-    referenceDate >=
-      new Date(activeRound.resultsOpenAt),
-)
-
-const isEvaluationClosed = Boolean(
-  activeRound &&
-    (activeRound.evaluationClosedAt !== null ||
-      referenceDate >=
-        new Date(activeRound.evaluationClosesAt)),
-)
-
-const isEvaluationOpen = Boolean(
-  activeRound &&
-    activeRound.status === 'scheduled' &&
-    referenceDate >=
-      new Date(activeRound.resultsOpenAt) &&
-    !isEvaluationClosed,
-)
-
-let evaluationStatusText =
-  'Não há uma rodada ativa para avaliação.'
-
-if (
-  activeRound &&
-  activeRound.status === 'scheduled' &&
-  !isEvaluationClosed &&
-  referenceDate < new Date(activeRound.resultsOpenAt)
-) {
-  evaluationStatusText =
-    'As avaliações estarão disponíveis após o jogo.'
-}
-
-if (isEvaluationOpen) {
-  evaluationStatusText =
-    'Avalie os demais participantes antes do encerramento da janela.'
-}
-
-if (activeRound && !isEvaluationOpen) {
-  const evaluationHasNotStarted =
-    activeRound.status === 'scheduled' &&
-    !isEvaluationClosed &&
-    referenceDate < new Date(activeRound.resultsOpenAt)
-
-  if (!evaluationHasNotStarted) {
-    evaluationStatusText =
-      'A janela de avaliação está encerrada.'
-  }
-}
-
-let confirmationStatusText = 'Confirmações abertas'
-
-let confirmationDeadlineText =
-  'Você pode responder ou alterar sua escolha até segunda-feira, às 16h.'
-
-if (confirmationWindowStatus === 'not-started') {
-  confirmationStatusText =
-    'Confirmações ainda não abertas'
-
-  confirmationDeadlineText =
-    'As confirmações abrem na terça-feira, às 21h.'
-}
-
-if (confirmationWindowStatus === 'closed') {
-  confirmationStatusText =
-    'Confirmações encerradas'
-
-  confirmationDeadlineText =
-    'O prazo de confirmação encerrou na segunda-feira, às 16h.'
-}
 
   const currentPlayerConfirmation =
   currentPlayer?.confirmation
@@ -868,6 +734,16 @@ useEffect(() => {
       ]
   const roundSchedule = useRoundSchedule(activeGroupId ?? null, roundVersion, reloadRound)
   const scheduleTimeZone = roundSchedule.schedule?.timeZone ?? defaultTimeZone
+  const {
+    isConfirmationOpen,
+    canBuildLineup,
+    isResultsOpen,
+    isEvaluationClosed,
+    isEvaluationOpen,
+    evaluationStatusText,
+    confirmationStatusText,
+    confirmationDeadlineText,
+  } = computeRoundWindow(activeRound, referenceDate, scheduleTimeZone)
   const activeScheduleRound =
     roundSchedule.rounds.find((round) => round.id === activeRoundId) ?? null
   const cancelledUpcoming = upcomingCancelledRounds(roundSchedule.rounds, referenceDate)
@@ -1210,31 +1086,11 @@ function protect(element: ReactElement) {
 
 return (
   <main className="app">
-    <header className="app-header">
-      <Link className="brand" to="/" aria-label="10 e Faixa, início">
-        <BrandLogo size={40} />
-        <span className="brand__name">
-          10 <span className="brand__e">e</span> Faixa
-        </span>
-      </Link>
-
-      {authenticatedPlayer && (
-        <Link
-          className="profile-button"
-          to={loginPath}
-          aria-label="Sua conta"
-        >
-          {authenticatedPlayer.avatar_url ? (
-            <AvatarContent
-              name={profileInitials}
-              avatarPath={authenticatedPlayer.avatar_url}
-            />
-          ) : (
-            profileInitials
-          )}
-        </Link>
-      )}
-    </header>
+    <AppHeader
+      profileInitials={profileInitials}
+      avatarPath={authenticatedPlayer?.avatar_url ?? null}
+      showProfile={Boolean(authenticatedPlayer)}
+    />
 
     <Suspense
       fallback={
