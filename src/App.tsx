@@ -26,7 +26,7 @@ import { guestAsPlayer, splitGuests } from './utils/roundGuests'
 import { AppNoticeBanner } from './components/AppNoticeBanner'
 import { AppHeader } from './components/AppHeader'
 import { useAppNotice } from './hooks/useAppNotice'
-import { invitePathPattern, loginPath, passwordResetPath, privacyPath } from './lib/authRoutes'
+import { invitePathPattern, loginPath, passwordResetPath, privacyPath, welcomePath } from './lib/authRoutes'
 import { PageSkeleton, SplashScreen } from './components/LoadingStates'
 import { lazyPage, preloadWhenIdle } from './lib/lazyPage'
 import { computeRoundWindow } from './utils/roundWindow'
@@ -54,6 +54,7 @@ const LineupBuilderPage = lazyPage(() => import('./pages/LineupBuilderPage').the
 const FinancePage = lazyPage(() => import('./pages/FinancePage').then((module) => module.FinancePage))
 const LiveMatchPage = lazyPage(() => import('./pages/LiveMatchPage').then((module) => module.LiveMatchPage))
 const GroupPage = lazyPage(() => import('./pages/GroupPage').then((module) => module.GroupPage))
+const WelcomePage = lazyPage(() => import('./pages/WelcomePage').then((module) => module.WelcomePage))
 const PrivacyPage = lazyPage(() => import('./pages/PrivacyPage').then((module) => module.PrivacyPage))
 
 preloadWhenIdle([GamesPage, RankingsPage, WallPage, PlayerPage, GroupPage, FinancePage, HistoryPage, EvaluationPage, RoundStatsPage, LineupBuilderPage, LiveMatchPage])
@@ -326,6 +327,20 @@ return (
       />
 
       <Route
+        path={welcomePath}
+        element={protect(
+          <WelcomePage
+            groupName={activeGroup?.name ?? '10 e Faixa'}
+            player={authenticatedPlayer}
+            rosterPlayer={currentPlayer ?? null}
+            onNicknameChanged={handleNicknameChanged}
+            onAvatarChanged={handleAvatarChanged}
+            onNotice={showNotice}
+          />,
+        )}
+      />
+
+      <Route
         path={privacyPath}
         element={<PrivacyPage />}
       />
@@ -570,7 +585,9 @@ return (
       onDismiss={dismissNotice}
     />
 
-    {authStatus === 'authenticated' && <BottomNavigation wallUnread={wallUnread} />}
+    {authStatus === 'authenticated' && location.pathname !== welcomePath && (
+      <BottomNavigation wallUnread={wallUnread} />
+    )}
   </main>
 )
 }
