@@ -1003,3 +1003,91 @@ a.profile-button {
   padding: 0 12px;
   font-size: 0.95rem;
 }
+
+/* ---------- Quem vai (Início) ---------- */
+.attendance-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.attendance-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.attendance-group h3 span {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eef0ed;
+  color: var(--ink);
+  font-size: 0.75rem;
+}
+
+.attendance-group--inside h3 {
+  color: var(--brand-strong);
+}
+
+.attendance-group--inside h3 span {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.attendance-group--outside h3 {
+  color: var(--danger);
+}
+
+.attendance-group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attendance-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.attendance-chip .player-avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 0.75rem;
+}
+
+.attendance-group--inside .attendance-chip {
+  border-color: rgb(19 161 80 / 0.35);
+}
+
+.attendance-group--outside .attendance-chip,
+.attendance-group--pending .attendance-chip {
+  color: var(--text-muted);
+}
+
+.attendance-group--outside .attendance-chip .player-avatar,
+.attendance-group--pending .attendance-chip .player-avatar {
+  opacity: 0.6;
+}
+
+.attendance-chip:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}

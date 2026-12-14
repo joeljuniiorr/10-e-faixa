@@ -1,6 +1,7 @@
 import { ConfirmationCard } from '../components/ConfirmationCard'
 import type { ConfirmationStatus, Player } from '../data/players'
 import { ShareActions } from '../components/ShareActions'
+import { AttendanceList } from '../components/AttendanceList'
 import { buildAttendanceShareText } from '../utils/shareText'
 
 type ConfirmationChoice = Exclude<
@@ -82,6 +83,8 @@ export function HomePage({
             <span>Pendentes</span>
           </div>
         </div>
+
+        {players.length > 0 && <AttendanceList players={players} />}
 
         {players.length > 0 && (
           <ShareActions
