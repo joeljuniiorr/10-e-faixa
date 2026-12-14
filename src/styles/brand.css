@@ -2273,3 +2273,226 @@ a.profile-button {
 .mvp-spotlight__share:disabled {
   opacity: 0.7;
 }
+
+/* ---------- Evolução do jogador ---------- */
+.evolution h2 {
+  margin-bottom: 14px;
+}
+
+.evolution-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.evolution-tile {
+  display: grid;
+  gap: 2px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+}
+
+.evolution-tile strong {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.evolution-tile span {
+  color: var(--text-muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.trend {
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.trend--up {
+  color: var(--brand-strong);
+}
+
+.trend--down {
+  color: #b3321f;
+}
+
+.evolution-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.evolution-form > span {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.evolution-form ol {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.form-chip {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+
+.form-chip--win {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.form-chip--draw {
+  background: #eef0ee;
+  color: var(--text-muted);
+}
+
+.form-chip--loss {
+  background: #ffe6e1;
+  color: #b3321f;
+}
+
+.evolution-chart {
+  margin-top: 18px;
+}
+
+.evolution-chart__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.evolution-chart h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.evolution-readout {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+}
+
+.evolution-readout strong {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.evolution-readout span {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.evolution-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  overflow: visible;
+}
+
+.evolution-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.evolution-axis {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.evolution-line {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.evolution-dot {
+  fill: var(--brand);
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.evolution-dot.is-active {
+  fill: var(--ink);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.evolution-crosshair {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.evolution-bar {
+  fill: var(--brand);
+}
+
+.evolution-bar.is-active {
+  fill: var(--brand-strong);
+}
+
+.evolution-hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.evolution-hit:focus-visible {
+  stroke: var(--brand);
+  stroke-width: 1.5;
+}
+
+.evolution-table {
+  margin-top: 16px;
+}
+
+.evolution-table summary {
+  color: var(--brand-strong);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.evolution-table table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.evolution-table th,
+.evolution-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.evolution-table th {
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+}

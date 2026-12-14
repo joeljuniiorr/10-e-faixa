@@ -14,6 +14,7 @@ import {
   type PlayerRoundOutcome,
 } from '../utils/playerRoundOutcome'
 import { AvatarContent } from '../components/AvatarContent'
+import { PlayerEvolution } from '../components/PlayerEvolution'
 
 type PlayerPageProps = {
   groupId: string | null
@@ -448,6 +449,8 @@ const playerOutcome = getPlayerRoundOutcome(
             </p>
           )}
       </section>
+
+      <PlayerEvolution groupId={groupId} playerId={player.id} />
     </section>
   )
 }

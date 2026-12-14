@@ -761,6 +761,46 @@ select pg_temp.expect_error($q$
 $q$, 'visitante sem login não vê lances');
 reset role;
 
+-- ---------- Evolução do jogador ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect(
+  (select count(*) from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-00000000000a')) = 2,
+  'membro vê a evolução de um colega (rodadas com placar)');
+select pg_temp.expect(
+  (select goals = 2 and assists = 1 and blue_score = 5 and team = 'blue'
+   from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+     '10000000-0000-0000-0000-00000000000a')
+   where round_id = '30000000-0000-0000-0000-000000000001'),
+  'evolução traz time, placar e números da rodada');
+select pg_temp.expect(
+  (select average_rating is null and ratings_count is null
+   from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+     '10000000-0000-0000-0000-00000000000a')
+   where round_id = '30000000-0000-0000-0000-000000000003'),
+  'nota não aparece com a janela de avaliação aberta');
+select pg_temp.expect(
+  (select average_rating is null and ratings_count is not null
+   from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+     '10000000-0000-0000-0000-00000000000c')
+   where round_id = '30000000-0000-0000-0000-000000000001'),
+  'nota escondida com menos de 3 avaliações');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000ff');
+select pg_temp.expect(
+  (select count(*) from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-00000000000a')) = 0,
+  'outro grupo não vê a evolução');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select * from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-00000000000a')
+$q$, 'visitante sem login não vê evolução');
+reset role;
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;
