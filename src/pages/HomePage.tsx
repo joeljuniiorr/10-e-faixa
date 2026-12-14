@@ -2,6 +2,7 @@ import { ConfirmationCard } from '../components/ConfirmationCard'
 import type { ConfirmationStatus, Player } from '../data/players'
 import { ShareActions } from '../components/ShareActions'
 import { AttendanceList } from '../components/AttendanceList'
+import { InstallAppCard } from '../components/InstallAppCard'
 import { buildAttendanceShareText } from '../utils/shareText'
 
 type ConfirmationChoice = Exclude<
@@ -53,6 +54,8 @@ export function HomePage({
         deadlineText={confirmationDeadlineText}
         onConfirm={onConfirm}
       />
+
+      <InstallAppCard />
 
       <section className="summary-card">
         <div className="section-heading">

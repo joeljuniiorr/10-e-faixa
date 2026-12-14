@@ -7,6 +7,9 @@ import '@fontsource/barlow-condensed/700.css'
 import '@fontsource/barlow-condensed/800.css'
 import './index.css'
 import App from './App.tsx'
+import { startInstallPromptListener } from './lib/installPrompt'
+
+startInstallPromptListener()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
