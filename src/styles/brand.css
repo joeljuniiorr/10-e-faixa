@@ -3186,3 +3186,257 @@ a.profile-button {
     animation: none;
   }
 }
+
+/* ---------- Avulsos e lista de espera ---------- */
+.guests-card {
+  margin-bottom: 18px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #ffffff;
+}
+
+.guests-card .section-heading {
+  margin-bottom: 12px;
+}
+
+.guests-card .section-heading .guests-card__count {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.guests-card__meter {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+
+.guests-card__meter span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+  transition: width 300ms ease;
+}
+
+.guests-card__summary {
+  margin: 8px 0 14px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.guests-card__group {
+  margin-bottom: 12px;
+}
+
+.guests-card__group h3 {
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.guests-card__group ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guest-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--brand-soft);
+}
+
+.guests-card__group--waitlist .guest-row {
+  background: var(--surface-muted);
+}
+
+.guest-row__position {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.guest-row__name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.guest-row__name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guest-row__name small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.guest-row__remove {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.guests-card__empty {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+}
+
+.guests-card__form {
+  display: flex;
+  gap: 8px;
+}
+
+.guests-card__form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font: inherit;
+}
+
+.guests-card__form button {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.guests-card__form button:disabled,
+.guests-card__form input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.guests-card__hint {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.guest-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.guest-tag--waiting {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.max-players {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.max-players .eyebrow {
+  margin: 0;
+}
+
+.max-players__help {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.max-players__stepper {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.max-players__stepper button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.max-players__stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.max-players__stepper output {
+  min-width: 48px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.max-players__save {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.guest-row__remove:focus-visible,
+.guests-card__form button:focus-visible,
+.max-players button:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}

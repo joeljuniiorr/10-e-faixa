@@ -13,4 +13,6 @@ export type Player = {
   hasAccount: boolean
   /** Caminho da foto no bucket avatars (ou null). */
   avatarUrl?: string | null
+  /** Avulso: joga só esta rodada, não é mensalista. */
+  isGuest?: boolean
 }

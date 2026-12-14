@@ -92,3 +92,16 @@ describe('whatsAppShareUrl', () => {
     )
   })
 })
+
+describe('lista com avulsos', () => {
+  it('mostra avulsos, espera numerada e vagas', () => {
+    const text = buildAttendanceShareText(
+      { groupName: 'Futebol da Raça', roundDateLabel: 'Segunda, 21/12' },
+      [],
+      { playing: ['Zé'], waitlist: ['Tico', 'Teco'], filled: 18, maxPlayers: 18 },
+    )
+    expect(text).toContain('🎟️ Avulsos (1): Zé')
+    expect(text).toContain('🕒 Lista de espera (2): 1º Tico, 2º Teco')
+    expect(text).toContain('Vagas: 18/18')
+  })
+})

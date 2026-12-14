@@ -854,6 +854,93 @@ select pg_temp.expect_error($q$
 $q$, 'visitante sem login não vê evolução');
 reset role;
 
+-- ---------- Avulsos e lista de espera ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select public.add_round_guest('30000000-0000-0000-0000-000000000002', '  Zé   da  Silva ') as guest_one \gset
+select pg_temp.expect(
+  (select name = 'Zé da Silva' from public.players where id = :'guest_one'),
+  'mensalista leva avulso (nome arrumado)');
+select public.add_round_guest('30000000-0000-0000-0000-000000000002', 'Tico') as guest_two \gset
+select public.add_round_guest('30000000-0000-0000-0000-000000000002', 'Teco') as guest_three \gset
+select pg_temp.expect_error($q$
+  select public.add_round_guest('30000000-0000-0000-0000-000000000002', 'Quarto')
+$q$, 'cada um leva no máximo 3 avulsos');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect_error($q$
+  select public.add_round_guest('30000000-0000-0000-0000-000000000002', 'X')
+$q$, 'nome de avulso curto demais');
+select pg_temp.expect_error($q$
+  select public.add_round_guest('30000000-0000-0000-0000-000000000001', 'Atrasado')
+$q$, 'não leva avulso para rodada que já passou');
+select pg_temp.expect(
+  (select count(*) = 3 from public.round_guests
+   where round_id = '30000000-0000-0000-0000-000000000002'),
+  'colega vê a lista de avulsos');
+select pg_temp.expect(
+  (select count(*) = 1 from public.players where id = :'guest_one'),
+  'colega lê o nome do avulso');
+select pg_temp.expect_error(format($q$
+  select public.remove_round_guest('30000000-0000-0000-0000-000000000002', %L)
+$q$, :'guest_one'), 'só quem levou ou o admin tira o avulso');
+select pg_temp.expect_error($q$
+  insert into public.round_guests (round_id, player_id)
+  values ('30000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-0000000000ff')
+$q$, 'ninguém grava avulso direto na tabela');
+select pg_temp.expect_error($q$
+  select public.admin_set_max_players('20000000-0000-0000-0000-000000000001', 20)
+$q$, 'membro comum não muda as vagas');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000ff');
+select pg_temp.expect_error($q$
+  select public.add_round_guest('30000000-0000-0000-0000-000000000002', 'Penetra')
+$q$, 'quem é de outro grupo não leva avulso');
+select pg_temp.expect(
+  (select count(*) = 0 from public.round_guests),
+  'outro grupo não vê os avulsos');
+select pg_temp.expect(
+  (select count(*) = 0 from public.players where id = :'guest_one'),
+  'outro grupo não lê o nome do avulso');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect(
+  public.admin_save_round_lineup('30000000-0000-0000-0000-000000000002', format(
+    '[{"player_id":"10000000-0000-0000-0000-00000000000a","team":"blue","position":"line"},{"player_id":"%s","team":"black","position":"line"}]',
+    :'guest_one')::jsonb) = 2,
+  'admin escala avulso nos times');
+select pg_temp.expect(
+  public.admin_set_max_players('20000000-0000-0000-0000-000000000001', 20) = 20,
+  'admin muda as vagas');
+select pg_temp.expect_error($q$
+  select public.admin_set_max_players('20000000-0000-0000-0000-000000000001', 50)
+$q$, 'vagas fora de 6 a 40');
+select public.remove_round_guest('30000000-0000-0000-0000-000000000002', :'guest_one');
+select pg_temp.expect(
+  (select count(*) = 0 from public.round_assignments
+   where round_id = '30000000-0000-0000-0000-000000000002' and player_id = :'guest_one'),
+  'admin tira avulso e ele sai dos times');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select public.remove_round_guest('30000000-0000-0000-0000-000000000002', :'guest_two');
+select pg_temp.logout();
+reset role;
+select pg_temp.expect(
+  (select count(*) = 0 from public.players where id in (:'guest_one', :'guest_two')),
+  'cadastro do avulso tirado some');
+select pg_temp.expect(
+  (select count(*) = 0 from public.group_members where player_id = :'guest_three'),
+  'avulso não vira mensalista');
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.add_round_guest('30000000-0000-0000-0000-000000000002', 'Anônimo')
+$q$, 'visitante sem login não leva avulso');
+reset role;
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;

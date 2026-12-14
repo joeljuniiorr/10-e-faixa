@@ -95,6 +95,7 @@ export function TeamLineupCard({
                   </span>
 
                   <strong>{player.name}</strong>
+                  {player.isGuest && <span className="guest-tag">Avulso</span>}
                 </div>
 
                 <span

@@ -239,11 +239,19 @@ export function LineupBuilderPage({
               <div className="lineup-row__head">
                 <span className="player-avatar"><AvatarContent name={player.name} avatarPath={player.avatarUrl} /></span>
                 <strong>{player.name}</strong>
-                <span
-                  className={`confirmation-tag confirmation-tag--${player.confirmation}`}
-                >
-                  {confirmationLabel[player.confirmation]}
-                </span>
+                {player.isGuest ? (
+                  <span
+                    className={`guest-tag ${player.confirmation === 'inside' ? '' : 'guest-tag--waiting'}`}
+                  >
+                    {player.confirmation === 'inside' ? 'Avulso' : 'Avulso na espera'}
+                  </span>
+                ) : (
+                  <span
+                    className={`confirmation-tag confirmation-tag--${player.confirmation}`}
+                  >
+                    {confirmationLabel[player.confirmation]}
+                  </span>
+                )}
               </div>
 
               <div
