@@ -1091,3 +1091,77 @@ a.profile-button {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
+
+/* ---------- Instalar o app ---------- */
+.install-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: var(--ink);
+  color: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.install-card__icon {
+  flex: 0 0 auto;
+  border-radius: 12px;
+}
+
+.install-card__body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.install-card__body strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+}
+
+.install-card__body p {
+  margin: 0;
+  color: rgb(255 255 255 / 0.78);
+  font-size: 0.9rem;
+}
+
+.install-card__body b {
+  color: #fff;
+}
+
+.install-card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.install-card__install,
+.install-card__dismiss {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.install-card__install {
+  border: 0;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.install-card__dismiss {
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background: transparent;
+  color: #fff;
+}
+
+.install-card__install:focus-visible,
+.install-card__dismiss:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
