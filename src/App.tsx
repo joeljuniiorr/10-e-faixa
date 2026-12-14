@@ -1180,6 +1180,7 @@ return (
             outsideCount={outsideCount}
             pendingCount={pendingCount}
             playersCount={players.length}
+            players={players}
             onConfirm={handleConfirmation}
           />
           )}
@@ -1213,6 +1214,7 @@ return (
         path="/jogos"
         element={protect(
           <GamesPage
+            groupName={activeGroup?.name ?? '10 e Faixa'}
             formattedRoundDate={formattedRoundDate}
             isResultsOpen={isResultsOpen}
             isEvaluationOpen={isEvaluationOpen}

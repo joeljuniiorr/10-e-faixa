@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { RoundScoreForm } from '../components/RoundScoreForm'
 import { TeamLineupCard } from '../components/TeamLineupCard'
+import { ShareActions } from '../components/ShareActions'
+import { buildLineupShareText } from '../utils/shareText'
 import type { Player } from '../data/players'
 import type {
   RoundPlayerAssignment,
@@ -9,6 +11,7 @@ import type {
 } from '../data/round'
 
 type GamesPageProps = {
+  groupName: string
   formattedRoundDate: string
   isResultsOpen: boolean
   isEvaluationOpen: boolean
@@ -31,6 +34,7 @@ type GamesPageProps = {
 }
 
 export function GamesPage({
+  groupName,
   formattedRoundDate,
   isResultsOpen,
   isEvaluationOpen,
@@ -253,6 +257,22 @@ export function GamesPage({
             }
           />
         </div>
+
+        {assignments.length > 0 && !isEditingLineup && (
+          <ShareActions
+            label="Enviar no WhatsApp"
+            text={buildLineupShareText(
+              {
+                groupName,
+                roundDateLabel: formattedRoundDate,
+                appUrl: window.location.origin,
+              },
+              players,
+              assignments,
+              roundResult,
+            )}
+          />
+        )}
       </section>
 
       <section className="round-result-card">
