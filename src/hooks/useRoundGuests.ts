@@ -14,6 +14,8 @@ type GuestsState = {
   key: string | null
   guests: RoundGuest[]
   maxPlayers: number
+  guestFeeCents: number
+  pixKey: string | null
 }
 
 /** Erros das nossas funções já vêm em português, prontos para mostrar. */
@@ -35,6 +37,8 @@ export function useRoundGuests(roundId: string | null, groupId: string | null) {
     key: null,
     guests: [],
     maxPlayers: defaultMaxPlayers,
+    guestFeeCents: 0,
+    pixKey: null,
   })
   const [version, setVersion] = useState(0)
 
@@ -47,13 +51,18 @@ export function useRoundGuests(roundId: string | null, groupId: string | null) {
     const requestKey = `${groupId}:${roundId}`
 
     async function load(round: string, group: string) {
-      const [guestsResponse, groupResponse] = await Promise.all([
+      const [guestsResponse, groupResponse, financeResponse] = await Promise.all([
         supabase
           .from('round_guests')
-          .select('player_id, added_by, created_at, players!round_guests_player_id_fkey(name)')
+          .select('player_id, added_by, created_at, paid_entry_id, players!round_guests_player_id_fkey(name)')
           .eq('round_id', round)
           .overrideTypes<GuestRow[], { merge: false }>(),
         supabase.from('groups').select('max_players').eq('id', group).maybeSingle(),
+        supabase
+          .from('group_finance_settings')
+          .select('guest_fee_cents, pix_key')
+          .eq('group_id', group)
+          .maybeSingle(),
       ])
 
       if (ignoreResult) {
@@ -69,8 +78,19 @@ export function useRoundGuests(roundId: string | null, groupId: string | null) {
         (groupResponse.data as { max_players?: unknown } | null)?.max_players,
       )
 
+      if (financeResponse.error) {
+        console.error('Erro ao carregar o valor do avulso:', financeResponse.error)
+      }
+
+      const finance = financeResponse.error
+        ? null
+        : (financeResponse.data as { guest_fee_cents?: unknown; pix_key?: unknown } | null)
+      const guestFeeCents = Number(finance?.guest_fee_cents ?? 0)
+
       setState({
         key: requestKey,
+        guestFeeCents: Number.isInteger(guestFeeCents) && guestFeeCents > 0 ? guestFeeCents : 0,
+        pixKey: typeof finance?.pix_key === 'string' && finance.pix_key ? finance.pix_key : null,
         guests: guestsResponse.error ? [] : normalizeGuests(guestsResponse.data ?? []),
         maxPlayers:
           Number.isInteger(maxPlayers) && maxPlayers >= 6 ? maxPlayers : defaultMaxPlayers,
@@ -152,12 +172,41 @@ export function useRoundGuests(roundId: string | null, groupId: string | null) {
     [groupId, reload],
   )
 
-  const current = state.key === key ? state : { guests: [], maxPlayers: defaultMaxPlayers }
+  const setGuestPaid = useCallback(
+    async (playerId: string, paid: boolean): Promise<GuestActionResult> => {
+      if (!roundId) {
+        return { ok: false, message: 'Ainda não há rodada aberta.' }
+      }
+
+      const { error } = await supabase.rpc('admin_set_guest_paid', {
+        target_round_id: roundId,
+        target_player_id: playerId,
+        is_paid: paid,
+      })
+
+      if (error) {
+        console.error('Erro ao marcar pagamento do avulso:', error)
+        return { ok: false, message: friendlyError('marcar o pagamento do avulso', error) }
+      }
+
+      reload()
+      return { ok: true }
+    },
+    [roundId, reload],
+  )
+
+  const current =
+    state.key === key
+      ? state
+      : { guests: [], maxPlayers: defaultMaxPlayers, guestFeeCents: 0, pixKey: null }
 
   return {
     guests: current.guests,
     maxPlayers: current.maxPlayers,
+    guestFeeCents: current.guestFeeCents,
+    pixKey: current.pixKey,
     addGuest,
+    setGuestPaid,
     removeGuest,
     setMaxPlayers,
   }

@@ -5,12 +5,15 @@ export type RoundGuest = {
   name: string
   addedBy: string | null
   createdAt: string
+  /** O admin marcou que recebeu o pagamento do jogo. */
+  paid?: boolean
 }
 
 export type GuestRow = {
   player_id: string
   added_by: string | null
   created_at: string
+  paid_entry_id?: string | null
   players: { name: string } | { name: string }[] | null
 }
 
@@ -25,6 +28,7 @@ export function normalizeGuests(rows: GuestRow[]): RoundGuest[] {
         name: player?.name ?? 'Avulso',
         addedBy: row.added_by,
         createdAt: row.created_at,
+        paid: Boolean(row.paid_entry_id),
       }
     })
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.playerId.localeCompare(b.playerId))

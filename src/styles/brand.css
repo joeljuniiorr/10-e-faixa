@@ -3937,3 +3937,61 @@ a.profile-button {
   outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
+
+/* ---------- Avulso paga por jogo ---------- */
+.guests-card__fee {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface-muted);
+}
+
+.guests-card__fee p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.guests-card__fee .finance-pix {
+  margin-top: 10px;
+}
+
+.guest-row__pay {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.guest-row__pay.is-paid {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.guest-row__pay:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.guest-row__status {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff4e5;
+  color: #8a5300;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.guest-row__status.is-paid {
+  background: var(--brand);
+  color: #ffffff;
+}
