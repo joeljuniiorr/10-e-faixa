@@ -559,6 +559,14 @@ $q$, 'número de camisa quebrado');
 select pg_temp.expect_error($q$
   select public.update_my_avatar_look('[1,2]'::jsonb)
 $q$, 'visual que não é objeto');
+select pg_temp.expect(
+  (public.update_my_avatar_look(
+    '{"body":"f","skin":"#a8693f","hairStyle":"coque","hairColor":"#16110d","beard":false,"kit":"black","number":7,"boots":"#ff5a36"}'::jsonb
+  ))->>'body' = 'f',
+  'boneco feminino com coque');
+select pg_temp.expect_error($q$
+  select public.update_my_avatar_look('{"body":"x"}'::jsonb)
+$q$, 'tipo de corpo desconhecido');
 with tentativa as (
   update public.players set avatar_look = '{}'::jsonb
   where id = '10000000-0000-0000-0000-00000000000c'

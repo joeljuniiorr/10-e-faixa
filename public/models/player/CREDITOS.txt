@@ -1,0 +1,10 @@
+Modelos 3D do boneco do 10 e Faixa
+
+- Universal Base Characters [Standard] - Quaternius (quaternius.com)
+- Universal Animation Library [Standard] - Quaternius (quaternius.com)
+
+Licença: CC0 1.0 Universal (domínio público). Uso livre, inclusive
+comercial, sem obrigação de crédito. Mantemos o crédito por gentileza.
+
+Arquivos gerados por scripts/player3d/build-assets.mjs (texturas menores,
+compressão e só as animações usadas).

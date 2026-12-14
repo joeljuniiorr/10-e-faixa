@@ -5,11 +5,14 @@
  * ou incompleto.
  */
 
-export type HairStyle = 'curto' | 'raspado' | 'black' | 'moicano' | 'careca' | 'longo'
+export type HairStyle = 'curto' | 'raspado' | 'longo' | 'coque' | 'careca'
+
+export type BodyType = 'm' | 'f'
 
 export type KitColor = 'blue' | 'black'
 
 export type AvatarLook = {
+  body: BodyType
   skin: string
   hairStyle: HairStyle
   hairColor: string
@@ -49,11 +52,18 @@ export const bootColors = [
 export const hairStyles: { value: HairStyle; label: string }[] = [
   { value: 'curto', label: 'Curto' },
   { value: 'raspado', label: 'Raspado' },
-  { value: 'black', label: 'Black' },
-  { value: 'moicano', label: 'Moicano' },
   { value: 'longo', label: 'Longo' },
+  { value: 'coque', label: 'Coque' },
   { value: 'careca', label: 'Careca' },
 ]
+
+/** Estilos da primeira versão do boneco que não existem mais. */
+const legacyHair: Record<string, HairStyle> = { black: 'raspado', moicano: 'raspado' }
+
+export const bodyLabels: Record<BodyType, string> = {
+  m: 'Masculino',
+  f: 'Feminino',
+}
 
 export const kitLabels: Record<KitColor, string> = {
   blue: 'Azul',
@@ -61,6 +71,7 @@ export const kitLabels: Record<KitColor, string> = {
 }
 
 export const defaultLook: AvatarLook = {
+  body: 'm',
   skin: skinTones[2],
   hairStyle: 'curto',
   hairColor: hairColors[0],
@@ -88,8 +99,11 @@ export function sanitizeLook(raw: unknown): AvatarLook {
   }
 
   const value = raw as Record<string, unknown>
-  const style = hairStyles.some((item) => item.value === value.hairStyle)
-    ? (value.hairStyle as HairStyle)
+  const rawStyle = typeof value.hairStyle === 'string'
+    ? legacyHair[value.hairStyle] ?? value.hairStyle
+    : null
+  const style = hairStyles.some((item) => item.value === rawStyle)
+    ? (rawStyle as HairStyle)
     : defaultLook.hairStyle
   const numberValue = Number(value.number)
   const number = Number.isInteger(numberValue) && numberValue >= 0 && numberValue <= 99
@@ -97,6 +111,7 @@ export function sanitizeLook(raw: unknown): AvatarLook {
     : defaultLook.number
 
   return {
+    body: value.body === 'f' ? 'f' : 'm',
     skin: pickColor(value.skin, skinTones, defaultLook.skin),
     hairStyle: style,
     hairColor: pickColor(value.hairColor, hairColors, defaultLook.hairColor),
@@ -110,6 +125,7 @@ export function sanitizeLook(raw: unknown): AvatarLook {
 /** Mesmo visual? (para saber se há algo a salvar) */
 export function sameLook(a: AvatarLook, b: AvatarLook): boolean {
   return (
+    a.body === b.body &&
     a.skin === b.skin &&
     a.hairStyle === b.hairStyle &&
     a.hairColor === b.hairColor &&
@@ -145,7 +161,7 @@ export function seededLook(seed: string): AvatarLook {
     ...defaultLook,
     skin: pick(skinTones, 0),
     hairStyle: pick(
-      hairStyles.map((item) => item.value),
+      hairStyles.map((item) => item.value).filter((item) => item !== 'longo' && item !== 'coque'),
       3,
     ),
     hairColor: pick(hairColors.slice(0, 3), 7),

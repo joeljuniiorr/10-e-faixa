@@ -115,7 +115,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  if (url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest' || url.pathname === '/favicon.svg') {
+  if (url.pathname.startsWith('/icons/') || url.pathname.startsWith('/models/') || url.pathname === '/manifest.webmanifest' || url.pathname === '/favicon.svg') {
     event.respondWith(staleWhileRevalidate(request))
   }
 })

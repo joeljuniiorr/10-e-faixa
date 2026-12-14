@@ -37,13 +37,15 @@ export type Pose = {
   ballSpin: [number, number]
 }
 
-export type SkillId = 'peito' | 'embaixadinha' | 'drible'
+export type SkillId = 'peito' | 'embaixadinha' | 'drible' | 'comemorar'
 
 export type Skill = {
   id: SkillId
   label: string
   duration: number
   pose: (t: number) => Pose
+  /** Lance feito por uma animação pronta (o corpo todo), não pelos pés. */
+  clip?: 'Dance_Loop'
 }
 
 export const ballRadius = 0.11
@@ -249,7 +251,7 @@ const contactBall: Record<Contact['part'], Vec3> = {
   footR: [0.08, 0.42, 0.4],
   footL: [-0.08, 0.42, 0.4],
   thighL: [-0.09, 0.84, 0.3],
-  head: [0, 1.99, 0.06],
+  head: [0, 1.89, 0.07],
 }
 
 function juggleBall(t: number): Vec3 {
@@ -451,6 +453,14 @@ export function standingPose(): Pose {
   }
 }
 
+// ------------------------------------------------- comemoração
+
+/** A dança vem pronta; a bola fica parada do lado. */
+function celebratePose(): Pose {
+  const ball: Vec3 = [0.42, ballRadius, 0.32]
+  return { ...standingPose(), ball, feet: { l: restFoot('l'), r: restFoot('r') } }
+}
+
 export const skills: Record<SkillId, Skill> = {
   peito: { id: 'peito', label: 'Domínio no peito', duration: chestDuration, pose: chestPose },
   embaixadinha: {
@@ -460,9 +470,16 @@ export const skills: Record<SkillId, Skill> = {
     pose: jugglePose,
   },
   drible: { id: 'drible', label: 'Pedalada e corte', duration: dribbleDuration, pose: dribblePose },
+  comemorar: {
+    id: 'comemorar',
+    label: 'Comemoração',
+    duration: 2,
+    pose: celebratePose,
+    clip: 'Dance_Loop',
+  },
 }
 
-export const skillOrder: SkillId[] = ['peito', 'embaixadinha', 'drible']
+export const skillOrder: SkillId[] = ['peito', 'embaixadinha', 'drible', 'comemorar']
 
 // ------------------------------------------------- IK das pernas
 

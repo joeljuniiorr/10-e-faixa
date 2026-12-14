@@ -1,10 +1,12 @@
 import {
+  bodyLabels,
   bootColors,
   hairColors,
   hairStyles,
   kitLabels,
   skinTones,
   type AvatarLook,
+  type BodyType,
   type KitColor,
 } from '../utils/avatarLook'
 
@@ -67,6 +69,24 @@ export function AvatarLookEditor({ look, saving, onChange, onSave, onCancel }: A
         onSave()
       }}
     >
+      <fieldset className="look-editor__group">
+        <legend>Corpo</legend>
+        <div className="look-editor__chips">
+          {(Object.keys(bodyLabels) as BodyType[]).map((body) => (
+            <label key={body} className="look-chip">
+              <input
+                type="radio"
+                name="look-body"
+                value={body}
+                checked={look.body === body}
+                onChange={() => update({ body })}
+              />
+              <span>{bodyLabels[body]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <SwatchGroup
         legend="Pele"
         name="look-skin"
