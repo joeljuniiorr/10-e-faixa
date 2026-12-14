@@ -194,6 +194,149 @@ export function drawTeams(
   return next
 }
 
+/** Overall de quem ainda não tem jogos (mesmo valor da carta de estreante). */
+export const defaultOverall = 58
+
+/**
+ * Sorteio equilibrado: os goleiros ficam um em cada time e a linha é
+ * dividida para que a média de overall dos dois times fique o mais perto
+ * possível. Tenta várias ordens aleatórias e fica com a melhor, então cada
+ * clique pode dar times diferentes, sempre parelhos.
+ */
+export function drawBalancedTeams(
+  players: Player[],
+  draft: LineupDraft,
+  ratings: Record<string, number>,
+  random: () => number = Math.random,
+  attempts = 120,
+): LineupDraft {
+  const confirmed = players.filter((player) => player.confirmation === 'inside')
+  const ratingOf = (player: Player) => ratings[player.id] ?? defaultOverall
+
+  const goalkeepers = confirmed
+    .filter((player) => draft[player.id]?.position === 'goalkeeper')
+    .slice(0, 2)
+  const fieldPlayers = confirmed.filter((player) => !goalkeepers.includes(player))
+  const teams: TeamColor[] = ['blue', 'black']
+
+  let best: { assignment: Map<string, TeamColor>; diff: number } | null = null
+
+  for (let attempt = 0; attempt < Math.max(1, attempts); attempt += 1) {
+    // Ordem do mais forte para o mais fraco, com um pouco de sorte no meio.
+    const order = fieldPlayers
+      .map((player) => ({ player, key: ratingOf(player) + random() * 6 }))
+      .sort((a, b) => b.key - a.key)
+      .map((entry) => entry.player)
+
+    const totals = { blue: 0, black: 0 }
+    const sizes = { blue: 0, black: 0 }
+
+    goalkeepers.forEach((player, index) => {
+      totals[teams[index]] += ratingOf(player)
+      sizes[teams[index]] += 1
+    })
+
+    const assignment = new Map<string, TeamColor>()
+    const total = goalkeepers.length + order.length
+    const maxSize = Math.ceil(total / 2)
+
+    for (const player of order) {
+      let team: TeamColor =
+        totals.blue < totals.black ||
+        (totals.blue === totals.black && random() < 0.5)
+          ? 'blue'
+          : 'black'
+
+      if (sizes[team] >= maxSize) {
+        team = team === 'blue' ? 'black' : 'blue'
+      }
+
+      assignment.set(player.id, team)
+      totals[team] += ratingOf(player)
+      sizes[team] += 1
+    }
+
+    // Ajuste fino: troca pares de times opostos enquanto a média melhorar.
+    const gap = () =>
+      Math.abs(
+        totals.blue / Math.max(1, sizes.blue) - totals.black / Math.max(1, sizes.black),
+      )
+    let improved = true
+    while (improved) {
+      improved = false
+      const currentGap = gap()
+
+      for (const first of order) {
+        if (assignment.get(first.id) !== 'blue') continue
+
+        for (const second of order) {
+          if (assignment.get(second.id) !== 'black') continue
+
+          const delta = ratingOf(first) - ratingOf(second)
+          totals.blue -= delta
+          totals.black += delta
+
+          if (gap() < currentGap - 1e-9) {
+            assignment.set(first.id, 'black')
+            assignment.set(second.id, 'blue')
+            improved = true
+            break
+          }
+
+          totals.blue += delta
+          totals.black -= delta
+        }
+
+        if (improved) break
+      }
+    }
+
+    const diff = gap()
+
+    if (!best || diff < best.diff || (diff === best.diff && random() < 0.5)) {
+      best = { assignment, diff }
+    }
+  }
+
+  const next: LineupDraft = {}
+
+  for (const player of players) {
+    next[player.id] = { team: null, position: 'line' }
+  }
+
+  goalkeepers.forEach((player, index) => {
+    next[player.id] = { team: teams[index], position: 'goalkeeper' }
+  })
+
+  for (const player of fieldPlayers) {
+    next[player.id] = { team: best?.assignment.get(player.id) ?? 'blue', position: 'line' }
+  }
+
+  return next
+}
+
+/** Média de overall de cada time (quem está como reserva não conta). */
+export function teamStrength(
+  players: Player[],
+  draft: LineupDraft,
+  ratings: Record<string, number>,
+): { blue: number | null; black: number | null } {
+  const average = (team: TeamColor) => {
+    const values = players
+      .filter((player) => {
+        const slot = draft[player.id]
+        return slot?.team === team && slot.position !== 'reserve'
+      })
+      .map((player) => ratings[player.id] ?? defaultOverall)
+
+    return values.length > 0
+      ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length)
+      : null
+  }
+
+  return { blue: average('blue'), black: average('black') }
+}
+
 /**
  * Formação de partida para uma rodada nova: repete a última rodada,
  * mantendo só quem ainda está no grupo.
