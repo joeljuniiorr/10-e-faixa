@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { Player } from '../data/players'
+import type { RoundPlayerAssignment } from '../data/round'
 import {
   buildInitialDraft,
   draftBlockingError,
   draftToLineup,
   drawTeams,
+  lineupFromPreviousRound,
   removeOutsidePlayers,
   sortPlayersForLineup,
   summarizeDraft,
@@ -116,5 +118,25 @@ describe('lineupDraft', () => {
     expect(draftToLineup(draft)).toEqual([
       { playerId: 'a', team: 'blue', position: 'line' },
     ])
+  })
+})
+
+describe('lineupFromPreviousRound', () => {
+  it('repete a última rodada só com quem ainda está no grupo', () => {
+    const current = [player('a'), player('b')]
+    const previous: RoundPlayerAssignment[] = [
+      { playerId: 'a', team: 'blue', position: 'goalkeeper' },
+      { playerId: 'x', team: 'black', position: 'line' },
+      { playerId: 'b', team: 'black', position: 'reserve' },
+    ]
+
+    expect(lineupFromPreviousRound(previous, current)).toEqual([
+      { playerId: 'a', team: 'blue', position: 'goalkeeper' },
+      { playerId: 'b', team: 'black', position: 'reserve' },
+    ])
+  })
+
+  it('sem rodada anterior devolve lista vazia', () => {
+    expect(lineupFromPreviousRound([], [player('a')])).toEqual([])
   })
 })
