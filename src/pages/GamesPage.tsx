@@ -14,6 +14,7 @@ type GamesPageProps = {
   isEvaluationOpen: boolean
   evaluationStatusText: string
   isAdmin: boolean
+  canBuildLineup: boolean
   players: Player[]
   assignments: RoundPlayerAssignment[]
   roundResult: RoundResult | null
@@ -35,6 +36,7 @@ export function GamesPage({
   isEvaluationOpen,
   evaluationStatusText,
   isAdmin,
+  canBuildLineup,
   players,
   assignments,
   roundResult,
@@ -150,7 +152,13 @@ export function GamesPage({
             <h2>Formação da rodada</h2>
           </div>
 
-          {isAdmin && (
+          {isAdmin && canBuildLineup && (
+            <Link className="lineup-edit-button" to="/jogos/montar">
+              Montar times
+            </Link>
+          )}
+
+          {isAdmin && assignments.length > 0 && (
             <button
               className="lineup-edit-button"
               type="button"

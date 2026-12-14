@@ -598,3 +598,252 @@ a.profile-button {
   background: var(--surface-muted);
   color: var(--text-muted);
 }
+
+/* ---------- Montar times ---------- */
+.lineup-builder {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 96px;
+}
+
+.lineup-builder__summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.lineup-count {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+.lineup-count span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.lineup-count strong {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.lineup-count--blue {
+  background: var(--team-blue);
+  border-color: var(--team-blue);
+}
+
+.lineup-count--black {
+  background: var(--team-black);
+  border-color: var(--team-black);
+}
+
+.lineup-count--blue span,
+.lineup-count--black span,
+.lineup-count--blue strong,
+.lineup-count--black strong {
+  color: #fff;
+}
+
+.lineup-builder__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lineup-builder__tools .secondary-action-button {
+  flex: 1 1 160px;
+  margin: 0;
+}
+
+.lineup-builder__alerts {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff7e0;
+  border: 1px solid #f1d27a;
+  color: #5c4300;
+  font-size: 0.9rem;
+}
+
+.lineup-builder__alerts p {
+  margin: 0;
+}
+
+.lineup-builder__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lineup-row {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+.lineup-row--blue {
+  border-left-color: var(--team-blue);
+}
+
+.lineup-row--black {
+  border-left-color: var(--team-black);
+}
+
+.lineup-row--out {
+  background: #fafbfa;
+}
+
+.lineup-row--out .lineup-row__head strong {
+  color: var(--text-muted);
+}
+
+.lineup-row__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lineup-row__head strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lineup-row--blue .player-avatar {
+  background: var(--team-blue);
+  color: #fff;
+}
+
+.lineup-row--black .player-avatar {
+  background: var(--team-black);
+  color: #fff;
+}
+
+.confirmation-tag {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #eef0ed;
+  color: var(--text-muted);
+}
+
+.confirmation-tag--inside {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.confirmation-tag--outside {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+.segmented,
+.position-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #eef0ed;
+}
+
+.segmented__option,
+.position-picker__option {
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.segmented__option[aria-checked='true'] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(12 42 27 / 0.18);
+}
+
+.segmented__option--blue[aria-checked='true'] {
+  background: var(--team-blue);
+  color: #fff;
+}
+
+.segmented__option--black[aria-checked='true'] {
+  background: var(--team-black);
+  color: #fff;
+}
+
+.position-picker {
+  background: transparent;
+  padding: 0;
+}
+
+.position-picker__option {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+
+.position-picker__option[aria-checked='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--accent);
+}
+
+.segmented__option:focus-visible,
+.position-picker__option:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.lineup-builder__footer {
+  position: sticky;
+  bottom: 84px;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgb(242 244 241 / 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-float);
+}
+
+.lineup-builder__footer .login-message {
+  margin: 0;
+}
+
+.lineup-builder__footer .primary-action-button {
+  margin: 0;
+  width: 100%;
+}
+
+.lineup-builder__loading {
+  margin: 32px 0;
+  text-align: center;
+  color: var(--text-muted);
+}

@@ -19,6 +19,7 @@ import { RoundStatsPage } from './pages/RoundStatsPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { InvitePage } from './pages/InvitePage'
 import { RankingsPage } from './pages/RankingsPage'
+import { LineupBuilderPage } from './pages/LineupBuilderPage'
 import { AppNoticeBanner } from './components/AppNoticeBanner'
 import { BrandLogo } from './components/BrandLogo'
 import { useAppNotice } from './hooks/useAppNotice'
@@ -141,6 +142,12 @@ const confirmationWindowStatus =
 
 const isConfirmationOpen =
   confirmationWindowStatus === 'open'
+
+const canBuildLineup = Boolean(
+  activeRound &&
+    activeRound.status === 'scheduled' &&
+    referenceDate < new Date(activeRound.resultsOpenAt),
+)
 
 const isResultsOpen = Boolean(
   activeRound &&
@@ -1108,11 +1115,32 @@ return (
               evaluationStatusText
             }
             isAdmin={currentPlayer?.role === 'admin'}
+            canBuildLineup={canBuildLineup}
             players={players}
             assignments={roundAssignments}
             roundResult={roundResult}
             onSwapPlayers={handleSwapPlayers}
             onSaveRoundResult={handleSaveRoundResult}
+          />
+          )}
+      />
+
+      <Route
+        path="/jogos/montar"
+        element={protect(
+          <LineupBuilderPage
+            key={`${activeRoundId ?? 'sem-rodada'}-${players.length}-${roundAssignments.length}`}
+            roundId={activeRoundId ?? null}
+            isReady={Boolean(currentPlayer)}
+            isAdmin={currentPlayer?.role === 'admin'}
+            canBuildLineup={canBuildLineup}
+            formattedRoundDate={formattedRoundDate}
+            players={players}
+            assignments={roundAssignments}
+            onSaved={(lineup) => {
+              setRoundAssignments(lineup)
+              showNotice('success', 'Times salvos.')
+            }}
           />
           )}
       />
