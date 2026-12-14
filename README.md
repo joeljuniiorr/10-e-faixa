@@ -109,3 +109,16 @@ pintado pelo shader em `src/lib/player3d/kitMaterial.ts`; os lances de
 futebol (`motion.ts`) são ligados ao esqueleto em `rig.ts`, com IK nas pernas
 para o pé encostar na bola. Para trocar os arquivos 3D, aumente `?v=` em
 `character.ts` se precisar furar o cache.
+
+## Lembretes no celular (Web Push)
+
+- Banco: migration `20261214140000_push_notifications.sql` (inscrições por
+  aparelho e controle de aviso já enviado).
+- Envio: Edge Function `supabase/functions/push-reminders` (regras em
+  `logic.ts`, testadas no Vitest), publicada com "Verify JWT" desligado.
+  Segredo `VAPID_PRIVATE_KEY` (JWK) em Edge Functions > Secrets.
+- Agenda: `supabase/manual/push_cron.sql` (pg_cron a cada 15 min).
+- App: chave pública em `src/lib/push.ts` (`configuredKey`) ou na variável
+  `VITE_VAPID_PUBLIC_KEY`. Sem chave, o convite não aparece.
+- Gerar as chaves: `npx @pushforge/builder vapid` (a privada nunca vai para
+  o repositório).

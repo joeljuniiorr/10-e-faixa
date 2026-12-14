@@ -9,6 +9,7 @@ import { getAuthErrorMessage } from '../utils/authErrorMessage'
 import { passwordResetPath } from '../lib/authRoutes'
 import { NicknameForm } from '../components/NicknameForm'
 import { AvatarForm } from '../components/AvatarForm'
+import { PushReminders } from '../components/PushReminders'
 import { AuthHero } from '../components/AuthHero'
 
 type LoginPageProps = {
@@ -254,6 +255,8 @@ export function LoginPage({
             currentAvatarPath={authenticatedPlayer.avatar_url}
             onAvatarChanged={onAvatarChanged}
           />
+
+          <PushReminders variant="settings" />
 
           <NicknameForm
             key={authenticatedPlayer.id}

@@ -1318,6 +1318,64 @@ select pg_temp.expect_error($q$
 $q$, 'não reabre rodada depois do prazo');
 select pg_temp.logout();
 
+-- Lembretes no celular
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select public.save_push_subscription('https://push.example.com/abc', 'p256dh-chave-teste', 'auth-teste');
+select public.save_push_subscription('https://push.example.com/abc', 'p256dh-chave-nova', 'auth-nova');
+select pg_temp.expect(
+  (select count(*) = 1 and min(p256dh) = 'p256dh-chave-nova' from public.push_subscriptions),
+  'jogador salva a inscrição do aparelho (sem duplicar)');
+select pg_temp.expect_error($q$
+  select public.save_push_subscription('http://inseguro.example.com/x', 'p256dh-chave-teste', 'auth-teste')
+$q$, 'endereço sem https é recusado');
+select pg_temp.expect_error($q$
+  insert into public.push_subscriptions (player_id, endpoint, p256dh, auth)
+  values ('10000000-0000-0000-0000-00000000000c', 'https://push.example.com/x', 'p256dh-chave', 'auth')
+$q$, 'ninguém grava inscrição direto na tabela');
+select pg_temp.expect_error($q$
+  select * from public.push_notifications_sent
+$q$, 'app não lê o controle de avisos enviados');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect(
+  (select count(*) = 0 from public.push_subscriptions),
+  'jogador não vê a inscrição de outro');
+select public.delete_push_subscription('https://push.example.com/abc');
+select pg_temp.logout();
+select pg_temp.expect(
+  (select count(*) = 1 from public.push_subscriptions),
+  'jogador não apaga a inscrição de outro');
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select public.save_push_subscription('https://push.example.com/abc', 'p256dh-chave-c', 'auth-c');
+select pg_temp.logout();
+select pg_temp.expect(
+  (select player_id = '10000000-0000-0000-0000-00000000000c' from public.push_subscriptions
+    where endpoint = 'https://push.example.com/abc'),
+  'aparelho que troca de conta passa a avisar a conta nova');
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select public.delete_push_subscription('https://push.example.com/abc');
+select pg_temp.logout();
+select pg_temp.expect(
+  (select count(*) = 0 from public.push_subscriptions),
+  'jogador desliga os lembretes do próprio aparelho');
+
+-- O agendador (chave de serviço) cria a rodada mesmo sem ser do grupo.
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+set local role service_role;
+select pg_temp.expect(
+  public.ensure_group_active_round('20000000-0000-0000-0000-000000000002') is not null,
+  'agendador dos lembretes cria a rodada da semana');
+reset role;
+select set_config('request.jwt.claims', '', true);
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($q$
+  select public.ensure_group_active_round('20000000-0000-0000-0000-000000000002')
+$q$, 'jogador de fora continua sem criar rodada em outro grupo');
+select pg_temp.logout();
+
 set local role anon;
 select pg_temp.expect_error($q$
   select public.admin_cancel_round('30000000-0000-0000-0000-000000000002', 'Anônimo')
@@ -1327,6 +1385,12 @@ set local role anon;
 select pg_temp.expect_error($q$
   select public.admin_finalize_round('30000000-0000-0000-0000-000000000005')
 $q$, 'visitante sem login não encerra rodada');
+reset role;
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.save_push_subscription('https://push.example.com/anon', 'p256dh-chave-teste', 'auth-teste')
+$q$, 'visitante sem login não salva inscrição');
 reset role;
 
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;

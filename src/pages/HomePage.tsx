@@ -3,6 +3,7 @@ import type { ConfirmationStatus, Player } from '../data/players'
 import { ShareActions } from '../components/ShareActions'
 import { AttendanceList } from '../components/AttendanceList'
 import { InstallAppCard } from '../components/InstallAppCard'
+import { PushReminders } from '../components/PushReminders'
 import { RoundMvpSpotlight } from '../components/RoundMvpSpotlight'
 import { PlayerHero } from '../components/PlayerHero'
 import { usePlayerHistory } from '../hooks/usePlayerHistory'
@@ -131,6 +132,8 @@ export function HomePage({
       />
 
       <InstallAppCard />
+
+      <PushReminders variant="card" />
 
       <section className="summary-card">
         <div className="section-heading">
