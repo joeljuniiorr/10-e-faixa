@@ -4399,3 +4399,96 @@ a.profile-button {
   inset: 0;
   pointer-events: none;
 }
+
+/* ---------- Lembretes no celular ---------- */
+.push-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: var(--ink);
+  color: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.push-card--settings {
+  margin: 0;
+  box-shadow: none;
+}
+
+.push-card__icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgb(215 255 58 / 16%);
+  font-size: 1.4rem;
+}
+
+.push-card__body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.push-card__body strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+}
+
+.push-card__body p {
+  margin: 0;
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.9rem;
+}
+
+.push-card__body b,
+.push-card__body .push-card__message {
+  color: #fff;
+}
+
+.push-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.push-card__primary,
+.push-card__secondary {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.push-card__primary {
+  border: 0;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.push-card__secondary {
+  border: 1px solid rgb(255 255 255 / 25%);
+  background: transparent;
+  color: #fff;
+}
+
+.push-card__primary:disabled,
+.push-card__secondary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.push-card__primary:focus-visible,
+.push-card__secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
