@@ -1,10 +1,4 @@
-import {
-  createInitialRoundAssignments,
-  type RoundPlayerAssignment,
-  type RoundResult,
-  type Round,
-} from './data/round'
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useMemo, useState } from 'react'
 import { Route, Routes, Navigate, useLocation } from 'react-router'
 import type { ReactElement } from 'react'
 import { BottomNavigation } from './components/BottomNavigation'
@@ -14,6 +8,12 @@ import { useRoundGuests } from './hooks/useRoundGuests'
 import { useWallUnread } from './hooks/useWall'
 import { useRoundSchedule } from './hooks/useRoundSchedule'
 import { useRoundClosing } from './hooks/useRoundClosing'
+import { useAuthSession } from './hooks/useAuthSession'
+import { useGroupRoster } from './hooks/useGroupRoster'
+import { useActiveRound } from './hooks/useActiveRound'
+import { useRoundConfirmations, type AnsweredStatus } from './hooks/useRoundConfirmations'
+import { useRoundLineup } from './hooks/useRoundLineup'
+import { useRoundResult } from './hooks/useRoundResult'
 import { RoundCloseCard } from './components/RoundCloseCard'
 import {
   defaultTimeZone,
@@ -26,27 +26,16 @@ import { guestAsPlayer, splitGuests } from './utils/roundGuests'
 import { AppNoticeBanner } from './components/AppNoticeBanner'
 import { AppHeader } from './components/AppHeader'
 import { useAppNotice } from './hooks/useAppNotice'
-import { supabaseErrorMessage } from './utils/supabaseErrorMessage'
-import { lineupFromPreviousRound } from './utils/lineupDraft'
 import { invitePathPattern, loginPath, passwordResetPath } from './lib/authRoutes'
-import { supabase } from './lib/supabase'
 import { lazyPage, preloadWhenIdle } from './lib/lazyPage'
 import { computeRoundWindow } from './utils/roundWindow'
-import { loadPreviousRoundAssignments } from './lib/previousRound'
-import type {
-  ConfirmationStatus,
-  Player,
-} from './data/players'
+import type { Player } from './data/players'
 import {
   formatRoundDate,
   getNextRoundDate,
 } from './utils/roundDate'
 import './App.css'
 import './styles/brand.css'
-import type {
-  AuthenticatedGroupMembership,
-  AuthenticatedPlayer,
-} from './types/auth'
 
 // Telas fora do Início e do login: ficam fora do primeiro download e
 // são baixadas em segundo plano depois que o app abre.
@@ -66,650 +55,65 @@ const GroupPage = lazyPage(() => import('./pages/GroupPage').then((module) => mo
 
 preloadWhenIdle([GamesPage, RankingsPage, WallPage, PlayerPage, GroupPage, FinancePage, HistoryPage, EvaluationPage, RoundStatsPage, LineupBuilderPage, LiveMatchPage])
 
-type GroupRosterRow = {
-  role: 'admin' | 'member'
-  players: {
-    id: string
-    name: string
-    nickname: string | null
-    auth_user_id: string | null
-    avatar_url: string | null
-  } | null
-}
-
-type RoundConfirmationRow = {
-  player_id: string
-  status: 'inside' | 'outside'
-}
-
-type RoundAssignmentRow = {
-  player_id: string
-  team: RoundPlayerAssignment['team']
-  position: RoundPlayerAssignment['position']
-}
-
-type RoundResultRow = {
-  blue_score: number
-  black_score: number
-}
-
-
 function App() {
   const { notice, showNotice, dismissNotice } = useAppNotice()
-  const isSavingConfirmationRef = useRef(false)
-  const [rosterVersion, setRosterVersion] = useState(0)
   const [roundVersion, setRoundVersion] = useState(0)
   const reloadRound = useCallback(() => setRoundVersion((version) => version + 1), [])
 
-  const [players, setPlayers] =
-  useState<Player[]>([])
+  // Quem está logado e em qual grupo.
+  const session = useAuthSession()
+  const authStatus = session.status
+  const authenticatedPlayer = session.player
+  const authenticatedGroupMemberships = session.memberships
+  const activeGroup = session.activeGroup
+  const activeGroupId = activeGroup?.id ?? null
+  const viewerId = authenticatedPlayer?.id ?? null
 
-  const [
-  authenticatedGroupMemberships,
-  setAuthenticatedGroupMemberships,
-] = useState<AuthenticatedGroupMembership[]>([])
+  // Mensalistas, rodada da semana e presença de cada um.
+  const roster = useGroupRoster(activeGroupId, viewerId, showNotice)
+  const { round: activeRound, markEvaluationClosed } = useActiveRound(
+    activeGroupId,
+    roundVersion,
+    showNotice,
+  )
+  const activeRoundId = activeRound?.id ?? null
+  const confirmations = useRoundConfirmations(activeRoundId, roster.members.length, showNotice)
 
-const [
-  authenticatedPlayer,
-  setAuthenticatedPlayer,
-] = useState<AuthenticatedPlayer | null>(null)
-
-const [authStatus, setAuthStatus] =
-  useState<
-    'loading' | 'authenticated' | 'anonymous'
-  >('loading')
-
-const [
-  roundAssignments,
-  setRoundAssignments,
-] = useState<RoundPlayerAssignment[]>([])
-
-  const [roundResult, setRoundResult] =
-  useState<RoundResult | null>(null)
-
-  const [activeRound, setActiveRound] =
-  useState<Round | null>(null)
-
-const activeRoundIdRef =
-  useRef<string | undefined>(undefined)
-
-const assignmentMaterializationAttemptsRef =
-  useRef<Set<string>>(new Set())
-
-const activeRoundId = activeRound?.id
-const activeRoundScheduledAt = activeRound?.scheduledAt
-
-const activeGroup =
-    authenticatedGroupMemberships.find(
-      (membership) =>
-        membership.active &&
-        membership.groups,
-    )?.groups ?? null
-
-const activeGroupId = activeGroup?.id
-
-  const currentPlayer = players.find(
-    (player) =>
-      player.id === authenticatedPlayer?.id,
+  const players = useMemo<Player[]>(
+    () =>
+      roster.members.map((member) => ({
+        ...member,
+        confirmation: confirmations.byPlayerId.get(member.id) ?? 'pending',
+      })),
+    [roster.members, confirmations.byPlayerId],
   )
 
-const referenceDate = new Date()
-
-const roundDate = activeRound
-  ? new Date(activeRound.scheduledAt)
-  : getNextRoundDate(referenceDate)
-
-const formattedRoundDate =
-  formatRoundDate(roundDate)
-
-  const currentPlayerConfirmation =
-  currentPlayer?.confirmation
-
-  useEffect(() => {
-  async function restoreAuthenticatedGroup() {
-    const { data: sessionData } =
-      await supabase.auth.getSession()
-
-    const user = sessionData.session?.user
-
-if (!user) {
-  setAuthStatus('anonymous')
-  return
-}
-
-setAuthStatus('authenticated')
-
-    const {
-      data: player,
-      error: playerError,
-    } = await supabase
-      .from('players')
-      .select('id, name, nickname, avatar_url')
-      .eq('auth_user_id', user.id)
-      .maybeSingle()
-
-    if (playerError || !player) {
-      return
-    }
-
-    setAuthenticatedPlayer(player)
-
-    const {
-      data: memberships,
-      error: membershipsError,
-    } = await supabase
-      .from('group_members')
-      .select(`
-        role,
-        active,
-        groups (
-          id,
-          name
-        )
-      `)
-      .eq('player_id', player.id)
-      .eq('active', true)
-      .overrideTypes<
-        AuthenticatedGroupMembership[],
-        { merge: false }
-      >()
-
-    if (
-      membershipsError ||
-      !memberships
-    ) {
-      return
-    }
-
-    setAuthenticatedGroupMemberships(
-      memberships,
-    )
-  }
-
-  restoreAuthenticatedGroup()
-}, [])
-
-useEffect(() => {
-  async function loadGroupPlayers() {
-    if (!activeGroup || !authenticatedPlayer) {
-      setPlayers([])
-      setRoundAssignments([])
-      return
-    }
-
-    const { data, error } = await supabase
-      .from('group_members')
-      .select(`
-        role,
-        players (
-          id,
-          name,
-          nickname,
-          auth_user_id,
-          avatar_url
-        )
-      `)
-      .eq('group_id', activeGroup.id)
-      .eq('active', true)
-      .overrideTypes<
-        GroupRosterRow[],
-        { merge: false }
-      >()
-
-    if (error) {
-      console.error(
-        'Erro ao carregar jogadores:',
-        error,
-      )
-      showNotice(
-        'error',
-        supabaseErrorMessage('carregar os jogadores do grupo', error),
-      )
-      return
-    }
-
-    const loadedPlayers: Player[] =
-      data.flatMap((membership) => {
-        const player = membership.players
-
-        if (!player) {
-          return []
-        }
-
-        return [
-          {
-            id: player.id,
-            name:
-              player.nickname ??
-              player.name,
-            role: membership.role,
-            confirmation: 'pending',
-            hasAccount: player.auth_user_id !== null,
-            avatarUrl: player.avatar_url,
-          },
-        ]
-      })
-
-    setPlayers(loadedPlayers)
-  }
-
-  void loadGroupPlayers()
-}, [activeGroup?.id, authenticatedPlayer?.id, showNotice, rosterVersion])
-
-useEffect(() => {
-  let ignoreResult = false
-
-  async function loadActiveRound() {
-    activeRoundIdRef.current = undefined
-    setActiveRound(null)
-    setRoundAssignments([])
-    setRoundResult(null)
-
-    if (!activeGroup) {
-      return
-    }
-
-    const { error: ensureRoundError } =
-      await supabase.rpc(
-        'ensure_group_active_round',
-        {
-          target_group_id: activeGroup.id,
-        },
-      )
-
-    if (ignoreResult) {
-      return
-    }
-
-    if (ensureRoundError) {
-      console.error(
-        'Erro ao garantir rodada ativa do grupo:',
-        ensureRoundError,
-      )
-    }
-
-    const now = new Date().toISOString()
-
-    const { data, error } = await supabase
-      .from('rounds')
-      .select(`
-        id,
-        group_id,
-        scheduled_at,
-        ends_at,
-        confirmation_opens_at,
-        confirmation_closes_at,
-        results_open_at,
-        evaluation_closes_at,
-        evaluation_closed_at,
-        status
-      `)
-      .eq('group_id', activeGroup.id)
-      .gte('evaluation_closes_at', now)
-      .eq('status', 'scheduled')
-      .order('scheduled_at', {
-        ascending: true,
-      })
-      .limit(1)
-      .maybeSingle()
-
-    if (ignoreResult) {
-      return
-    }
-
-    if (error) {
-      console.error(
-        'Erro ao carregar rodada:',
-        error,
-      )
-      showNotice(
-        'error',
-        supabaseErrorMessage('carregar a rodada', error),
-      )
-
-      setActiveRound(null)
-      return
-    }
-
-    if (!data) {
-      setActiveRound(null)
-      return
-    }
-
-    activeRoundIdRef.current = data.id
-
-    setActiveRound({
-      id: data.id,
-      groupId: data.group_id,
-      scheduledAt: data.scheduled_at,
-      endsAt: data.ends_at,
-      confirmationOpensAt:
-        data.confirmation_opens_at,
-      confirmationClosesAt:
-        data.confirmation_closes_at,
-      resultsOpenAt: data.results_open_at,
-      evaluationClosesAt:
-        data.evaluation_closes_at,
-      evaluationClosedAt:
-        data.evaluation_closed_at,
-      status: data.status,
-    })
-  }
-
-  void loadActiveRound()
-
-  return () => {
-    ignoreResult = true
-    activeRoundIdRef.current = undefined
-  }
-}, [activeGroup?.id, showNotice, roundVersion])
-
-useEffect(() => {
-  async function loadRoundConfirmations() {
-    if (!activeRoundId || players.length === 0) {
-      return
-    }
-
-    const { data, error } = await supabase
-      .from('round_confirmations')
-      .select('player_id, status')
-      .eq('round_id', activeRoundId)
-      .overrideTypes<
-        RoundConfirmationRow[],
-        { merge: false }
-      >()
-
-    if (error) {
-      console.error(
-        'Erro ao carregar confirmações da rodada:',
-        error,
-      )
-      showNotice(
-        'error',
-        supabaseErrorMessage('carregar as confirmações', error),
-      )
-      return
-    }
-
-    const confirmationsByPlayerId = new Map(
-      data.map((confirmation) => [
-        confirmation.player_id,
-        confirmation.status,
-      ]),
-    )
-
-    setPlayers((currentPlayers) =>
-      currentPlayers.map((player) => ({
-        ...player,
-        confirmation:
-          confirmationsByPlayerId.get(player.id) ??
-          'pending',
-      })),
-    )
-  }
-
-  void loadRoundConfirmations()
-}, [activeRoundId, players.length, showNotice])
-
-useEffect(() => {
-  let ignoreResult = false
-
-  async function loadRoundAssignments() {
-    if (!activeRoundId || players.length === 0) {
-      return
-    }
-
-    const { data, error } = await supabase
-      .from('round_assignments')
-      .select('player_id, team, position')
-      .eq('round_id', activeRoundId)
-      .overrideTypes<
-        RoundAssignmentRow[],
-        { merge: false }
-      >()
-
-    if (ignoreResult) {
-      return
-    }
-
-    if (error) {
-      console.error(
-        'Erro ao carregar formação da rodada:',
-        error,
-      )
-      showNotice(
-        'error',
-        supabaseErrorMessage('carregar a formação dos times', error),
-      )
-      return
-    }
-
-    if (data.length === 0) {
-      const previousAssignments =
-        activeGroupId && activeRoundScheduledAt
-          ? await loadPreviousRoundAssignments(
-              activeGroupId,
-              activeRoundScheduledAt,
-            )
-          : []
-
-      if (ignoreResult) {
-        return
-      }
-
-      const repeatedAssignments = lineupFromPreviousRound(
-        previousAssignments,
-        players,
-      )
-      const initialAssignments =
-        repeatedAssignments.length > 0
-          ? repeatedAssignments
-          : createInitialRoundAssignments(players)
-
-      setRoundAssignments(initialAssignments)
-
-      if (
-        currentPlayer?.role !== 'admin' ||
-        initialAssignments.length === 0 ||
-        assignmentMaterializationAttemptsRef.current.has(
-          activeRoundId,
-        )
-      ) {
-        return
-      }
-
-      assignmentMaterializationAttemptsRef.current.add(
-        activeRoundId,
-      )
-
-      const updatedAt = new Date().toISOString()
-      const { error: materializationError } = await supabase
-        .from('round_assignments')
-        .upsert(
-          initialAssignments.map((assignment) => ({
-            round_id: activeRoundId,
-            player_id: assignment.playerId,
-            team: assignment.team,
-            position: assignment.position,
-            updated_at: updatedAt,
-          })),
-          {
-            onConflict: 'round_id,player_id',
-            ignoreDuplicates: true,
-          },
-        )
-
-      if (materializationError) {
-        console.error(
-          'Erro ao materializar formação inicial da rodada:',
-          materializationError,
-        )
-        return
-      }
-
-      if (ignoreResult) {
-        return
-      }
-
-      const {
-        data: persistedAssignments,
-        error: persistedAssignmentsError,
-      } = await supabase
-        .from('round_assignments')
-        .select('player_id, team, position')
-        .eq('round_id', activeRoundId)
-        .overrideTypes<
-          RoundAssignmentRow[],
-          { merge: false }
-        >()
-
-      if (ignoreResult) {
-        return
-      }
-
-      if (persistedAssignmentsError) {
-        console.error(
-          'Erro ao confirmar materialização da formação da rodada:',
-          persistedAssignmentsError,
-        )
-        return
-      }
-
-      if (persistedAssignments.length === 0) {
-        console.error(
-          'A materialização da formação da rodada não retornou registros persistidos.',
-        )
-        return
-      }
-
-      if (activeRoundIdRef.current !== activeRoundId) {
-        return
-      }
-
-      setRoundAssignments(
-        persistedAssignments.map((assignment) => ({
-          playerId: assignment.player_id,
-          team: assignment.team,
-          position: assignment.position,
-        })),
-      )
-      return
-    }
-
-    setRoundAssignments(
-      data.map((assignment) => ({
-        playerId: assignment.player_id,
-        team: assignment.team,
-        position: assignment.position,
-      })),
-    )
-  }
-
-  void loadRoundAssignments()
-
-  return () => {
-    ignoreResult = true
-  }
-}, [
-  activeGroupId,
-  activeRoundId,
-  activeRoundScheduledAt,
-  currentPlayer?.role,
-  players,
-  showNotice,
-])
-
-useEffect(() => {
-  let ignoreResult = false
-
-  async function loadRoundResult() {
-    if (!activeRoundId) {
-      return
-    }
-
-    const { data, error } = await supabase
-      .from('round_results')
-      .select('blue_score, black_score')
-      .eq('round_id', activeRoundId)
-      .maybeSingle()
-      .overrideTypes<
-        RoundResultRow | null,
-        { merge: false }
-      >()
-
-    if (ignoreResult) {
-      return
-    }
-
-    if (error) {
-      console.error(
-        'Erro ao carregar resultado da rodada:',
-        error,
-      )
-      showNotice(
-        'error',
-        supabaseErrorMessage('carregar o placar', error),
-      )
-      return
-    }
-
-    if (!data) {
-      setRoundResult(null)
-      return
-    }
-
-    setRoundResult({
-      blueScore: data.blue_score,
-      blackScore: data.black_score,
-    })
-  }
-
-  void loadRoundResult()
-
-  return () => {
-    ignoreResult = true
-  }
-}, [activeRoundId, showNotice])
-
-useEffect(() => {
-  const {
-    data: { subscription },
-  } = supabase.auth.onAuthStateChange(
-    (event) => {
-      if (event === 'SIGNED_IN') {
-        setAuthStatus('authenticated')
-      }
-
-      if (event === 'SIGNED_OUT') {
-        activeRoundIdRef.current = undefined
-        assignmentMaterializationAttemptsRef.current.clear()
-        setActiveRound(null)
-        setAuthenticatedPlayer(null)
-        setAuthenticatedGroupMemberships([])
-        setPlayers([])
-        setRoundAssignments([])
-        setRoundResult(null)
-        setAuthStatus('anonymous')
-      }
-    },
+  const currentPlayer = players.find((player) => player.id === viewerId)
+  const isAdmin = currentPlayer?.role === 'admin'
+
+  // Times e placar da rodada.
+  const lineup = useRoundLineup({
+    groupId: activeGroupId,
+    roundId: activeRoundId,
+    roundScheduledAt: activeRound?.scheduledAt ?? null,
+    members: roster.members,
+    isAdmin,
+    onNotice: showNotice,
+  })
+  const roundAssignments = lineup.assignments
+  const { result: roundResult, setResult: setRoundResult, saveResult } = useRoundResult(
+    activeRoundId,
+    showNotice,
   )
 
-  return () => {
-    subscription.unsubscribe()
-  }
-}, [])
+  const referenceDate = new Date()
+  const roundDate = activeRound ? new Date(activeRound.scheduledAt) : getNextRoundDate(referenceDate)
+  const formattedRoundDate = formatRoundDate(roundDate)
+  const currentPlayerConfirmation = currentPlayer?.confirmation
 
-  const insideCount = players.filter(
-    (player) => player.confirmation === 'inside',
-  ).length
-
-  const outsideCount = players.filter(
-    (player) => player.confirmation === 'outside',
-  ).length
-
-  const pendingCount = players.filter(
-    (player) => player.confirmation === 'pending',
-  ).length
+  const insideCount = players.filter((player) => player.confirmation === 'inside').length
+  const outsideCount = players.filter((player) => player.confirmation === 'outside').length
+  const pendingCount = players.filter((player) => player.confirmation === 'pending').length
 
   const {
     guests: roundGuests,
@@ -720,7 +124,7 @@ useEffect(() => {
     guestFeeCents,
     pixKey: groupPixKey,
     setGuestPaid,
-  } = useRoundGuests(activeRoundId ?? null, activeGroupId ?? null)
+  } = useRoundGuests(activeRoundId, activeGroupId)
   const guestSplit = splitGuests(roundGuests, insideCount, maxPlayers)
   const playingGuestIds = new Set(guestSplit.playing.map((guest) => guest.playerId))
   // Mensalistas + avulsos da rodada: quem pode aparecer nos times e no jogo.
@@ -732,7 +136,7 @@ useEffect(() => {
           guestAsPlayer(guest, playingGuestIds.has(guest.playerId)),
         ),
       ]
-  const roundSchedule = useRoundSchedule(activeGroupId ?? null, roundVersion, reloadRound)
+  const roundSchedule = useRoundSchedule(activeGroupId, roundVersion, reloadRound)
   const scheduleTimeZone = roundSchedule.schedule?.timeZone ?? defaultTimeZone
   const {
     isConfirmationOpen,
@@ -756,8 +160,7 @@ useEffect(() => {
   const resultsOpenLabel = activeRound
     ? formatRoundMoment(activeRound.resultsOpenAt, scheduleTimeZone)
     : null
-  const isAdmin = currentPlayer?.role === 'admin'
-  const roundClosing = useRoundClosing(activeGroupId ?? null, isAdmin, roundVersion, reloadRound)
+  const roundClosing = useRoundClosing(activeGroupId, isAdmin, roundVersion, reloadRound)
   const isRoundOver = Boolean(
     activeRound &&
       activeRound.status === 'scheduled' &&
@@ -765,8 +168,8 @@ useEffect(() => {
   )
   const location = useLocation()
   const wallUnread = useWallUnread(
-    activeGroupId ?? null,
-    authenticatedPlayer?.id ?? null,
+    activeGroupId,
+    viewerId,
     location.pathname === '/mural',
   )
   const isGuestListOpen = Boolean(
@@ -775,282 +178,48 @@ useEffect(() => {
       referenceDate < new Date(activeRound.endsAt),
   )
 
-  async function handleConfirmation(
-  newConfirmation: Exclude<
-    ConfirmationStatus,
-    'pending'
-  >,
-) {
-  if (
-    !isConfirmationOpen ||
-    !authenticatedPlayer ||
-    !activeRound ||
-    isSavingConfirmationRef.current
-  ) {
-    return
+  function handleConfirmation(newConfirmation: AnsweredStatus) {
+    if (!isConfirmationOpen || !viewerId || !activeRound) {
+      return
+    }
+
+    void confirmations.confirm(viewerId, newConfirmation)
   }
 
-  isSavingConfirmationRef.current = true
+  function handleNicknameChanged(nickname: string | null) {
+    if (!authenticatedPlayer) {
+      return
+    }
 
-  const { error } = await supabase
-    .from('round_confirmations')
-    .upsert(
-      {
-        round_id: activeRound.id,
-        player_id: authenticatedPlayer.id,
-        status: newConfirmation,
-        updated_at: new Date().toISOString(),
-      },
-      {
-        onConflict: 'round_id,player_id',
-      },
-    )
-
-  isSavingConfirmationRef.current = false
-
-  if (error) {
-    console.error(
-      'Erro ao salvar confirmação da rodada:',
-      error,
-    )
-    showNotice(
-      'error',
-      supabaseErrorMessage('salvar sua presença', error),
-    )
-    return
+    session.updatePlayer({ nickname })
+    roster.patchMember(authenticatedPlayer.id, { name: nickname ?? authenticatedPlayer.name })
   }
 
-  setPlayers((currentPlayers) =>
-    currentPlayers.map((player) => {
-      if (
-        player.id === authenticatedPlayer.id
-      ) {
-        return {
-          ...player,
-          confirmation: newConfirmation,
-        }
-      }
+  function handleAvatarChanged(avatarPath: string | null) {
+    if (!authenticatedPlayer) {
+      return
+    }
 
-      return player
-    }),
-  )
-}
-
-function handleAuthenticated(
-  player: AuthenticatedPlayer,
-  memberships: AuthenticatedGroupMembership[],
-) {
-  setAuthenticatedPlayer(player)
-  setAuthenticatedGroupMemberships(memberships)
-  setAuthStatus('authenticated')
-}
-
-function handleNicknameChanged(nickname: string | null) {
-  if (!authenticatedPlayer) {
-    return
+    session.updatePlayer({ avatar_url: avatarPath })
+    roster.patchMember(authenticatedPlayer.id, { avatarUrl: avatarPath })
   }
 
-  const playerId = authenticatedPlayer.id
-  const displayName = nickname ?? authenticatedPlayer.name
+  async function handleSaveRoundResult(blueScore: number, blackScore: number) {
+    if (!isResultsOpen || !isAdmin || !activeRound || !authenticatedPlayer) {
+      return
+    }
 
-  setAuthenticatedPlayer((currentPlayer) =>
-    currentPlayer ? { ...currentPlayer, nickname } : currentPlayer,
-  )
-  setPlayers((currentPlayers) =>
-    currentPlayers.map((player) =>
-      player.id === playerId
-        ? { ...player, name: displayName }
-        : player,
-    ),
-  )
-}
-
-function handleAvatarChanged(avatarPath: string | null) {
-  if (!authenticatedPlayer) {
-    return
-  }
-
-  const playerId = authenticatedPlayer.id
-
-  setAuthenticatedPlayer((currentPlayer) =>
-    currentPlayer
-      ? { ...currentPlayer, avatar_url: avatarPath }
-      : currentPlayer,
-  )
-  setPlayers((currentPlayers) =>
-    currentPlayers.map((player) =>
-      player.id === playerId
-        ? { ...player, avatarUrl: avatarPath }
-        : player,
-    ),
-  )
-}
-
-function handleSignedOut() {
-  activeRoundIdRef.current = undefined
-  assignmentMaterializationAttemptsRef.current.clear()
-  setAuthenticatedPlayer(null)
-  setAuthenticatedGroupMemberships([])
-  setPlayers([])
-  setRoundAssignments([])
-  setRoundResult(null)
-  setAuthStatus('anonymous')
-  setActiveRound(null)
-}
-
-function handleEvaluationClosed(
-  roundId: string,
-  closedAt: string,
-) {
-  setActiveRound((currentRound) => {
     if (
-      !currentRound ||
-      currentRound.id !== roundId
+      blueScore < 0 ||
+      blackScore < 0 ||
+      !Number.isInteger(blueScore) ||
+      !Number.isInteger(blackScore)
     ) {
-      return currentRound
+      return
     }
 
-    return {
-      ...currentRound,
-      evaluationClosedAt: closedAt,
-    }
-  })
-}
-
-async function handleSwapPlayers(
-  firstPlayerId: string,
-  secondPlayerId: string,
-) {
-  if (
-    currentPlayer?.role !== 'admin' ||
-    !activeRound
-  ) {
-    return
+    await saveResult(blueScore, blackScore, authenticatedPlayer.id)
   }
-
-  if (firstPlayerId === secondPlayerId) {
-    return
-  }
-
-  const roundId = activeRound.id
-
-  const nextAssignments = roundAssignments.map(
-    (assignment) => {
-      if (assignment.playerId === firstPlayerId) {
-        return {
-          ...assignment,
-          playerId: secondPlayerId,
-        }
-      }
-
-      if (assignment.playerId === secondPlayerId) {
-        return {
-          ...assignment,
-          playerId: firstPlayerId,
-        }
-      }
-
-      return assignment
-    },
-  )
-
-  const updatedAt = new Date().toISOString()
-
-  const { error } = await supabase
-    .from('round_assignments')
-    .upsert(
-      nextAssignments.map((assignment) => ({
-        round_id: roundId,
-        player_id: assignment.playerId,
-        team: assignment.team,
-        position: assignment.position,
-        updated_at: updatedAt,
-      })),
-      {
-        onConflict: 'round_id,player_id',
-      },
-    )
-
-  if (error) {
-    console.error(
-      'Erro ao salvar formação da rodada:',
-      error,
-    )
-    showNotice(
-      'error',
-      supabaseErrorMessage('trocar os jogadores de time', error),
-    )
-    return
-  }
-
-  if (activeRoundIdRef.current !== roundId) {
-    return
-  }
-
-  setRoundAssignments(nextAssignments)
-}
-
-async function handleSaveRoundResult(
-  blueScore: number,
-  blackScore: number,
-) {
-  if (
-    !isResultsOpen ||
-    currentPlayer?.role !== 'admin' ||
-    !activeRound ||
-    !authenticatedPlayer
-  ) {
-    return
-  }
-
-  if (
-    blueScore < 0 ||
-    blackScore < 0 ||
-    !Number.isInteger(blueScore) ||
-    !Number.isInteger(blackScore)
-  ) {
-    return
-  }
-
-  const roundId = activeRound.id
-
-  const { error } = await supabase
-    .from('round_results')
-    .upsert(
-      {
-        round_id: roundId,
-        blue_score: blueScore,
-        black_score: blackScore,
-        updated_by: authenticatedPlayer.id,
-        updated_at: new Date().toISOString(),
-      },
-      {
-        onConflict: 'round_id',
-      },
-    )
-
-  if (error) {
-    console.error(
-      'Erro ao salvar resultado da rodada:',
-      error,
-    )
-    showNotice(
-      'error',
-      supabaseErrorMessage('salvar o placar', error),
-    )
-    return
-  }
-
-  if (activeRoundIdRef.current !== roundId) {
-    return
-  }
-
-  setRoundResult({
-    blueScore,
-    blackScore,
-  })
-  showNotice('success', 'Placar salvo.')
-}
 
 if (authStatus === 'loading') {
   return (
@@ -1152,8 +321,8 @@ return (
     <LoginPage
       authenticatedPlayer={authenticatedPlayer}
       groupMemberships={authenticatedGroupMemberships}
-      onAuthenticated={handleAuthenticated}
-      onSignedOut={handleSignedOut}
+      onAuthenticated={session.signIn}
+      onSignedOut={session.signOut}
       onNicknameChanged={handleNicknameChanged}
       onAvatarChanged={handleAvatarChanged}
     />
@@ -1188,7 +357,7 @@ return (
             players={rosterPlayers}
             assignments={roundAssignments}
             roundResult={roundResult}
-            onSwapPlayers={handleSwapPlayers}
+            onSwapPlayers={lineup.swapPlayers}
             onSaveRoundResult={handleSaveRoundResult}
             resultsOpenLabel={resultsOpenLabel}
             roundCloseSlot={
@@ -1215,16 +384,16 @@ return (
         element={protect(
           <LineupBuilderPage
             key={`${activeRoundId ?? 'sem-rodada'}-${rosterPlayers.length}-${roundAssignments.length}`}
-            roundId={activeRoundId ?? null}
-            groupId={activeGroupId ?? null}
+            roundId={activeRoundId}
+            groupId={activeGroupId}
             isReady={Boolean(currentPlayer)}
             isAdmin={currentPlayer?.role === 'admin'}
             canBuildLineup={canBuildLineup}
             formattedRoundDate={formattedRoundDate}
             players={rosterPlayers}
             assignments={roundAssignments}
-            onSaved={(lineup) => {
-              setRoundAssignments(lineup)
+            onSaved={(savedLineup) => {
+              lineup.setAssignments(savedLineup)
               showNotice('success', 'Times salvos.')
             }}
           />
@@ -1235,7 +404,7 @@ return (
         path="/jogos/ao-vivo"
         element={protect(
           <LiveMatchPage
-            roundId={activeRoundId ?? null}
+            roundId={activeRoundId}
             groupName={activeGroup?.name ?? '10 e Faixa'}
             isReady={Boolean(currentPlayer)}
             isAdmin={currentPlayer?.role === 'admin'}
@@ -1263,7 +432,7 @@ return (
         path="/jogos/estatisticas"
         element={protect(
             <RoundStatsPage
-              roundId={activeRoundId ?? null}
+              roundId={activeRoundId}
               currentPlayerId={
                 authenticatedPlayer?.id ?? null
               }
@@ -1279,7 +448,7 @@ return (
         path="/avaliacoes"
         element={protect(
             <EvaluationPage
-              roundId={activeRoundId ?? null}
+              roundId={activeRoundId}
               currentPlayerId={
                 authenticatedPlayer?.id ?? null
               }
@@ -1291,9 +460,7 @@ return (
               evaluationStatusText={
                 evaluationStatusText
               }
-              onEvaluationClosed={
-                handleEvaluationClosed
-              }
+              onEvaluationClosed={markEvaluationClosed}
             />
           )}
       />
@@ -1349,9 +516,7 @@ return (
             isAdmin={currentPlayer?.role === 'admin'}
             players={players}
             currentPlayerId={authenticatedPlayer?.id ?? null}
-            onRosterChanged={() =>
-              setRosterVersion((version) => version + 1)
-            }
+            onRosterChanged={roster.reload}
             maxPlayers={maxPlayers}
             onSetMaxPlayers={setMaxPlayers}
             onNotice={showNotice}
