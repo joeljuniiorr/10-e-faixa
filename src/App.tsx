@@ -68,6 +68,7 @@ type RoundResultRow = {
 function App() {
   const { notice, showNotice, dismissNotice } = useAppNotice()
   const isSavingConfirmationRef = useRef(false)
+  const [rosterVersion, setRosterVersion] = useState(0)
 
   const [players, setPlayers] =
   useState<Player[]>([])
@@ -344,7 +345,7 @@ useEffect(() => {
   }
 
   void loadGroupPlayers()
-}, [activeGroup?.id, authenticatedPlayer?.id, showNotice])
+}, [activeGroup?.id, authenticatedPlayer?.id, showNotice, rosterVersion])
 
 useEffect(() => {
   let ignoreResult = false
@@ -1190,6 +1191,10 @@ return (
             }
             isAdmin={currentPlayer?.role === 'admin'}
             players={players}
+            currentPlayerId={authenticatedPlayer?.id ?? null}
+            onRosterChanged={() =>
+              setRosterVersion((version) => version + 1)
+            }
           />
           )}
       />

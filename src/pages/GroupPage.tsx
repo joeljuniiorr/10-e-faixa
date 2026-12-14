@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { AddPlayerForm } from '../components/AddPlayerForm'
+import { supabaseErrorMessage } from '../utils/supabaseErrorMessage'
 import {
   GroupPlayerList,
   type GroupPlayer,
@@ -12,6 +14,14 @@ type GroupPageProps = {
   groupName: string
   isAdmin: boolean
   players: Player[]
+  currentPlayerId: string | null
+  onRosterChanged: () => void
+}
+
+type InactiveMember = {
+  player_id: string
+  player_name: string
+  has_account: boolean
 }
 
 type GeneratedInvite = {
@@ -25,7 +35,90 @@ export function GroupPage({
   groupName,
   isAdmin,
   players,
+  currentPlayerId,
+  onRosterChanged,
 }: GroupPageProps) {
+  const [isAdding, setIsAdding] = useState(false)
+  const [isManaging, setIsManaging] = useState(false)
+  const [busyPlayerId, setBusyPlayerId] = useState<string | null>(null)
+  const [inactiveMembers, setInactiveMembers] = useState<
+    InactiveMember[]
+  >([])
+  const [inactiveVersion, setInactiveVersion] = useState(0)
+  const canManage = isAdmin && groupId !== null
+
+  useEffect(() => {
+    if (!canManage || !groupId) {
+      return
+    }
+
+    let ignoreResult = false
+
+    async function loadInactiveMembers() {
+      const { data, error } = await supabase.rpc(
+        'get_group_inactive_members',
+        { target_group_id: groupId },
+      )
+
+      if (ignoreResult) {
+        return
+      }
+
+      if (error) {
+        console.error('Erro ao carregar desativados:', error)
+        return
+      }
+
+      setInactiveMembers((data ?? []) as InactiveMember[])
+    }
+
+    void loadInactiveMembers()
+
+    return () => {
+      ignoreResult = true
+    }
+  }, [canManage, groupId, inactiveVersion])
+
+  async function handleSetActive(
+    playerId: string,
+    playerName: string,
+    makeActive: boolean,
+  ) {
+    if (!groupId) {
+      return
+    }
+
+    setBusyPlayerId(playerId)
+    setFeedback('')
+
+    const { error } = await supabase.rpc('admin_set_member_active', {
+      target_group_id: groupId,
+      target_player_id: playerId,
+      make_active: makeActive,
+    })
+
+    setBusyPlayerId(null)
+
+    if (error) {
+      console.error('Erro ao mudar mensalista:', error)
+      setFeedback(
+        supabaseErrorMessage(
+          makeActive ? 'reativar o mensalista' : 'desativar o mensalista',
+          error,
+        ),
+      )
+      return
+    }
+
+    setFeedback(
+      makeActive
+        ? `${playerName} voltou para o grupo.`
+        : `${playerName} foi desativado. Dá para reativar lá embaixo.`,
+    )
+    setInactiveVersion((version) => version + 1)
+    onRosterChanged()
+  }
+
   const [invitingPlayerId, setInvitingPlayerId] =
     useState<string | null>(null)
   const [invite, setInvite] = useState<GeneratedInvite | null>(
@@ -94,10 +187,53 @@ export function GroupPage({
 
         <p>
           {isAdmin
-            ? 'Veja os mensalistas e convide quem ainda não tem conta.'
+            ? 'Adicione mensalistas, convide quem ainda não tem conta e desative quem saiu.'
             : 'Veja os mensalistas participantes deste grupo.'}
         </p>
       </div>
+
+      {canManage && !isAdding && (
+        <div className="group-admin-toolbar">
+          <button
+            className="primary-action-button"
+            type="button"
+            onClick={() => {
+              setIsAdding(true)
+              setIsManaging(false)
+            }}
+          >
+            + Adicionar mensalista
+          </button>
+          <button
+            className={`secondary-action-button ${
+              isManaging ? 'is-active' : ''
+            }`}
+            type="button"
+            aria-pressed={isManaging}
+            onClick={() => setIsManaging((current) => !current)}
+          >
+            {isManaging ? 'Concluir' : 'Gerenciar'}
+          </button>
+        </div>
+      )}
+
+      {canManage && isAdding && groupId && (
+        <AddPlayerForm
+          groupId={groupId}
+          onCancel={() => setIsAdding(false)}
+          onAdded={(player) => {
+            setIsAdding(false)
+            onRosterChanged()
+            setFeedback(`${player.name} entrou no grupo.`)
+            void handleInvite({
+              id: player.id,
+              name: player.name,
+              role: 'member',
+              hasAccount: false,
+            })
+          }}
+        />
+      )}
 
       {invite && (
         <section
@@ -158,7 +294,61 @@ export function GroupPage({
         canInvite={isAdmin && groupId !== null}
         invitingPlayerId={invitingPlayerId}
         onInvite={handleInvite}
+        isManaging={isManaging}
+        currentPlayerId={currentPlayerId}
+        busyPlayerId={busyPlayerId}
+        onDeactivate={(player) =>
+          void handleSetActive(player.id, player.name, false)
+        }
       />
+
+      {canManage && inactiveMembers.length > 0 && (
+        <section className="players-card inactive-members">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Fora do grupo</p>
+              <h2>Desativados</h2>
+            </div>
+            <span>{inactiveMembers.length}</span>
+          </div>
+
+          <ul className="players-list">
+            {inactiveMembers.map((member) => (
+              <li className="player-item" key={member.player_id}>
+                <div className="player-information">
+                  <span className="player-avatar">
+                    {member.player_name.charAt(0)}
+                  </span>
+                  <div>
+                    <strong>{member.player_name}</strong>
+                    <span className="player-role">
+                      Desativado
+                      {!member.has_account && ' · sem conta'}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  className="invite-button"
+                  type="button"
+                  disabled={busyPlayerId === member.player_id}
+                  onClick={() =>
+                    void handleSetActive(
+                      member.player_id,
+                      member.player_name,
+                      true,
+                    )
+                  }
+                >
+                  {busyPlayerId === member.player_id
+                    ? 'Salvando...'
+                    : 'Reativar'}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </section>
   )
 }
