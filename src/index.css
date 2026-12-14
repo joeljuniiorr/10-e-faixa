@@ -29,6 +29,23 @@
   --danger: #b42318;
   --danger-soft: #fff1ef;
   --warning-soft: #fff6df;
+  --warning-text: #7a5b00;
+  --warning-line: #f1d27a;
+  --danger-line: #f1c7c3;
+  --success-soft: #f3fbf5;
+  --success-line: #cfe9d7;
+
+  /* Papéis de texto */
+  --heading: var(--ink);
+  --on-accent: #0c2a1b;
+  --header-bg: rgb(242 244 241 / 94%);
+  --nav-bg: rgb(255 255 255 / 92%);
+  --nav-line: rgb(12 42 27 / 8%);
+  --nav-text: #5e6b63;
+  --nav-on: #0c2a1b;
+  --nav-on-bg: var(--accent);
+  --input-bg: #ffffff;
+  --hero-bg: linear-gradient(160deg, #16301f, #0c2a1b);
 
   /* Forma */
   --radius-card: 22px;
@@ -39,6 +56,7 @@
     BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: 'Barlow Condensed', 'Inter Variable', system-ui, sans-serif;
 
+  color-scheme: light;
   font-family: var(--font-body);
   color: var(--text);
   background: var(--bg);
@@ -46,6 +64,57 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+
+/* Tema escuro "Estádio à noite": padrão do app. O claro fica em Sua conta. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ink: #10241a;
+  --ink-2: #16301f;
+  --brand: #1fb35e;
+  --brand-strong: #74e3a0;
+  --brand-soft: rgb(31 179 94 / 14%);
+  --brand-ring: rgb(215 255 58 / 30%);
+
+  --team-blue: #3b7bff;
+  --team-blue-soft: rgb(59 123 255 / 16%);
+  --team-black: #050706;
+  --team-black-soft: rgb(255 255 255 / 6%);
+
+  --bg: #090d0b;
+  --surface: #111814;
+  --surface-muted: #18201b;
+  --surface-subtle: #141c17;
+  --text: #f2f7f3;
+  --text-2: #c9d4cd;
+  --text-muted: #8a978f;
+  --line: #1f2a24;
+  --line-strong: #2b3831;
+
+  --danger: #ff7a6b;
+  --danger-soft: rgb(255 92 74 / 12%);
+  --danger-line: rgb(255 92 74 / 32%);
+  --warning-soft: rgb(248 205 80 / 12%);
+  --warning-text: #f5d27a;
+  --warning-line: rgb(248 205 80 / 32%);
+  --success-soft: rgb(31 179 94 / 12%);
+  --success-line: rgb(31 179 94 / 30%);
+
+  --heading: #f2f7f3;
+  --header-bg: rgb(9 13 11 / 86%);
+  --nav-bg: rgb(20 27 23 / 88%);
+  --nav-line: rgb(255 255 255 / 6%);
+  --nav-text: #7d8a82;
+  --nav-on: #d7ff3a;
+  --nav-on-bg: rgb(215 255 58 / 14%);
+  --input-bg: #0d130f;
+  --hero-bg: radial-gradient(120% 90% at 100% 0%, rgb(215 255 58 / 16%), transparent 55%),
+    linear-gradient(160deg, #16301f, #0d1a13);
+
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 4%);
+  --shadow-float: 0 18px 44px rgb(0 0 0 / 55%);
 }
 
 * {

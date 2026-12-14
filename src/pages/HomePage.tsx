@@ -32,8 +32,6 @@ type HomePageProps = {
   confirmationStatusText: string
   confirmationDeadlineText: string
   insideCount: number
-  outsideCount: number
-  pendingCount: number
   playersCount: number
   players: Player[]
   onConfirm: (confirmation: ConfirmationChoice) => void
@@ -54,6 +52,13 @@ type HomePageProps = {
   scheduleTimeZone?: string
 }
 
+function greeting(now = new Date()) {
+  const hour = now.getHours()
+  if (hour >= 5 && hour < 12) return 'Bom dia'
+  if (hour >= 12 && hour < 18) return 'Boa tarde'
+  return 'Boa noite'
+}
+
 export function HomePage({
   groupId,
   currentPlayerId,
@@ -64,8 +69,6 @@ export function HomePage({
   confirmationStatusText,
   confirmationDeadlineText,
   insideCount,
-  outsideCount,
-  pendingCount,
   playersCount,
   players,
   groupName,
@@ -88,6 +91,7 @@ export function HomePage({
 }: HomePageProps) {
   const { history } = usePlayerHistory(groupId, currentPlayerId)
   const me = players.find((player) => player.id === currentPlayerId) ?? null
+  const insidePlayers = players.filter((player) => player.confirmation === 'inside')
 
   return (
     <>
@@ -97,6 +101,25 @@ export function HomePage({
         activeRound={activeScheduleRound}
         timeZone={scheduleTimeZone}
         canShare={isAdmin}
+      />
+
+      <section className="welcome home-greeting">
+        <p className="eyebrow">{greeting()}{me ? `, ${me.name.split(' ')[0]}` : ''}</p>
+        <h1>{groupName}</h1>
+        <p className="visually-hidden">{formattedRoundDate} · {roundTimeRange}</p>
+      </section>
+
+      <ConfirmationCard
+        currentConfirmation={currentConfirmation}
+        isOpen={isConfirmationOpen}
+        statusText={confirmationStatusText}
+        deadlineText={confirmationDeadlineText}
+        startLabel={roundStartLabel}
+        dateLabel={`${formattedRoundDate} · ${roundTimeRange}`}
+        filled={guestSplit.filled}
+        capacity={maxPlayers}
+        insidePlayers={insidePlayers}
+        onConfirm={onConfirm}
       />
 
       {me && (
@@ -109,21 +132,6 @@ export function HomePage({
           onNotice={onNotice}
         />
       )}
-
-      <section className="welcome">
-        <p className="eyebrow">Próxima rodada</p>
-        <h1>{groupName}</h1>
-        <p>{formattedRoundDate} · {roundTimeRange}</p>
-      </section>
-
-      <ConfirmationCard
-        currentConfirmation={currentConfirmation}
-        isOpen={isConfirmationOpen}
-        statusText={confirmationStatusText}
-        deadlineText={confirmationDeadlineText}
-        startLabel={roundStartLabel}
-        onConfirm={onConfirm}
-      />
 
       <RoundMvpSpotlight
         groupId={groupId}
@@ -139,30 +147,13 @@ export function HomePage({
         <div className="section-heading">
           <div>
             <p className="eyebrow">Mensalistas</p>
-            <h2>Confirmações</h2>
+            <h2>Lista da rodada</h2>
           </div>
 
           <span>
             {playersCount}{' '}
             {playersCount === 1 ? 'jogador' : 'jogadores'}
           </span>
-        </div>
-
-        <div className="summary-list">
-          <div className="summary-item">
-            <strong>{insideCount}</strong>
-            <span>Dentro</span>
-          </div>
-
-          <div className="summary-item">
-            <strong>{outsideCount}</strong>
-            <span>Fora</span>
-          </div>
-
-          <div className="summary-item">
-            <strong>{pendingCount}</strong>
-            <span>Pendentes</span>
-          </div>
         </div>
 
         {players.length > 0 && <AttendanceList players={players} />}
