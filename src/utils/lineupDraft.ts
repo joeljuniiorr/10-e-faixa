@@ -193,3 +193,18 @@ export function drawTeams(
 
   return next
 }
+
+/**
+ * Formação de partida para uma rodada nova: repete a última rodada,
+ * mantendo só quem ainda está no grupo.
+ */
+export function lineupFromPreviousRound(
+  previousAssignments: RoundPlayerAssignment[],
+  players: Player[],
+): RoundPlayerAssignment[] {
+  const activePlayerIds = new Set(players.map((player) => player.id))
+
+  return previousAssignments.filter((assignment) =>
+    activePlayerIds.has(assignment.playerId),
+  )
+}

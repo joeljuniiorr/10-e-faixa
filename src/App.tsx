@@ -24,6 +24,7 @@ import { AppNoticeBanner } from './components/AppNoticeBanner'
 import { BrandLogo } from './components/BrandLogo'
 import { useAppNotice } from './hooks/useAppNotice'
 import { supabaseErrorMessage } from './utils/supabaseErrorMessage'
+import { lineupFromPreviousRound } from './utils/lineupDraft'
 import { invitePathPattern, loginPath, passwordResetPath } from './lib/authRoutes'
 import { supabase } from './lib/supabase'
 import type {
@@ -64,6 +65,49 @@ type RoundAssignmentRow = {
 type RoundResultRow = {
   blue_score: number
   black_score: number
+}
+
+/**
+ * Formação da rodada anterior do grupo, para servir de ponto de partida
+ * quando uma rodada nova ainda não tem times. Falhas viram lista vazia.
+ */
+async function loadPreviousRoundAssignments(
+  groupId: string,
+  beforeScheduledAt: string,
+): Promise<RoundPlayerAssignment[]> {
+  const { data: previousRound, error: roundError } = await supabase
+    .from('rounds')
+    .select('id')
+    .eq('group_id', groupId)
+    .lt('scheduled_at', beforeScheduledAt)
+    .neq('status', 'cancelled')
+    .order('scheduled_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (roundError || !previousRound) {
+    if (roundError) {
+      console.error('Erro ao buscar a rodada anterior:', roundError)
+    }
+    return []
+  }
+
+  const { data, error } = await supabase
+    .from('round_assignments')
+    .select('player_id, team, position')
+    .eq('round_id', previousRound.id)
+    .overrideTypes<RoundAssignmentRow[], { merge: false }>()
+
+  if (error) {
+    console.error('Erro ao buscar a formação da rodada anterior:', error)
+    return []
+  }
+
+  return data.map((assignment) => ({
+    playerId: assignment.player_id,
+    team: assignment.team,
+    position: assignment.position,
+  }))
 }
 
 function App() {
@@ -107,6 +151,7 @@ const assignmentMaterializationAttemptsRef =
   useRef<Set<string>>(new Set())
 
 const activeRoundId = activeRound?.id
+const activeRoundScheduledAt = activeRound?.scheduledAt
 
 const activeGroup =
     authenticatedGroupMemberships.find(
@@ -114,6 +159,8 @@ const activeGroup =
         membership.active &&
         membership.groups,
     )?.groups ?? null
+
+const activeGroupId = activeGroup?.id
 
   const currentPlayer = players.find(
     (player) =>
@@ -543,8 +590,26 @@ useEffect(() => {
     }
 
     if (data.length === 0) {
+      const previousAssignments =
+        activeGroupId && activeRoundScheduledAt
+          ? await loadPreviousRoundAssignments(
+              activeGroupId,
+              activeRoundScheduledAt,
+            )
+          : []
+
+      if (ignoreResult) {
+        return
+      }
+
+      const repeatedAssignments = lineupFromPreviousRound(
+        previousAssignments,
+        players,
+      )
       const initialAssignments =
-        createInitialRoundAssignments(players)
+        repeatedAssignments.length > 0
+          ? repeatedAssignments
+          : createInitialRoundAssignments(players)
 
       setRoundAssignments(initialAssignments)
 
@@ -650,7 +715,14 @@ useEffect(() => {
   return () => {
     ignoreResult = true
   }
-}, [activeRoundId, currentPlayer?.role, players, showNotice])
+}, [
+  activeGroupId,
+  activeRoundId,
+  activeRoundScheduledAt,
+  currentPlayer?.role,
+  players,
+  showNotice,
+])
 
 useEffect(() => {
   let ignoreResult = false
