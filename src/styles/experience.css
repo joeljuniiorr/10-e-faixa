@@ -332,7 +332,7 @@ body {
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
   font-size: 0.68rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -595,7 +595,7 @@ body {
 }
 
 .danger-action-button:disabled {
-  background: #e7c3bf;
+  background: var(--danger-soft);
   cursor: not-allowed;
 }
 

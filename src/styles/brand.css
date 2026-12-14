@@ -142,7 +142,7 @@ a.profile-button {
   padding: 5px 10px;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 
 .welcome h1 {
@@ -288,7 +288,7 @@ a.profile-button {
   height: 40px;
   border: 3px solid var(--bg);
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
   font-family: var(--font-display);
   font-size: 1.125rem;
 }
@@ -412,7 +412,7 @@ a.profile-button {
 
 .bottom-navigation__link--active {
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 
 .app-notice {
@@ -641,7 +641,7 @@ a.profile-button {
   gap: 2px;
   padding: 12px 14px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-card);
 }
@@ -693,9 +693,9 @@ a.profile-button {
   gap: 6px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #fff7e0;
-  border: 1px solid #f1d27a;
-  color: #5c4300;
+  background: var(--warning-soft);
+  border: 1px solid var(--warning-line);
+  color: var(--warning-text);
   font-size: 0.9rem;
 }
 
@@ -716,7 +716,7 @@ a.profile-button {
   gap: 10px;
   padding: 12px;
   border-radius: 18px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-left: 6px solid var(--line);
   box-shadow: var(--shadow-card);
@@ -731,7 +731,7 @@ a.profile-button {
 }
 
 .lineup-row--out {
-  background: #fafbfa;
+  background: var(--surface-subtle);
 }
 
 .lineup-row--out .lineup-row__head strong {
@@ -769,7 +769,7 @@ a.profile-button {
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 700;
-  background: #eef0ed;
+  background: var(--surface-muted);
   color: var(--text-muted);
 }
 
@@ -779,7 +779,7 @@ a.profile-button {
 }
 
 .confirmation-tag--outside {
-  background: #fdecea;
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
@@ -790,7 +790,7 @@ a.profile-button {
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
-  background: #eef0ed;
+  background: var(--surface-muted);
 }
 
 .segmented__option,
@@ -807,8 +807,8 @@ a.profile-button {
 }
 
 .segmented__option[aria-checked='true'] {
-  background: #fff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--heading);
   box-shadow: 0 1px 3px rgb(12 42 27 / 0.18);
 }
 
@@ -852,7 +852,7 @@ a.profile-button {
   gap: 8px;
   padding: 12px;
   border-radius: 18px;
-  background: rgb(242 244 241 / 0.94);
+  background: var(--header-bg);
   backdrop-filter: blur(8px);
   box-shadow: var(--shadow-float);
 }
@@ -907,7 +907,7 @@ a.profile-button {
   margin: 18px 0 4px;
   padding: 14px;
   border-radius: 18px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
 }
 
@@ -1001,8 +1001,8 @@ a.profile-button {
   padding: 0 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--heading);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -1050,8 +1050,8 @@ a.profile-button {
 .attendance-group h3 span {
   padding: 1px 8px;
   border-radius: 999px;
-  background: #eef0ed;
-  color: var(--ink);
+  background: var(--surface-muted);
+  color: var(--heading);
   font-size: 0.75rem;
 }
 
@@ -1084,8 +1084,8 @@ a.profile-button {
   padding: 3px 10px 3px 3px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--heading);
   font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
@@ -1175,7 +1175,7 @@ a.profile-button {
 .install-card__install {
   border: 0;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 
 .install-card__dismiss {
@@ -1316,12 +1316,12 @@ a.profile-button {
 
 .finance-me--late {
   border-color: rgb(214 69 49 / 35%);
-  background: #fff6f4;
+  background: var(--danger-soft);
 }
 
 .finance-me--paid {
   border-color: rgb(19 161 80 / 30%);
-  background: #f3fbf5;
+  background: var(--success-soft);
 }
 
 .finance-chip {
@@ -1344,18 +1344,18 @@ a.profile-button {
 }
 
 .finance-chip--exempt {
-  background: #eef0ee;
+  background: var(--surface-muted);
   color: var(--text-muted);
 }
 
 .finance-chip--pending {
-  background: #fff7d6;
-  color: #7a5b00;
+  background: var(--warning-soft);
+  color: var(--warning-text);
 }
 
 .finance-chip--late {
-  background: #ffe6e1;
-  color: #b3321f;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .finance-chip--button {
@@ -1381,7 +1381,7 @@ a.profile-button {
   padding: 12px 14px;
   border: 1px dashed var(--line-strong);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .finance-pix span {
@@ -1428,7 +1428,7 @@ a.profile-button {
   margin-top: 14px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e8ece9;
+  background: var(--surface-muted);
 }
 
 .finance-progress span {
@@ -1499,7 +1499,7 @@ a.profile-button {
   min-height: 40px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: 0.8125rem;
@@ -1551,8 +1551,8 @@ a.profile-button {
 }
 
 .finance-entry__icon.is-out {
-  background: #ffe6e1;
-  color: #b3321f;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .finance-entry__text {
@@ -1583,7 +1583,7 @@ a.profile-button {
 }
 
 .finance-entry__amount.is-out {
-  color: #b3321f;
+  color: var(--danger);
 }
 
 .finance-entry__delete {
@@ -1599,7 +1599,7 @@ a.profile-button {
 }
 
 .finance-entry__delete:hover {
-  background: #f1f3f1;
+  background: var(--surface-muted);
 }
 
 .finance-entry__confirm {
@@ -1622,7 +1622,7 @@ a.profile-button {
   min-height: 44px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-weight: 800;
@@ -1791,7 +1791,7 @@ a.profile-button {
 
 .live-badge--finished {
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 
 .live-score {
@@ -1874,7 +1874,7 @@ a.profile-button {
 
 .live-clock-button--start {
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 
 .live-clock-button--ghost {
@@ -1946,7 +1946,7 @@ a.profile-button {
   padding: 12px 6px;
   border: 1px solid var(--line-strong);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: 0.8125rem;
@@ -2030,7 +2030,7 @@ a.profile-button {
   padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--surface);
   font: inherit;
   font-size: 0.75rem;
   font-weight: 900;
@@ -2287,7 +2287,7 @@ a.profile-button {
   border: 0;
   border-radius: 14px;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
   font: inherit;
   font-weight: 900;
   cursor: pointer;
@@ -2340,7 +2340,7 @@ a.profile-button {
 }
 
 .trend--down {
-  color: #b3321f;
+  color: var(--danger);
 }
 
 .evolution-form {
@@ -2381,13 +2381,13 @@ a.profile-button {
 }
 
 .form-chip--draw {
-  background: #eef0ee;
+  background: var(--surface-muted);
   color: var(--text-muted);
 }
 
 .form-chip--loss {
-  background: #ffe6e1;
-  color: #b3321f;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .evolution-chart {
@@ -2979,7 +2979,7 @@ a.profile-button {
 
 .player-hero__skills button[aria-pressed='true'] {
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 
 .player-hero__skills button.is-pinned {
@@ -3035,8 +3035,8 @@ a.profile-button {
   margin: 14px 14px 0;
   padding: 16px;
   border-radius: 20px;
-  background: #ffffff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--heading);
   animation: card-in 300ms ease both;
 }
 
@@ -3202,7 +3202,7 @@ a.profile-button {
   padding: 0 18px;
   border: 1px solid var(--line-strong);
   background: transparent;
-  color: var(--ink);
+  color: var(--heading);
 }
 
 .look-editor__save:disabled,
@@ -3223,7 +3223,7 @@ a.profile-button {
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 24px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .guests-card .section-heading {
@@ -3330,8 +3330,8 @@ a.profile-button {
   padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: #ffffff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--heading);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
@@ -3389,7 +3389,7 @@ a.profile-button {
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -3409,7 +3409,7 @@ a.profile-button {
   padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .max-players .eyebrow {
@@ -3433,8 +3433,8 @@ a.profile-button {
   height: 44px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
-  background: #ffffff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--heading);
   font-size: 1.4rem;
   font-weight: 700;
   cursor: pointer;
@@ -3479,7 +3479,7 @@ a.profile-button {
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .wall-composer textarea {
@@ -3510,7 +3510,7 @@ a.profile-button {
 }
 
 .wall-composer__footer span.is-low {
-  color: #c2410c;
+  color: var(--danger);
   font-weight: 700;
 }
 
@@ -3562,13 +3562,13 @@ a.profile-button {
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .wall-post--pinned {
   border-color: var(--accent);
   box-shadow: inset 4px 0 0 var(--accent);
-  background: linear-gradient(180deg, rgb(215 255 58 / 12%), #ffffff 60%);
+  background: linear-gradient(180deg, rgb(215 255 58 / 12%), var(--surface) 60%);
 }
 
 .wall-post__header {
@@ -3672,8 +3672,8 @@ a.profile-button {
 }
 
 .wall-post__actions button.is-danger {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .wall-post__reactions button:focus-visible,
@@ -3707,12 +3707,12 @@ a.profile-button {
   padding: 16px 18px;
   border-radius: 20px;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .schedule-notice--cancelled {
-  border-color: #f3b5ad;
-  background: #fff4f2;
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
 }
 
 .schedule-notice--moved {
@@ -3734,7 +3734,7 @@ a.profile-button {
 
 .schedule-notice__title {
   margin: 0;
-  color: var(--ink);
+  color: var(--heading);
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
@@ -3750,7 +3750,7 @@ a.profile-button {
 }
 
 .schedule-notice__next {
-  color: var(--ink);
+  color: var(--heading);
   font-weight: 700;
 }
 
@@ -3765,7 +3765,7 @@ a.profile-button {
   padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .agenda-card .eyebrow {
@@ -3774,7 +3774,7 @@ a.profile-button {
 
 .agenda-card__next {
   margin: 4px 0 0;
-  color: var(--ink);
+  color: var(--heading);
 }
 
 .agenda-card__moved {
@@ -3798,8 +3798,8 @@ a.profile-button {
   justify-content: space-between;
   padding: 10px 12px;
   border-radius: 14px;
-  background: #fff4f2;
-  color: #8a2c20;
+  background: var(--danger-soft);
+  color: var(--danger);
   font-size: 0.9rem;
 }
 
@@ -3829,8 +3829,8 @@ a.profile-button {
 
 .agenda-card__actions .agenda-card__ghost {
   border: 1px solid var(--line-strong);
-  background: #ffffff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--heading);
 }
 
 .agenda-card__actions button:disabled,
@@ -3862,7 +3862,7 @@ a.profile-button {
 .agenda-card__form label {
   display: grid;
   gap: 6px;
-  color: var(--ink);
+  color: var(--heading);
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -3873,8 +3873,8 @@ a.profile-button {
   padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
-  background: #ffffff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--heading);
   font: inherit;
   font-weight: 500;
 }
@@ -3887,7 +3887,7 @@ a.profile-button {
 
 .agenda-card__question {
   margin: 0;
-  color: var(--ink);
+  color: var(--heading);
   font-weight: 800;
 }
 
@@ -3908,8 +3908,8 @@ a.profile-button {
   padding: 0 14px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: #ffffff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--heading);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
@@ -3934,7 +3934,7 @@ a.profile-button {
 
 .agenda-card__weekly p {
   margin: 0;
-  color: var(--ink);
+  color: var(--heading);
   font-size: 0.9rem;
 }
 
@@ -3955,7 +3955,7 @@ a.profile-button {
 
 .guests-card__fee p {
   margin: 0;
-  color: var(--ink);
+  color: var(--heading);
   font-size: 0.9rem;
 }
 
@@ -3969,8 +3969,8 @@ a.profile-button {
   padding: 0 12px;
   border: 1px solid var(--ink);
   border-radius: 999px;
-  background: #ffffff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--heading);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 800;
@@ -3992,8 +3992,8 @@ a.profile-button {
   flex: none;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #fff4e5;
-  color: #8a5300;
+  background: var(--warning-soft);
+  color: var(--warning-text);
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -4014,7 +4014,7 @@ a.profile-button {
   padding: 10px 14px;
   border-radius: 14px;
   background: var(--surface-muted);
-  color: var(--ink);
+  color: var(--heading);
   font-size: 0.9rem;
   text-align: center;
 }
@@ -4065,8 +4065,8 @@ a.profile-button {
   margin: 0 0 12px;
   padding: 10px 12px;
   border-radius: 14px;
-  background: #fff8d6;
-  color: var(--ink);
+  background: var(--warning-soft);
+  color: var(--heading);
   font-size: 0.9rem;
 }
 
@@ -4087,7 +4087,7 @@ a.profile-button {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .achievement__icon {
@@ -4096,7 +4096,7 @@ a.profile-button {
 }
 
 .achievement__name {
-  color: var(--ink);
+  color: var(--heading);
   font-family: var(--font-display);
   font-size: 1.05rem;
   text-transform: uppercase;
@@ -4137,8 +4137,8 @@ a.profile-button {
 }
 
 .achievement--bronze {
-  border-color: #d9a477;
-  background: linear-gradient(160deg, #fff4ea, #ffffff 60%);
+  border-color: var(--warning-line);
+  background: linear-gradient(160deg, var(--warning-soft), var(--surface) 60%);
 }
 
 .achievement--bronze .achievement__level {
@@ -4148,7 +4148,7 @@ a.profile-button {
 
 .achievement--silver {
   border-color: #b9c2c9;
-  background: linear-gradient(160deg, #f1f4f6, #ffffff 60%);
+  background: linear-gradient(160deg, var(--surface-muted), var(--surface) 60%);
 }
 
 .achievement--silver .achievement__level {
@@ -4157,8 +4157,8 @@ a.profile-button {
 }
 
 .achievement--gold {
-  border-color: #e2c047;
-  background: linear-gradient(160deg, #fff7d1, #ffffff 60%);
+  border-color: var(--warning-line);
+  background: linear-gradient(160deg, var(--warning-soft), var(--surface) 60%);
 }
 
 .achievement--gold .achievement__level {
@@ -4184,8 +4184,8 @@ a.profile-button {
   min-height: 42px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: #ffffff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--heading);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -4284,7 +4284,7 @@ a.profile-button {
   margin: 4px 0;
   border: 3px solid var(--accent);
   background: var(--brand-soft);
-  color: var(--ink);
+  color: var(--heading);
   font-size: 1.25rem;
   overflow: hidden;
 }
@@ -4375,7 +4375,7 @@ a.profile-button {
 }
 
 .round-close-card__confirm p {
-  color: var(--ink);
+  color: var(--heading);
 }
 
 .round-close-card__actions {
@@ -4472,7 +4472,7 @@ a.profile-button {
 .push-card__primary {
   border: 0;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 
 .push-card__secondary {

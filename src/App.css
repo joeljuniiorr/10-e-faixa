@@ -59,7 +59,7 @@
 .summary-card {
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -125,7 +125,7 @@
 
 .confirmation-button--outside {
   border: 1px solid var(--line-strong);
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text-2);
 }
 
@@ -209,7 +209,7 @@
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -283,7 +283,7 @@
 
 .player-role {
   margin-top: 3px;
-  color: #7a847d;
+  color: var(--text-muted);
   font-size: 0.75rem;
 }
 
@@ -301,13 +301,13 @@
 }
 
 .confirmation-badge--outside {
-  background: #f5eeee;
-  color: #a33d3d;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .confirmation-badge--pending {
-  background: #f3f3ed;
-  color: #777548;
+  background: var(--surface-muted);
+  color: var(--warning-text);
 }
 
 .confirmation-button:disabled {
@@ -430,7 +430,7 @@
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -496,8 +496,8 @@
 }
 
 .profile-stats-feedback--error {
-  background: #f5eeee;
-  color: #a33d3d;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .profile-stats-note {
@@ -524,7 +524,7 @@
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -560,8 +560,8 @@
 }
 
 .results-status--waiting {
-  background: #f3f3ed;
-  color: #777548;
+  background: var(--surface-muted);
+  color: var(--warning-text);
 }
 
 .games-empty-card {
@@ -610,7 +610,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -683,8 +683,8 @@
 }
 
 .position-badge--reserve {
-  background: #fff5dc;
-  color: #8a6420;
+  background: var(--warning-soft);
+  color: var(--warning-text);
 }
 
 .position-badge--goalkeeper {
@@ -786,7 +786,7 @@
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -940,13 +940,13 @@
 }
 
 .outcome-badge--loss {
-  background: #f5eeee;
-  color: #a33d3d;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .outcome-badge--draw {
-  background: #f3f3ed;
-  color: #777548;
+  background: var(--surface-muted);
+  color: var(--warning-text);
 }
 
 .outcome-badge--pending,
@@ -991,7 +991,7 @@
   padding: 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .login-card h1 {
@@ -1021,7 +1021,7 @@
   padding: 0 14px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
 }
@@ -1074,7 +1074,7 @@
 .evaluation-summary-section {
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -1126,7 +1126,7 @@
 }
 
 .evaluation-status-card--open {
-  border-color: #b9ddc3;
+  border-color: var(--success-line);
   background: var(--brand-soft);
 }
 
@@ -1244,8 +1244,8 @@
 }
 
 .evaluation-feedback--error {
-  background: #f5eeee;
-  color: #a33d3d;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .evaluation-admin-card {
@@ -1271,8 +1271,8 @@
   min-height: 48px;
   border: 1px solid #b44747;
   border-radius: 13px;
-  background: #ffffff;
-  color: #a33d3d;
+  background: var(--surface);
+  color: var(--danger);
   font-weight: 800;
   cursor: pointer;
 }
@@ -1379,7 +1379,7 @@
   padding: 0 18px;
   border: 1px solid var(--line-strong);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--brand-strong);
   font-size: 0.875rem;
   font-weight: 800;
@@ -1387,7 +1387,7 @@
 }
 
 .stats-cta-link:hover {
-  border-color: #b9ddc3;
+  border-color: var(--success-line);
   background: var(--surface-subtle);
 }
 
@@ -1396,7 +1396,7 @@
 .round-stats-team {
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -1407,7 +1407,7 @@
 }
 
 .round-stats-status-card--open {
-  border-color: #b9ddc3;
+  border-color: var(--success-line);
   background: var(--brand-soft);
 }
 
@@ -1596,8 +1596,8 @@
 }
 
 .round-stats-feedback--error {
-  background: #f5eeee;
-  color: #a33d3d;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .history-section {
@@ -1625,8 +1625,8 @@
 }
 
 .history-feedback--error {
-  background: #f5eeee;
-  color: #a33d3d;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .history-empty-state {
@@ -1634,7 +1634,7 @@
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .history-empty-state h2,
@@ -1660,7 +1660,7 @@
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: 0 8px 26px rgb(25 44 31 / 7%);
 }
 
@@ -1733,7 +1733,7 @@
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .evaluation-ranking-position {
@@ -1796,7 +1796,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 11px 0;
-  border-top: 1px solid #dfe6e1;
+  border-top: 1px solid var(--line);
 }
 
 .insufficient-sample-section li strong {
@@ -1824,7 +1824,7 @@
   min-height: 50px;
   border: 1px solid var(--line-strong);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: 0.9375rem;
@@ -1856,11 +1856,11 @@
 }
 
 .login-message--error {
-  color: #b42318;
+  color: var(--danger);
 }
 
 .login-message--success {
-  color: #1d6b3a;
+  color: var(--brand-strong);
 }
 
 .app-loading {
@@ -1880,8 +1880,8 @@ a.profile-button {
 .invite-counter {
   padding: 6px 10px;
   border-radius: 999px;
-  background: #fff4e5;
-  color: #8a4b00;
+  background: var(--warning-soft);
+  color: var(--warning-text);
   font-size: 0.75rem;
   font-weight: 800;
   white-space: nowrap;
@@ -1893,7 +1893,7 @@ a.profile-button {
   padding: 0 14px;
   border: 1px solid var(--brand);
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--brand-strong);
   font: inherit;
   font-size: 0.8125rem;
@@ -1911,9 +1911,9 @@ a.profile-button {
   gap: 10px;
   margin-top: 18px;
   padding: 20px;
-  border: 1px solid #cfe9d7;
+  border: 1px solid var(--success-line);
   border-radius: var(--radius-card);
-  background: #f4fbf6;
+  background: var(--success-soft);
 }
 
 .invite-panel h2 {
@@ -1930,7 +1930,7 @@ a.profile-button {
   display: block;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text);
   font-size: 0.75rem;
   word-break: break-all;
@@ -1985,7 +1985,7 @@ a.profile-button {
   padding: 0 14px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text-2);
   font: inherit;
   font-size: 0.8125rem;
@@ -2018,7 +2018,7 @@ a.profile-button {
 }
 
 .ranking-item:nth-child(-n + 3) {
-  background: #f6faf7;
+  background: var(--success-soft);
 }
 
 .ranking-item--me {
@@ -2063,7 +2063,7 @@ a.profile-button {
 }
 
 .ranking-value small {
-  color: #7a847d;
+  color: var(--text-muted);
   font-size: 0.6875rem;
 }
 
@@ -2102,13 +2102,13 @@ a.profile-button {
 }
 
 .app-notice--error {
-  border: 1px solid #f1c7c3;
-  background: #fff4f3;
-  color: #9b2c22;
+  border: 1px solid var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .app-notice--success {
-  border: 1px solid #c9e8d2;
+  border: 1px solid var(--success-line);
   background: var(--brand-soft);
   color: var(--brand-strong);
 }
@@ -2174,7 +2174,7 @@ a.profile-button {
   padding: 0 14px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
 }

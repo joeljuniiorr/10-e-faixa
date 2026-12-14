@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import type { ReactElement } from 'react'
 
 type NavigationItem = {
@@ -67,25 +67,13 @@ const navigationItems: NavigationItem[] = [
     ),
   },
   {
-    to: '/caixa',
-    label: 'Caixa',
+    to: '/mais',
+    label: 'Mais',
     icon: (
       <svg {...iconProps}>
-        <rect x="2.5" y="6" width="19" height="13" rx="2.5" />
-        <path d="M2.5 10h19" />
-        <path d="M16 14.5h2" />
-        <path d="M6 6V4.8A1.8 1.8 0 0 1 8.2 3l8.6 2.2" />
-      </svg>
-    ),
-  },
-  {
-    to: '/grupo',
-    label: 'Grupo',
-    icon: (
-      <svg {...iconProps}>
-        <circle cx="9" cy="8" r="3.5" />
-        <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
-        <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14a6.5 6.5 0 0 1 3 6" />
+        <circle cx="5" cy="12" r="1.6" />
+        <circle cx="12" cy="12" r="1.6" />
+        <circle cx="19" cy="12" r="1.6" />
       </svg>
     ),
   },
@@ -96,7 +84,13 @@ type BottomNavigationProps = {
   wallUnread?: number
 }
 
+/** Telas que moram dentro da aba "Mais". */
+const morePaths = ['/mais', '/caixa', '/grupo', '/historico', '/entrar', '/privacidade']
+
 export function BottomNavigation({ wallUnread = 0 }: BottomNavigationProps) {
+  const { pathname } = useLocation()
+  const inMore = morePaths.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+
   return (
     <nav className="bottom-navigation" aria-label="Navegação principal">
       {navigationItems.map((item) => (
@@ -104,7 +98,7 @@ export function BottomNavigation({ wallUnread = 0 }: BottomNavigationProps) {
           key={item.to}
           className={({ isActive }) =>
             `bottom-navigation__link ${
-              isActive ? 'bottom-navigation__link--active' : ''
+              isActive || (item.to === '/mais' && inMore) ? 'bottom-navigation__link--active' : ''
             }`
           }
           to={item.to}

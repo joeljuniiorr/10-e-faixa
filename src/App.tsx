@@ -38,6 +38,7 @@ import {
 import './App.css'
 import './styles/brand.css'
 import './styles/experience.css'
+import './styles/stadium.css'
 
 // Telas fora do Início e do login: ficam fora do primeiro download e
 // são baixadas em segundo plano depois que o app abre.
@@ -55,6 +56,7 @@ const FinancePage = lazyPage(() => import('./pages/FinancePage').then((module) =
 const LiveMatchPage = lazyPage(() => import('./pages/LiveMatchPage').then((module) => module.LiveMatchPage))
 const GroupPage = lazyPage(() => import('./pages/GroupPage').then((module) => module.GroupPage))
 const WelcomePage = lazyPage(() => import('./pages/WelcomePage').then((module) => module.WelcomePage))
+const MorePage = lazyPage(() => import('./pages/MorePage').then((module) => module.MorePage))
 const PrivacyPage = lazyPage(() => import('./pages/PrivacyPage').then((module) => module.PrivacyPage))
 
 preloadWhenIdle([GamesPage, RankingsPage, WallPage, PlayerPage, GroupPage, FinancePage, HistoryPage, EvaluationPage, RoundStatsPage, LineupBuilderPage, LiveMatchPage])
@@ -116,8 +118,6 @@ function App() {
   const currentPlayerConfirmation = currentPlayer?.confirmation
 
   const insideCount = players.filter((player) => player.confirmation === 'inside').length
-  const outsideCount = players.filter((player) => player.confirmation === 'outside').length
-  const pendingCount = players.filter((player) => player.confirmation === 'pending').length
 
   const {
     guests: roundGuests,
@@ -283,8 +283,6 @@ return (
               confirmationDeadlineText
             }
             insideCount={insideCount}
-            outsideCount={outsideCount}
-            pendingCount={pendingCount}
             playersCount={players.length}
             players={players}
             onConfirm={handleConfirmation}
@@ -560,6 +558,16 @@ return (
             currentPlayerId={authenticatedPlayer?.id ?? null}
             isAdmin={currentPlayer?.role === 'admin'}
             onNotice={showNotice}
+          />
+          )}
+      />
+
+      <Route
+        path="/mais"
+        element={protect(
+          <MorePage
+            groupName={activeGroup?.name ?? '10 e Faixa'}
+            isAdmin={currentPlayer?.role === 'admin'}
           />
           )}
       />

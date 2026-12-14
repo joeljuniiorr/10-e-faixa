@@ -7,6 +7,7 @@ import { AvatarForm } from './AvatarForm'
 import { NicknameForm } from './NicknameForm'
 import { PushReminders } from './PushReminders'
 import { DeleteAccountSheet } from './DeleteAccountSheet'
+import { AppearancePicker } from './AppearancePicker'
 
 type AccountSettingsProps = {
   player: AuthenticatedPlayer
@@ -123,6 +124,10 @@ export function AccountSettings({
             onNicknameChanged={onNicknameChanged}
           />
         </div>
+      </SettingsSection>
+
+      <SettingsSection title="Aparência">
+        <AppearancePicker />
       </SettingsSection>
 
       <SettingsSection title="Notificações">
