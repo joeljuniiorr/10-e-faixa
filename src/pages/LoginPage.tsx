@@ -8,6 +8,7 @@ import type {
 import { getAuthErrorMessage } from '../utils/authErrorMessage'
 import { passwordResetPath } from '../lib/authRoutes'
 import { NicknameForm } from '../components/NicknameForm'
+import { AuthHero } from '../components/AuthHero'
 
 type LoginPageProps = {
   authenticatedPlayer: AuthenticatedPlayer | null
@@ -284,15 +285,15 @@ export function LoginPage({
 
   return (
     <section className="login-page">
-      <div className="login-card">
-        <p className="eyebrow">10 e Faixa</p>
-
-        <h1>Entrar</h1>
-
+      <AuthHero eyebrow="Bem-vindo" title="Bora pro jogo">
         <p>
-          Entre na sua conta para acessar seu grupo e suas
-          rodadas.
+          Entre para confirmar presença, ver os times e acompanhar suas
+          estatísticas.
         </p>
+      </AuthHero>
+
+      <div className="login-card">
+        <h2 className="login-card__title">Entrar</h2>
 
         <form className="login-form" onSubmit={handleSignIn}>
           <label>
