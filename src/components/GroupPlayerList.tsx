@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { AvatarContent } from './AvatarContent'
 
 export type GroupPlayer = {
   id: string
   name: string
   role: 'admin' | 'member'
   hasAccount: boolean
+  avatarUrl?: string | null
 }
 
 type GroupPlayerListProps = {
@@ -64,7 +66,7 @@ export function GroupPlayerList({
             >
               <div className="player-information">
                 <span className="player-avatar">
-                  {player.name.charAt(0)}
+                  <AvatarContent name={player.name} avatarPath={player.avatarUrl} />
                 </span>
 
                 <div>

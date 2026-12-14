@@ -11,4 +11,6 @@ export type Player = {
   role: PlayerRole
   confirmation: ConfirmationStatus
   hasAccount: boolean
+  /** Caminho da foto no bucket avatars (ou null). */
+  avatarUrl?: string | null
 }

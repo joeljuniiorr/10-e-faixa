@@ -2,6 +2,7 @@ export type AuthenticatedPlayer = {
   id: string
   name: string
   nickname: string | null
+  avatar_url: string | null
 }
 
 export type AuthenticatedGroup = {

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { Player } from '../data/players'
 import type { RoundPlayerAssignment } from '../data/round'
 import { supabase } from '../lib/supabase'
+import { AvatarContent } from '../components/AvatarContent'
 
 type RoundEvaluationRow = {
   evaluated_player_id: string
@@ -500,7 +501,7 @@ export function EvaluationPage({
                   >
                     <label htmlFor={selectId}>
                       <span className="player-avatar">
-                        {player.name.charAt(0)}
+                        <AvatarContent name={player.name} avatarPath={player.avatarUrl} />
                       </span>
                       <strong>{player.name}</strong>
                     </label>
@@ -600,7 +601,7 @@ export function EvaluationPage({
                   >
                     <div className="evaluation-summary-player__identity">
                       <span className="player-avatar">
-                        {player.name.charAt(0)}
+                        <AvatarContent name={player.name} avatarPath={player.avatarUrl} />
                       </span>
                       <strong>{player.name}</strong>
                     </div>

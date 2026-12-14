@@ -18,6 +18,7 @@ import {
   type LineupDraft,
 } from '../utils/lineupDraft'
 import { supabaseErrorMessage } from '../utils/supabaseErrorMessage'
+import { AvatarContent } from '../components/AvatarContent'
 
 type LineupBuilderPageProps = {
   roundId: string | null
@@ -236,7 +237,7 @@ export function LineupBuilderPage({
               key={player.id}
             >
               <div className="lineup-row__head">
-                <span className="player-avatar">{player.name.charAt(0)}</span>
+                <span className="player-avatar"><AvatarContent name={player.name} avatarPath={player.avatarUrl} /></span>
                 <strong>{player.name}</strong>
                 <span
                   className={`confirmation-tag confirmation-tag--${player.confirmation}`}

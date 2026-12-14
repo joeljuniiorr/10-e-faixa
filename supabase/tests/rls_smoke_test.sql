@@ -468,6 +468,67 @@ select pg_temp.expect_error($q$
 $q$, 'visitante sem login não monta times');
 reset role;
 
+-- ---------- Foto de perfil ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+insert into storage.objects (bucket_id, name)
+values ('avatars', '00000000-0000-0000-0000-00000000000b/foto-1.jpg');
+select pg_temp.expect(
+  (select count(*) from storage.objects where bucket_id = 'avatars') = 1,
+  'jogador envia foto na própria pasta e enxerga o arquivo');
+select pg_temp.expect_error($q$
+  insert into storage.objects (bucket_id, name)
+  values ('avatars', '00000000-0000-0000-0000-00000000000c/foto-1.jpg')
+$q$, 'enviar foto na pasta de outra pessoa');
+select pg_temp.expect(
+  public.update_my_avatar('00000000-0000-0000-0000-00000000000b/foto-1.jpg')
+    = '00000000-0000-0000-0000-00000000000b/foto-1.jpg',
+  'jogador salva a própria foto');
+select pg_temp.expect(
+  (select avatar_url is null from public.players
+   where id = '10000000-0000-0000-0000-00000000000c'),
+  'foto dos outros não muda');
+select pg_temp.expect_error($q$
+  select public.update_my_avatar('00000000-0000-0000-0000-00000000000c/foto-1.jpg')
+$q$, 'apontar a foto para arquivo de outra pessoa');
+select pg_temp.expect_error($q$
+  select public.update_my_avatar('00000000-0000-0000-0000-00000000000b/../x.jpg')
+$q$, 'caminho de foto com subpasta ou ..');
+select pg_temp.expect_error($q$
+  select public.update_my_avatar('https://site-estranho.com/foto.jpg')
+$q$, 'foto com link externo');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+with tentativa as (
+  delete from storage.objects
+  where name = '00000000-0000-0000-0000-00000000000b/foto-1.jpg'
+  returning 1
+)
+select pg_temp.expect(
+  (select count(*) from tentativa) = 0,
+  'ninguém apaga a foto de outra pessoa');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect(
+  public.update_my_avatar(null) is null,
+  'jogador remove a própria foto');
+with apagado as (
+  delete from storage.objects
+  where name = '00000000-0000-0000-0000-00000000000b/foto-1.jpg'
+  returning 1
+)
+select pg_temp.expect(
+  (select count(*) from apagado) = 1,
+  'jogador apaga o próprio arquivo antigo');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.update_my_avatar(null)
+$q$, 'visitante sem login não troca foto');
+reset role;
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;

@@ -4,6 +4,7 @@ import type {
   ConfirmationStatus,
   Player,
 } from '../data/players'
+import { AvatarContent } from './AvatarContent'
 
 type PlayerListProps = {
   players: Player[]
@@ -40,7 +41,7 @@ export function PlayerList({ players }: PlayerListProps) {
   >
     <div className="player-information">
       <span className="player-avatar">
-        {player.name.charAt(0)}
+        <AvatarContent name={player.name} avatarPath={player.avatarUrl} />
       </span>
 
       <div>

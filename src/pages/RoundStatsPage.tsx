@@ -7,6 +7,7 @@ import type {
   TeamColor,
 } from '../data/round'
 import { supabase } from '../lib/supabase'
+import { AvatarContent } from '../components/AvatarContent'
 
 type RoundPlayerStatsRow = {
   player_id: string
@@ -326,7 +327,7 @@ export function RoundStatsPage({
               >
                 <div className="round-stats-player__identity">
                   <span className="player-avatar">
-                    {player.name.charAt(0)}
+                    <AvatarContent name={player.name} avatarPath={player.avatarUrl} />
                   </span>
                   <div>
                     <strong>{player.name}</strong>

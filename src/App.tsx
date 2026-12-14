@@ -22,6 +22,7 @@ import { RankingsPage } from './pages/RankingsPage'
 import { LineupBuilderPage } from './pages/LineupBuilderPage'
 import { AppNoticeBanner } from './components/AppNoticeBanner'
 import { BrandLogo } from './components/BrandLogo'
+import { AvatarContent } from './components/AvatarContent'
 import { useAppNotice } from './hooks/useAppNotice'
 import { supabaseErrorMessage } from './utils/supabaseErrorMessage'
 import { lineupFromPreviousRound } from './utils/lineupDraft'
@@ -48,6 +49,7 @@ type GroupRosterRow = {
     name: string
     nickname: string | null
     auth_user_id: string | null
+    avatar_url: string | null
   } | null
 }
 
@@ -291,7 +293,7 @@ setAuthStatus('authenticated')
       error: playerError,
     } = await supabase
       .from('players')
-      .select('id, name, nickname')
+      .select('id, name, nickname, avatar_url')
       .eq('auth_user_id', user.id)
       .maybeSingle()
 
@@ -352,7 +354,8 @@ useEffect(() => {
           id,
           name,
           nickname,
-          auth_user_id
+          auth_user_id,
+          avatar_url
         )
       `)
       .eq('group_id', activeGroup.id)
@@ -391,6 +394,7 @@ useEffect(() => {
             role: membership.role,
             confirmation: 'pending',
             hasAccount: player.auth_user_id !== null,
+            avatarUrl: player.avatar_url,
           },
         ]
       })
@@ -906,6 +910,27 @@ function handleNicknameChanged(nickname: string | null) {
   )
 }
 
+function handleAvatarChanged(avatarPath: string | null) {
+  if (!authenticatedPlayer) {
+    return
+  }
+
+  const playerId = authenticatedPlayer.id
+
+  setAuthenticatedPlayer((currentPlayer) =>
+    currentPlayer
+      ? { ...currentPlayer, avatar_url: avatarPath }
+      : currentPlayer,
+  )
+  setPlayers((currentPlayers) =>
+    currentPlayers.map((player) =>
+      player.id === playerId
+        ? { ...player, avatarUrl: avatarPath }
+        : player,
+    ),
+  )
+}
+
 function handleSignedOut() {
   activeRoundIdRef.current = undefined
   assignmentMaterializationAttemptsRef.current.clear()
@@ -1120,7 +1145,14 @@ return (
           to={loginPath}
           aria-label="Sua conta"
         >
-          {profileInitials}
+          {authenticatedPlayer.avatar_url ? (
+            <AvatarContent
+              name={profileInitials}
+              avatarPath={authenticatedPlayer.avatar_url}
+            />
+          ) : (
+            profileInitials
+          )}
         </Link>
       )}
     </header>
@@ -1162,6 +1194,7 @@ return (
       onAuthenticated={handleAuthenticated}
       onSignedOut={handleSignedOut}
       onNicknameChanged={handleNicknameChanged}
+      onAvatarChanged={handleAvatarChanged}
     />
   }
 />
