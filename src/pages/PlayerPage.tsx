@@ -16,6 +16,7 @@ import {
 import { AvatarContent } from '../components/AvatarContent'
 import { PlayerEvolution } from '../components/PlayerEvolution'
 import { PlayerCard } from '../components/PlayerCard'
+import { PlayerAchievements } from '../components/PlayerAchievements'
 import { PlayerHero } from '../components/PlayerHero'
 import { usePlayerHistory } from '../hooks/usePlayerHistory'
 
@@ -321,6 +322,11 @@ const playerOutcome = getPlayerRoundOutcome(
       <PlayerCard
         player={player}
         groupName={groupName}
+        history={history}
+        isMe={player.id === currentPlayerId}
+      />
+
+      <PlayerAchievements
         history={history}
         isMe={player.id === currentPlayerId}
       />
