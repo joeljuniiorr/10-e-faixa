@@ -1164,6 +1164,7 @@ return (
         path="/"
         element={protect(
           <HomePage
+          groupId={activeGroup?.id ?? null}
           groupName={
             activeGroup?.name ?? '10 e Faixa'
           }
