@@ -4188,3 +4188,144 @@ a.profile-button {
   outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
+
+/* ---------- Rankings: período e destaques ---------- */
+.ranking-periods {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow-x: auto;
+}
+
+.ranking-period {
+  flex: 1 0 auto;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.ranking-period--active {
+  background: var(--ink);
+  color: var(--accent);
+  box-shadow: 0 2px 6px rgb(12 42 27 / 25%);
+}
+
+.season-highlights {
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(215 255 58 / 22%), transparent 55%),
+    var(--ink);
+  color: #fff;
+}
+
+.season-highlights__heading .eyebrow {
+  color: var(--accent);
+}
+
+.season-highlights__heading h2 {
+  margin: 2px 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.season-highlights__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.season-highlight {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 6%);
+  text-align: center;
+}
+
+.season-highlight__title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 75%);
+}
+
+.season-highlights .season-highlight__avatar {
+  width: 56px;
+  height: 56px;
+  margin: 4px 0;
+  border: 3px solid var(--accent);
+  background: var(--brand-soft);
+  color: var(--ink);
+  font-size: 1.25rem;
+  overflow: hidden;
+}
+
+.season-highlight__name {
+  max-width: 100%;
+  overflow: hidden;
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.season-highlight__value {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.season-highlight__tie {
+  color: rgb(255 255 255 / 65%);
+  font-size: 0.75rem;
+}
+
+.season-highlights .share-actions__copy {
+  border-color: rgb(255 255 255 / 30%);
+  background: transparent;
+  color: #fff;
+}
+
+.ranking-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ranking-name__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 0.8rem;
+  overflow: hidden;
+}
