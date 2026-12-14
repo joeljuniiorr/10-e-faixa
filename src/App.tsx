@@ -26,7 +26,8 @@ import { guestAsPlayer, splitGuests } from './utils/roundGuests'
 import { AppNoticeBanner } from './components/AppNoticeBanner'
 import { AppHeader } from './components/AppHeader'
 import { useAppNotice } from './hooks/useAppNotice'
-import { invitePathPattern, loginPath, passwordResetPath } from './lib/authRoutes'
+import { invitePathPattern, loginPath, passwordResetPath, privacyPath } from './lib/authRoutes'
+import { PageSkeleton, SplashScreen } from './components/LoadingStates'
 import { lazyPage, preloadWhenIdle } from './lib/lazyPage'
 import { computeRoundWindow } from './utils/roundWindow'
 import type { Player } from './data/players'
@@ -36,6 +37,7 @@ import {
 } from './utils/roundDate'
 import './App.css'
 import './styles/brand.css'
+import './styles/experience.css'
 
 // Telas fora do Início e do login: ficam fora do primeiro download e
 // são baixadas em segundo plano depois que o app abre.
@@ -52,6 +54,7 @@ const LineupBuilderPage = lazyPage(() => import('./pages/LineupBuilderPage').the
 const FinancePage = lazyPage(() => import('./pages/FinancePage').then((module) => module.FinancePage))
 const LiveMatchPage = lazyPage(() => import('./pages/LiveMatchPage').then((module) => module.LiveMatchPage))
 const GroupPage = lazyPage(() => import('./pages/GroupPage').then((module) => module.GroupPage))
+const PrivacyPage = lazyPage(() => import('./pages/PrivacyPage').then((module) => module.PrivacyPage))
 
 preloadWhenIdle([GamesPage, RankingsPage, WallPage, PlayerPage, GroupPage, FinancePage, HistoryPage, EvaluationPage, RoundStatsPage, LineupBuilderPage, LiveMatchPage])
 
@@ -222,11 +225,7 @@ function App() {
   }
 
 if (authStatus === 'loading') {
-  return (
-    <main>
-      <p>Carregando 10 e Faixa...</p>
-    </main>
-  )
+  return <SplashScreen />
 }
 
 const profileInitials =
@@ -239,11 +238,7 @@ const profileInitials =
 
 function protect(element: ReactElement) {
   if (authStatus === 'loading') {
-    return (
-      <p className="app-loading" role="status">
-        Carregando...
-      </p>
-    )
+    return <PageSkeleton />
   }
 
   if (authStatus !== 'authenticated') {
@@ -262,11 +257,7 @@ return (
     />
 
     <Suspense
-      fallback={
-        <p className="app-loading" role="status">
-          Carregando...
-        </p>
-      }
+      fallback={<PageSkeleton />}
     >
     <Routes>
       <Route
@@ -332,6 +323,11 @@ return (
       <Route
         path={passwordResetPath}
         element={<ResetPasswordPage />}
+      />
+
+      <Route
+        path={privacyPath}
+        element={<PrivacyPage />}
       />
 
       <Route

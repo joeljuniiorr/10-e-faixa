@@ -6,10 +6,8 @@ import type {
   AuthenticatedPlayer,
 } from '../types/auth'
 import { getAuthErrorMessage } from '../utils/authErrorMessage'
-import { passwordResetPath } from '../lib/authRoutes'
-import { NicknameForm } from '../components/NicknameForm'
-import { AvatarForm } from '../components/AvatarForm'
-import { PushReminders } from '../components/PushReminders'
+import { passwordResetPath, privacyPath } from '../lib/authRoutes'
+import { AccountSettings } from '../components/AccountSettings'
 import { AuthHero } from '../components/AuthHero'
 
 type LoginPageProps = {
@@ -204,96 +202,21 @@ export function LoginPage({
 
   if (authenticatedPlayer) {
     return (
-      <section className="login-page">
-        <div className="login-card">
-          <p className="eyebrow">10 e Faixa</p>
-
-          <h1>Sua conta</h1>
-
-          <div className="authenticated-player-card">
-            <span>Jogador conectado</span>
-
-            <strong>
-              {authenticatedPlayer.nickname ??
-                authenticatedPlayer.name}
-            </strong>
-
-            {authenticatedPlayer.nickname && (
-              <small>{authenticatedPlayer.name}</small>
-            )}
-
-            {groupMemberships.map((membership) => {
-              const group = membership.groups
-
-              if (!group) {
-                return null
-              }
-
-              return (
-                <div
-                  className="authenticated-player-card authenticated-group-card"
-                  key={group.id}
-                >
-                  <span>Grupo</span>
-
-                  <strong>{group.name}</strong>
-
-                  <small>
-                    {membership.role === 'admin'
-                      ? 'Administrador'
-                      : 'Membro'}
-                  </small>
-                </div>
-              )
-            })}
-          </div>
-
-          <AvatarForm
-            displayName={
-              authenticatedPlayer.nickname ?? authenticatedPlayer.name
-            }
-            currentAvatarPath={authenticatedPlayer.avatar_url}
-            onAvatarChanged={onAvatarChanged}
-          />
-
-          <PushReminders variant="settings" />
-
-          <NicknameForm
-            key={authenticatedPlayer.id}
-            playerName={authenticatedPlayer.name}
-            currentNickname={authenticatedPlayer.nickname}
-            onNicknameChanged={onNicknameChanged}
-          />
-
-          <div className="login-form">
-            <Link className="primary-action-button" to="/">
-              Ir para o início
-            </Link>
-
-            <Link
-              className="secondary-action-button"
-              to={passwordResetPath}
-            >
-              Trocar senha
-            </Link>
-
-            <button
-              className="secondary-action-button"
-              type="button"
-              disabled={isLoading}
-              onClick={handleSignOut}
-            >
-              {isLoading ? 'Aguarde...' : 'Sair'}
-            </button>
-
-            {message && (
-              <p className="login-message" role="status">
-                {message}
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
+      <AccountSettings
+        player={authenticatedPlayer}
+        memberships={groupMemberships}
+        isSigningOut={isLoading}
+        message={message}
+        onSignOut={handleSignOut}
+        onAccountDeleted={() => {
+          setEmail('')
+          setPassword('')
+          onSignedOut()
+          setMessage('Sua conta foi excluída. Obrigado por ter jogado com a gente.')
+        }}
+        onNicknameChanged={onNicknameChanged}
+        onAvatarChanged={onAvatarChanged}
+      />
     )
   }
 
@@ -355,6 +278,10 @@ export function LoginPage({
           <p className="login-hint">
             Ainda não tem conta? Peça o link de convite ao
             administrador do seu grupo.
+          </p>
+
+          <p className="login-legal">
+            <Link to={privacyPath}>Privacidade e dados</Link>
           </p>
 
           {message && (

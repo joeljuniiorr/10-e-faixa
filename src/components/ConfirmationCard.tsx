@@ -46,6 +46,7 @@ export function ConfirmationCard({
           type="button"
           disabled={!isOpen}
           aria-pressed={currentConfirmation === 'inside'}
+          data-haptic="success"
           onClick={() => onConfirm('inside')}
         >
           Dentro
@@ -60,6 +61,7 @@ export function ConfirmationCard({
           type="button"
           disabled={!isOpen}
           aria-pressed={currentConfirmation === 'outside'}
+          data-haptic="light"
           onClick={() => onConfirm('outside')}
         >
           Fora

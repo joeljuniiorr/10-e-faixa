@@ -1,0 +1,699 @@
+/*
+ * 10 e Faixa: camada de experiência (toques, transições, carregamento,
+ * ajustes da conta, folhas de confirmação e páginas legais).
+ * Vem depois de App.css e brand.css.
+ */
+
+/* ---------- Toque com cara de app ---------- */
+html {
+  overscroll-behavior-y: none;
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+:where(button, a, [role='button'], summary, label) {
+  touch-action: manipulation;
+}
+
+:where(button, .primary-action-button, .secondary-action-button, .settings-row, .bottom-navigation__link) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Botões afundam um pouco ao toque, como nos apps nativos. */
+:where(
+    button,
+    .primary-action-button,
+    .secondary-action-button,
+    .danger-action-button,
+    .settings-row
+  ):not(:disabled):active {
+  transform: scale(0.97);
+}
+
+:where(button, .primary-action-button, .secondary-action-button, .settings-row) {
+  transition:
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.bottom-navigation__link {
+  position: relative;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 120ms ease;
+}
+
+.bottom-navigation__link:active {
+  transform: scale(0.94);
+}
+
+.bottom-navigation__link--active .bottom-navigation__icon svg {
+  animation: nav-pop 260ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes nav-pop {
+  0% {
+    transform: scale(0.82);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- Transição entre telas ---------- */
+.app-header {
+  view-transition-name: app-header;
+}
+
+.bottom-navigation {
+  view-transition-name: bottom-navigation;
+}
+
+::view-transition-old(root) {
+  animation: screen-out 120ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: screen-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes screen-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ---------- Abertura e carregamento ---------- */
+.splash {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 50% 38%, rgb(215 255 58 / 16%), transparent 55%),
+    var(--ink);
+  color: #ffffff;
+}
+
+.splash__logo {
+  border-radius: 24px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 35%);
+  animation: splash-pulse 1.4s ease-in-out infinite;
+}
+
+.splash__name {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.splash__name span {
+  color: var(--accent);
+}
+
+.splash__bar {
+  position: relative;
+  width: 120px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+}
+
+.splash__bar::after {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: splash-bar 1.1s ease-in-out infinite;
+  content: '';
+}
+
+@keyframes splash-pulse {
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes splash-bar {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(260%);
+  }
+}
+
+.page-skeleton {
+  display: grid;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.skeleton {
+  display: block;
+  border-radius: 14px;
+  background:
+    linear-gradient(90deg, transparent, rgb(255 255 255 / 65%), transparent) 0 0 / 60% 100% no-repeat,
+    #e3e8e4;
+  animation: skeleton-shine 1.2s ease-in-out infinite;
+}
+
+.skeleton--eyebrow {
+  width: 110px;
+  height: 12px;
+}
+
+.skeleton--title {
+  width: 62%;
+  height: 34px;
+  margin-bottom: 6px;
+}
+
+.skeleton--card {
+  height: 150px;
+  border-radius: var(--radius-card);
+}
+
+.skeleton--short {
+  height: 96px;
+}
+
+@keyframes skeleton-shine {
+  from {
+    background-position: -150% 0, 0 0;
+  }
+
+  to {
+    background-position: 250% 0, 0 0;
+  }
+}
+
+/* ---------- Lances do boneco: rolagem lateral em vez de cortar ---------- */
+.player-hero__skills {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-right: 28px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  /* Some no canto direito: mostra que tem mais lances para o lado. */
+  -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, #000 82%, transparent);
+}
+
+.player-hero__skills::-webkit-scrollbar {
+  display: none;
+}
+
+.player-hero__skills button {
+  flex: 0 0 auto;
+  padding: 0 13px;
+  font-size: 0.8rem;
+  overflow: visible;
+  scroll-snap-align: start;
+  text-overflow: clip;
+}
+
+/* ---------- Sua conta (ajustes) ---------- */
+.account {
+  display: grid;
+  gap: 22px;
+  padding-bottom: 12px;
+}
+
+.account__hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(circle at 90% 0%, rgb(215 255 58 / 18%), transparent 50%),
+    var(--ink);
+  box-shadow: var(--shadow-card);
+  color: #ffffff;
+}
+
+.account__hero .eyebrow {
+  margin: 0;
+  color: var(--accent);
+}
+
+.account__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--ink-2);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.account__avatar .avatar-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.account__identity {
+  min-width: 0;
+}
+
+.account__title {
+  font-family: var(--font-body);
+}
+
+.account__name {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  overflow: hidden;
+  font-size: 2rem;
+  line-height: 1;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.account__real-name {
+  margin: 4px 0 0;
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.85rem;
+}
+
+.account__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account__groups li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.account__groups li span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.account__footer {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.settings-section {
+  display: grid;
+  gap: 8px;
+}
+
+.settings-section__title {
+  margin: 0 4px;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.settings-card,
+.settings-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  list-style: none;
+}
+
+.settings-card {
+  display: grid;
+  gap: 18px;
+  padding: 16px;
+}
+
+.settings-card .avatar-form {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.settings-card .nickname-form {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.settings-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.settings-row:hover {
+  background: var(--surface-subtle);
+}
+
+.settings-row:focus-visible {
+  outline: 3px solid var(--brand-ring);
+  outline-offset: -3px;
+}
+
+.settings-row:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.settings-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.settings-row__label {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.settings-row__label small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.settings-row__chevron {
+  display: grid;
+  color: var(--text-muted);
+}
+
+.settings-row--danger,
+.settings-row--danger .settings-row__chevron {
+  color: var(--danger);
+}
+
+.settings-row--danger .settings-row__icon {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.account .push-card {
+  margin: 0;
+}
+
+.login-legal {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.login-legal a {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* ---------- Folha de confirmação (bottom sheet) ---------- */
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: none;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.sheet::backdrop {
+  background: rgb(6 20 12 / 55%);
+  backdrop-filter: blur(2px);
+  animation: sheet-fade 180ms ease both;
+}
+
+.sheet[open] .sheet__panel {
+  animation: sheet-up 260ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.sheet__panel {
+  display: grid;
+  gap: 12px;
+  padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 20%);
+}
+
+.sheet__grabber {
+  justify-self: center;
+  width: 42px;
+  height: 5px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+
+.sheet__title {
+  margin: 0;
+  font-size: 1.8rem;
+  text-transform: uppercase;
+}
+
+.sheet__lead {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.sheet__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-2);
+  font-size: 0.92rem;
+}
+
+.sheet__field {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sheet__field input {
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 14px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sheet__field input:focus {
+  border-color: var(--danger);
+  outline: 3px solid rgb(180 35 24 / 14%);
+}
+
+.sheet__error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.sheet__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.sheet__actions > button {
+  min-height: 52px;
+}
+
+.danger-action-button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--danger);
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.danger-action-button:disabled {
+  background: #e7c3bf;
+  cursor: not-allowed;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Página de privacidade ---------- */
+.legal-page {
+  display: grid;
+  gap: 10px;
+  padding: 22px 20px 28px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text-2);
+  line-height: 1.55;
+}
+
+.legal-page h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 2.2rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.legal-page h2 {
+  margin: 14px 0 0;
+  color: var(--text);
+  font-size: 1.35rem;
+}
+
+.legal-page p,
+.legal-page ul {
+  margin: 0;
+}
+
+.legal-page ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+}
+
+.legal-page .eyebrow {
+  margin: 0;
+}
+
+.legal-page__back {
+  justify-self: start;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand-strong);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.legal-page__updated {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.legal-page__footer {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+.legal-page__footer a {
+  color: var(--brand-strong);
+}
+
+/* ---------- Menos movimento para quem pediu ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :where(button, .primary-action-button, .secondary-action-button, .danger-action-button, .settings-row):not(:disabled):active,
+  .bottom-navigation__link:active {
+    transform: none;
+  }
+
+  .bottom-navigation__link--active .bottom-navigation__icon svg,
+  .splash__logo,
+  .splash__bar::after,
+  .skeleton,
+  .sheet[open] .sheet__panel,
+  .sheet::backdrop {
+    animation: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

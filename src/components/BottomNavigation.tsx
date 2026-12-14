@@ -109,6 +109,8 @@ export function BottomNavigation({ wallUnread = 0 }: BottomNavigationProps) {
           }
           to={item.to}
           end={item.end}
+          viewTransition
+          data-haptic="light"
         >
           <span className="bottom-navigation__icon">
             {item.icon}
