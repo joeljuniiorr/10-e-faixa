@@ -20,6 +20,7 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { InvitePage } from './pages/InvitePage'
 import { RankingsPage } from './pages/RankingsPage'
 import { LineupBuilderPage } from './pages/LineupBuilderPage'
+import { FinancePage } from './pages/FinancePage'
 import { AppNoticeBanner } from './components/AppNoticeBanner'
 import { BrandLogo } from './components/BrandLogo'
 import { AvatarContent } from './components/AvatarContent'
@@ -1312,6 +1313,20 @@ return (
               activeGroup?.name ?? '10 e Faixa'
             }
             currentPlayerId={authenticatedPlayer?.id ?? null}
+          />
+          )}
+      />
+
+      <Route
+        path="/caixa"
+        element={protect(
+          <FinancePage
+            groupId={activeGroup?.id ?? null}
+            groupName={activeGroup?.name ?? '10 e Faixa'}
+            isAdmin={currentPlayer?.role === 'admin'}
+            players={players}
+            currentPlayerId={authenticatedPlayer?.id ?? null}
+            onNotice={showNotice}
           />
           )}
       />

@@ -529,6 +529,109 @@ select pg_temp.expect_error($q$
 $q$, 'visitante sem login não troca foto');
 reset role;
 
+-- ---------- Financeiro ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select public.admin_save_finance_settings('20000000-0000-0000-0000-000000000001', 5000, 10, '  pix@grupo.com ');
+select pg_temp.expect(
+  (select monthly_fee_cents = 5000 and due_day = 10 and pix_key = 'pix@grupo.com'
+   from public.group_finance_settings
+   where group_id = '20000000-0000-0000-0000-000000000001'),
+  'admin configura mensalidade, vencimento e Pix');
+select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+  '10000000-0000-0000-0000-00000000000b', '2026-12-15', 'paid');
+select pg_temp.expect(
+  (select amount_cents = 5000 and reference_month = '2026-12-01'
+   from public.member_monthly_payments
+   where player_id = '10000000-0000-0000-0000-00000000000b'),
+  'pagamento usa o valor da mensalidade e o primeiro dia do mês');
+select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+  '10000000-0000-0000-0000-00000000000c', '2026-12-01', 'exempt');
+select pg_temp.expect(
+  (select status = 'exempt' and amount_cents = 0 from public.member_monthly_payments
+   where player_id = '10000000-0000-0000-0000-00000000000c'),
+  'admin marca isento com valor zero');
+select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+  '10000000-0000-0000-0000-00000000000c', '2026-12-01', null);
+select pg_temp.expect(
+  not exists (select 1 from public.member_monthly_payments
+   where player_id = '10000000-0000-0000-0000-00000000000c'),
+  'admin desfaz pagamento (volta para em aberto)');
+select pg_temp.expect_error($q$
+  select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-0000000000ff', '2026-12-01', 'paid')
+$q$, 'marcar pagamento de quem não é do grupo');
+select pg_temp.expect_error($q$
+  select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-00000000000b', '2026-12-01', 'talvez')
+$q$, 'situação de pagamento inválida');
+select pg_temp.expect(
+  public.admin_add_cash_entry('20000000-0000-0000-0000-000000000001', 'out', 30000,
+    '  Aluguel   da quadra ', '2026-12-07') is not null,
+  'admin lança saída no caixa');
+select pg_temp.expect(
+  (select description = 'Aluguel da quadra' from public.group_cash_entries
+   where group_id = '20000000-0000-0000-0000-000000000001'),
+  'descrição do caixa é limpa');
+select pg_temp.expect_error($q$
+  select public.admin_add_cash_entry('20000000-0000-0000-0000-000000000001', 'out', 0, 'Bola')
+$q$, 'lançamento com valor zero');
+select pg_temp.expect_error($q$
+  select public.admin_add_cash_entry('20000000-0000-0000-0000-000000000002', 'in', 100, 'Intruso')
+$q$, 'admin de um grupo não lança no caixa de outro');
+select pg_temp.expect_error($q$
+  insert into public.group_cash_entries (group_id, kind, amount_cents, description)
+  values ('20000000-0000-0000-0000-000000000001', 'in', 100, 'Direto')
+$q$, 'ninguém grava no caixa sem passar pela função');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect(
+  (select count(*) from public.member_monthly_payments) = 1
+  and (select count(*) from public.group_cash_entries) = 1
+  and (select count(*) from public.group_finance_settings) = 1,
+  'membro vê mensalidades, caixa e configuração do grupo');
+select pg_temp.expect_error($q$
+  select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-00000000000b', '2026-11-01', 'paid')
+$q$, 'membro comum não marca o próprio pagamento');
+select pg_temp.expect_error($q$
+  select public.admin_add_cash_entry('20000000-0000-0000-0000-000000000001', 'in', 100, 'Gorjeta')
+$q$, 'membro comum não lança no caixa');
+select pg_temp.expect_error($q$
+  select public.admin_delete_cash_entry((select id from public.group_cash_entries limit 1))
+$q$, 'membro comum não apaga lançamento');
+select pg_temp.expect_error($q$
+  update public.member_monthly_payments set amount_cents = 1
+$q$, 'membro comum não altera mensalidade direto na tabela');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000ff');
+select pg_temp.expect(
+  (select count(*) from public.member_monthly_payments) = 0
+  and (select count(*) from public.group_cash_entries) = 0
+  and (select count(*) from public.group_finance_settings) = 0,
+  'quem é de outro grupo não vê o financeiro');
+select pg_temp.expect_error($q$
+  select public.admin_delete_cash_entry((select id from public.group_cash_entries limit 1))
+$q$, 'admin de outro grupo não apaga lançamento');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select public.admin_delete_cash_entry((select id from public.group_cash_entries limit 1));
+select pg_temp.expect(
+  (select count(*) from public.group_cash_entries) = 0,
+  'admin apaga lançamento do caixa');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.admin_save_finance_settings('20000000-0000-0000-0000-000000000001', 1, 1, null)
+$q$, 'visitante sem login não mexe no financeiro');
+select pg_temp.expect_error($q$
+  select count(*) from public.member_monthly_payments
+$q$, 'visitante sem login não lê mensalidades');
+reset role;
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;
