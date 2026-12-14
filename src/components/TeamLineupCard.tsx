@@ -4,6 +4,7 @@ import type {
   RoundPosition,
   TeamColor,
 } from '../data/round'
+import { AvatarContent } from './AvatarContent'
 
 type TeamLineupCardProps = {
   team: TeamColor
@@ -90,7 +91,7 @@ export function TeamLineupCard({
               >
                 <div className="team-lineup-player__information">
                   <span className="player-avatar">
-                    {player.name.charAt(0)}
+                    <AvatarContent name={player.name} avatarPath={player.avatarUrl} />
                   </span>
 
                   <strong>{player.name}</strong>

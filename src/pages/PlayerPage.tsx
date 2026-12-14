@@ -13,6 +13,7 @@ import {
   getPlayerRoundOutcome,
   type PlayerRoundOutcome,
 } from '../utils/playerRoundOutcome'
+import { AvatarContent } from '../components/AvatarContent'
 
 type PlayerPageProps = {
   groupId: string | null
@@ -281,7 +282,7 @@ const playerOutcome = getPlayerRoundOutcome(
 
       <header className="player-profile">
         <span className="player-profile__avatar">
-          {player.name.charAt(0)}
+          <AvatarContent name={player.name} avatarPath={player.avatarUrl} />
         </span>
 
         <div>

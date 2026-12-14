@@ -8,6 +8,7 @@ import type {
 import { getAuthErrorMessage } from '../utils/authErrorMessage'
 import { passwordResetPath } from '../lib/authRoutes'
 import { NicknameForm } from '../components/NicknameForm'
+import { AvatarForm } from '../components/AvatarForm'
 import { AuthHero } from '../components/AuthHero'
 
 type LoginPageProps = {
@@ -22,6 +23,7 @@ type LoginPageProps = {
   onSignedOut: () => void
 
   onNicknameChanged: (nickname: string | null) => void
+  onAvatarChanged: (avatarPath: string | null) => void
 }
 
 export function LoginPage({
@@ -30,6 +32,7 @@ export function LoginPage({
   onAuthenticated,
   onSignedOut,
   onNicknameChanged,
+  onAvatarChanged,
 }: LoginPageProps) {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
@@ -103,7 +106,7 @@ export function LoginPage({
   async function loadAuthenticatedPlayer(userId: string) {
     const { data, error } = await supabase
       .from('players')
-      .select('id, name, nickname')
+      .select('id, name, nickname, avatar_url')
       .eq('auth_user_id', userId)
       .maybeSingle()
 
@@ -243,6 +246,14 @@ export function LoginPage({
               )
             })}
           </div>
+
+          <AvatarForm
+            displayName={
+              authenticatedPlayer.nickname ?? authenticatedPlayer.name
+            }
+            currentAvatarPath={authenticatedPlayer.avatar_url}
+            onAvatarChanged={onAvatarChanged}
+          />
 
           <NicknameForm
             key={authenticatedPlayer.id}

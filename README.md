@@ -76,6 +76,7 @@ Funções (RPC) do Supabase usadas pelo app:
 - `update_my_nickname` (cada jogador troca só o próprio apelido)
 - `admin_add_group_player`, `admin_set_member_active`, `get_group_inactive_members` (admin adiciona, desativa e reativa mensalistas)
 - `admin_save_round_lineup` (admin monta os times da rodada antes de os resultados serem liberados)
+- `update_my_avatar` (cada jogador troca a própria foto; arquivos no bucket público `avatars`, cada conta só mexe na própria pasta)
 
 O schema completo (tabelas, constraints, funções, RLS e permissões) está versionado em [`supabase/migrations`](supabase/migrations). A migration `20261213000000_baseline.sql` reproduz o banco de produção exportado em 13/12/2026 e serve para recriar o banco do zero; **não rode ela de novo em produção**. Toda mudança nova no banco entra como uma nova migration.
 
