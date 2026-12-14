@@ -8,8 +8,10 @@ import '@fontsource/barlow-condensed/800.css'
 import './index.css'
 import App from './App.tsx'
 import { startInstallPromptListener } from './lib/installPrompt'
+import { registerServiceWorker } from './lib/serviceWorker'
 
 startInstallPromptListener()
+registerServiceWorker()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

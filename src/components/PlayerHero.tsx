@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import type { Player } from '../data/players'
 import type { AppNoticeKind } from '../hooks/useAppNotice'
 import { usePlayerLook } from '../hooks/usePlayerLook'
@@ -16,6 +16,26 @@ import { AvatarContent } from './AvatarContent'
 import { AvatarLookEditor } from './AvatarLookEditor'
 
 const Player3DCanvas = lazy(() => import('./Player3DCanvas'))
+
+/**
+ * O 3D é o pedaço mais pesado do app: só começa a baixar depois que a
+ * tela já apareceu e o navegador ficou livre, para o Início abrir rápido.
+ */
+function useWhenIdle(timeoutMs = 1500) {
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(() => setReady(true), { timeout: timeoutMs })
+      return () => window.cancelIdleCallback(id)
+    }
+
+    const timer = globalThis.setTimeout(() => setReady(true), 300)
+    return () => globalThis.clearTimeout(timer)
+  }, [timeoutMs])
+
+  return ready
+}
 
 const attributeOrder: AttributeKey[] = ['fin', 'pas', 'def', 'vit', 'nota', 'exp']
 
@@ -57,6 +77,7 @@ export function PlayerHero({
   const [activeSkill, setActiveSkill] = useState<SkillId>('peito')
   const [paused, setPaused] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
+  const idle = useWhenIdle()
 
   const look = draft ?? savedLook
   const rating = history ? ratePlayer(history) : null
@@ -98,7 +119,9 @@ export function PlayerHero({
       aria-label={isMe ? 'Seu jogador' : `Jogador ${player.name}`}
     >
       <div className="player-hero__stage">
-        {look && !unavailable ? (
+        {look && !unavailable && !idle ? (
+          <div className="player-hero__loading">Aquecendo o craque...</div>
+        ) : look && !unavailable ? (
           <Suspense fallback={<div className="player-hero__loading">Aquecendo o craque...</div>}>
             <Player3DCanvas
               look={look}

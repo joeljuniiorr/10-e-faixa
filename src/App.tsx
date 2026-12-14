@@ -4,11 +4,10 @@ import {
   type RoundResult,
   type Round,
 } from './data/round'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, Navigate, useLocation } from 'react-router'
 import type { ReactElement } from 'react'
 import { BottomNavigation } from './components/BottomNavigation'
-import { GroupPage } from './pages/GroupPage'
 import { LoginPage } from './pages/LoginPage'
 import { HomePage } from './pages/HomePage'
 import { useRoundGuests } from './hooks/useRoundGuests'
@@ -23,19 +22,7 @@ import {
   formatRoundTimeRange,
   upcomingCancelledRounds,
 } from './utils/roundSchedule'
-import { WallPage } from './pages/WallPage'
 import { guestAsPlayer, splitGuests } from './utils/roundGuests'
-import { PlayerPage } from './pages/PlayerPage'
-import { GamesPage } from './pages/GamesPage'
-import { EvaluationPage } from './pages/EvaluationPage'
-import { HistoryPage } from './pages/HistoryPage'
-import { RoundStatsPage } from './pages/RoundStatsPage'
-import { ResetPasswordPage } from './pages/ResetPasswordPage'
-import { InvitePage } from './pages/InvitePage'
-import { RankingsPage } from './pages/RankingsPage'
-import { LineupBuilderPage } from './pages/LineupBuilderPage'
-import { FinancePage } from './pages/FinancePage'
-import { LiveMatchPage } from './pages/LiveMatchPage'
 import { AppNoticeBanner } from './components/AppNoticeBanner'
 import { BrandLogo } from './components/BrandLogo'
 import { AvatarContent } from './components/AvatarContent'
@@ -44,6 +31,7 @@ import { supabaseErrorMessage } from './utils/supabaseErrorMessage'
 import { lineupFromPreviousRound } from './utils/lineupDraft'
 import { invitePathPattern, loginPath, passwordResetPath } from './lib/authRoutes'
 import { supabase } from './lib/supabase'
+import { lazyPage, preloadWhenIdle } from './lib/lazyPage'
 import type {
   ConfirmationStatus,
   Player,
@@ -58,6 +46,25 @@ import type {
   AuthenticatedGroupMembership,
   AuthenticatedPlayer,
 } from './types/auth'
+
+// Telas fora do Início e do login: ficam fora do primeiro download e
+// são baixadas em segundo plano depois que o app abre.
+const WallPage = lazyPage(() => import('./pages/WallPage').then((module) => module.WallPage))
+const PlayerPage = lazyPage(() => import('./pages/PlayerPage').then((module) => module.PlayerPage))
+const GamesPage = lazyPage(() => import('./pages/GamesPage').then((module) => module.GamesPage))
+const EvaluationPage = lazyPage(() => import('./pages/EvaluationPage').then((module) => module.EvaluationPage))
+const HistoryPage = lazyPage(() => import('./pages/HistoryPage').then((module) => module.HistoryPage))
+const RoundStatsPage = lazyPage(() => import('./pages/RoundStatsPage').then((module) => module.RoundStatsPage))
+const ResetPasswordPage = lazyPage(() => import('./pages/ResetPasswordPage').then((module) => module.ResetPasswordPage))
+const InvitePage = lazyPage(() => import('./pages/InvitePage').then((module) => module.InvitePage))
+const RankingsPage = lazyPage(() => import('./pages/RankingsPage').then((module) => module.RankingsPage))
+const LineupBuilderPage = lazyPage(() => import('./pages/LineupBuilderPage').then((module) => module.LineupBuilderPage))
+const FinancePage = lazyPage(() => import('./pages/FinancePage').then((module) => module.FinancePage))
+const LiveMatchPage = lazyPage(() => import('./pages/LiveMatchPage').then((module) => module.LiveMatchPage))
+const GroupPage = lazyPage(() => import('./pages/GroupPage').then((module) => module.GroupPage))
+
+preloadWhenIdle([GamesPage, RankingsPage, WallPage, PlayerPage, GroupPage, FinancePage, HistoryPage, EvaluationPage, RoundStatsPage, LineupBuilderPage, LiveMatchPage])
+
 type GroupRosterRow = {
   role: 'admin' | 'member'
   players: {
@@ -1229,6 +1236,13 @@ return (
       )}
     </header>
 
+    <Suspense
+      fallback={
+        <p className="app-loading" role="status">
+          Carregando...
+        </p>
+      }
+    >
     <Routes>
       <Route
         path="/"
@@ -1532,6 +1546,7 @@ return (
           )}
       />
     </Routes>
+    </Suspense>
 
     <AppNoticeBanner
       notice={notice}

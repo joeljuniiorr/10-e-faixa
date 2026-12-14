@@ -92,3 +92,10 @@ O schema completo (tabelas, constraints, funções, RLS e permissões) está ver
 O teste [`supabase/tests/rls_smoke_test.sql`](supabase/tests/rls_smoke_test.sql) confere as regras de segurança (quem pode confirmar presença, registrar placar, avaliar, ver votos etc.) e roda no CI contra um Postgres limpo. Ele roda dentro de uma transação desfeita no final, mas use só em banco local ou staging.
 
 Para conferir se produção ainda bate com o repositório, rode [`supabase/scripts/exportar-schema.sql`](supabase/scripts/exportar-schema.sql) no SQL Editor do Supabase e compare.
+
+## Desempenho e modo offline
+
+- As telas (menos Início e login) são baixadas à parte (`src/lib/lazyPage.ts`) e pré-carregadas em segundo plano depois que o app abre. Se um arquivo de tela sumir porque saiu versão nova, a página recarrega uma vez sozinha.
+- O boneco 3D só começa a baixar quando o navegador fica livre.
+- `public/sw.js` (service worker, registrado só em produção): a tela vem da rede e, sem internet, da última versão guardada; `/assets/*` vem do cache. Pedidos ao Supabase não passam por ele.
+- `vercel.json`: cache de 1 ano para `/assets/*` (os nomes têm hash), `sw.js` sem cache e cabeçalhos de segurança.
