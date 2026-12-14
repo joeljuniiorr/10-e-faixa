@@ -1317,6 +1317,7 @@ return (
           <LineupBuilderPage
             key={`${activeRoundId ?? 'sem-rodada'}-${rosterPlayers.length}-${roundAssignments.length}`}
             roundId={activeRoundId ?? null}
+            groupId={activeGroupId ?? null}
             isReady={Boolean(currentPlayer)}
             isAdmin={currentPlayer?.role === 'admin'}
             canBuildLineup={canBuildLineup}

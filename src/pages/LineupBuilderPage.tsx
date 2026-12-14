@@ -11,17 +11,23 @@ import {
   buildInitialDraft,
   draftBlockingError,
   draftToLineup,
+  drawBalancedTeams,
   drawTeams,
   removeOutsidePlayers,
   sortPlayersForLineup,
   summarizeDraft,
+  teamStrength,
   type LineupDraft,
 } from '../utils/lineupDraft'
+import { normalizeHistory, type PlayerHistoryRow } from '../utils/playerEvolution'
+import { ratePlayer } from '../utils/playerRating'
 import { supabaseErrorMessage } from '../utils/supabaseErrorMessage'
 import { AvatarContent } from '../components/AvatarContent'
 
 type LineupBuilderPageProps = {
   roundId: string | null
+  /** Para buscar o overall de cada um no sorteio equilibrado. */
+  groupId?: string | null
   /** Já sabemos quem é o jogador logado (e o papel dele). */
   isReady: boolean
   isAdmin: boolean
@@ -46,6 +52,7 @@ const positionLabel: Record<RoundPosition, string> = {
 
 export function LineupBuilderPage({
   roundId,
+  groupId = null,
   isReady,
   isAdmin,
   canBuildLineup,
@@ -60,6 +67,8 @@ export function LineupBuilderPage({
   )
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState('')
+  const [ratings, setRatings] = useState<Record<string, number> | null>(null)
+  const [isBalancing, setIsBalancing] = useState(false)
 
   const sortedPlayers = useMemo(
     () => sortPlayersForLineup(players),
@@ -67,6 +76,7 @@ export function LineupBuilderPage({
   )
   const summary = summarizeDraft(players, draft)
   const blockingError = draftBlockingError(summary)
+  const strength = ratings ? teamStrength(players, draft, ratings) : null
 
   if (!isReady || !roundId) {
     return (
@@ -100,6 +110,53 @@ export function LineupBuilderPage({
         position,
       },
     }))
+    setError('')
+  }
+
+  async function loadRatings(): Promise<Record<string, number>> {
+    if (ratings) {
+      return ratings
+    }
+
+    const withHistory = players.filter((player) => !player.isGuest)
+    const results = await Promise.all(
+      withHistory.map(async (player) => {
+        if (!groupId) {
+          return [player.id, null] as const
+        }
+
+        const { data, error: rpcError } = await supabase.rpc('get_player_round_history', {
+          target_group_id: groupId,
+          target_player_id: player.id,
+        })
+
+        if (rpcError) {
+          console.error('Erro ao buscar overall para o sorteio:', rpcError)
+          return [player.id, null] as const
+        }
+
+        const history = normalizeHistory((data ?? []) as PlayerHistoryRow[])
+        return [player.id, ratePlayer(history).overall] as const
+      }),
+    )
+
+    const loaded: Record<string, number> = {}
+
+    for (const [playerId, overall] of results) {
+      if (overall !== null) {
+        loaded[playerId] = overall
+      }
+    }
+
+    setRatings(loaded)
+    return loaded
+  }
+
+  async function handleBalancedDraw() {
+    setIsBalancing(true)
+    const loaded = await loadRatings()
+    setIsBalancing(false)
+    setDraft((current) => drawBalancedTeams(players, current, loaded))
     setError('')
   }
 
@@ -189,7 +246,23 @@ export function LineupBuilderPage({
         </div>
       </div>
 
+      {strength && (strength.blue !== null || strength.black !== null) && (
+        <p className="lineup-builder__strength" data-testid="team-strength">
+          Força média: <strong className="is-blue">Azul {strength.blue ?? '-'}</strong>
+          {' × '}
+          <strong className="is-black">{strength.black ?? '-'} Preto</strong>
+        </p>
+      )}
+
       <div className="lineup-builder__tools">
+        <button
+          className="primary-action-button lineup-builder__balance"
+          type="button"
+          disabled={isBalancing || !players.some((player) => player.confirmation === 'inside')}
+          onClick={() => void handleBalancedDraw()}
+        >
+          {isBalancing ? 'Calculando...' : 'Sortear equilibrado'}
+        </button>
         <button
           className="secondary-action-button"
           type="button"
@@ -239,6 +312,11 @@ export function LineupBuilderPage({
               <div className="lineup-row__head">
                 <span className="player-avatar"><AvatarContent name={player.name} avatarPath={player.avatarUrl} /></span>
                 <strong>{player.name}</strong>
+                {ratings && player.confirmation === 'inside' && (
+                  <span className="lineup-row__overall" aria-label={`Overall ${ratings[player.id] ?? 58}`}>
+                    {ratings[player.id] ?? 58}
+                  </span>
+                )}
                 {player.isGuest ? (
                   <span
                     className={`guest-tag ${player.confirmation === 'inside' ? '' : 'guest-tag--waiting'}`}

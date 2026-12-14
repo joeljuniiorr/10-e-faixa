@@ -3995,3 +3995,46 @@ a.profile-button {
   background: var(--brand);
   color: #ffffff;
 }
+
+/* ---------- Sorteio equilibrado ---------- */
+.lineup-builder__tools .lineup-builder__balance {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.lineup-builder__strength {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.lineup-builder__strength strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.lineup-builder__strength .is-blue {
+  color: var(--team-blue);
+}
+
+.lineup-builder__strength .is-black {
+  color: var(--team-black);
+}
+
+.lineup-row__overall {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
