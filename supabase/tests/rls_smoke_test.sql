@@ -1393,6 +1393,38 @@ select pg_temp.expect_error($q$
 $q$, 'visitante sem login não salva inscrição');
 reset role;
 
+-- ---------- Excluir a própria conta ----------
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.delete_my_account()
+$q$, 'visitante sem login não exclui conta');
+reset role;
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect_error($q$
+  select public.delete_my_account()
+$q$, 'único admin com grupo ativo não exclui a conta');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000d');
+select public.delete_my_account();
+select pg_temp.logout();
+select pg_temp.expect(
+  (select name = 'Ex-jogador' and nickname is null and avatar_url is null and auth_user_id is null
+     from public.players where id = '10000000-0000-0000-0000-00000000000d'),
+  'conta excluída vira Ex-jogador sem login');
+select pg_temp.expect(
+  not exists (select 1 from auth.users where id = '00000000-0000-0000-0000-00000000000d'),
+  'login da conta excluída some');
+select pg_temp.expect(
+  not exists (select 1 from public.group_members
+               where player_id = '10000000-0000-0000-0000-00000000000d' and active),
+  'conta excluída sai dos grupos');
+select pg_temp.expect(
+  exists (select 1 from public.round_assignments
+           where player_id = '10000000-0000-0000-0000-00000000000d'),
+  'histórico dos jogos continua');
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;

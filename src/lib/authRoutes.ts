@@ -7,3 +7,5 @@ export const invitePathPattern = '/convite/:token'
 export function getInviteUrl(token: string) {
   return `${window.location.origin}/convite/${token}`
 }
+
+export const privacyPath = '/privacidade'

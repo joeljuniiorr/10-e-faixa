@@ -190,6 +190,7 @@ export function PlayerHero({
                 type="button"
                 aria-pressed={pinnedSkill === skill || (!pinnedSkill && activeSkill === skill)}
                 className={pinnedSkill === skill ? 'is-pinned' : undefined}
+                data-haptic="light"
                 onClick={() => {
                   setPinnedSkill(pinnedSkill === skill ? null : skill)
                   setPaused(false)

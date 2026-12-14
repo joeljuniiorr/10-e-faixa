@@ -9,9 +9,11 @@ import './index.css'
 import App from './App.tsx'
 import { startInstallPromptListener } from './lib/installPrompt'
 import { registerServiceWorker } from './lib/serviceWorker'
+import { startHaptics } from './lib/haptics'
 
 startInstallPromptListener()
 registerServiceWorker()
+startHaptics()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
