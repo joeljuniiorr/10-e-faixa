@@ -128,9 +128,22 @@ uniform float uTorsoZ;
 
 float kitStep(float d, float w) { return smoothstep(-w, w, d); }
 
-float kitCollar(vec3 p) {
-  // Gola redonda, mais funda na frente.
-  return uNeckY - 0.012 - 0.05 * smoothstep(uNeckZ, uNeckZ + 0.1, p.z);
+// Gola redonda: acima da linha da gola só fica pele dentro do "buraco"
+// do pescoço; ombros e trapézio continuam cobertos pela camisa.
+float kitCollarCut(vec3 p) {
+  return uNeckY - 0.028 - 0.035 * smoothstep(0.0, 0.09, p.z - uNeckZ);
+}
+
+float kitNeckHole(vec3 p) {
+  vec2 d = vec2(p.x, p.z - uNeckZ - 0.012) / vec2(0.082, 0.078);
+  return length(d);
+}
+
+// 1 = coberto pela parte de cima da camisa (tronco, ombros), 0 = pescoço/cabeça.
+float kitTop(vec3 p, float w) {
+  float belowCut = 1.0 - kitStep(p.y - kitCollarCut(p), w);
+  float shoulders = kitStep(kitNeckHole(p) - 1.0, w * 6.0) * (1.0 - kitStep(p.y - (uNeckY + 0.055), w));
+  return max(belowCut, shoulders);
 }
 
 // x camisa, y calção, z meião, w chuteira
@@ -139,7 +152,7 @@ vec4 kitRegions(vec3 p, float hint, float w) {
   float body = 1.0 - arm;
   float t = abs(p.x) - uShoulderX;
   float sleeve = arm * (1.0 - kitStep(t - uSleeve, w));
-  float torso = body * kitStep(p.y - uHemY, w) * (1.0 - kitStep(p.y - kitCollar(p), w));
+  float torso = body * kitStep(p.y - uHemY, w) * kitTop(p, w);
   float below = body * (1.0 - kitStep(p.y - uHemY, w));
   return vec4(
     max(torso, sleeve),
@@ -215,7 +228,9 @@ float kitRough = 0.85;
   vec3 shirt = uShirt * (1.0 + 0.07 * stripe);
 
   // Friso na gola, na barra e no punho da manga.
-  float collarEdge = k.x * (1.0 - arm) * kitStep(p.y - (kitCollar(p) - 0.014), w);
+  float collarEdge = k.x * (1.0 - arm)
+    * (1.0 - kitStep(kitNeckHole(p) - 1.16, w * 6.0))
+    * kitStep(p.y - (kitCollarCut(p) - 0.016), w);
   float hem = k.x * (1.0 - arm) * (1.0 - kitStep(p.y - (uHemY + 0.014), w));
   float cuff = k.x * arm * kitStep(abs(p.x) - uShoulderX - (uSleeve - 0.016), wx);
   shirt = mix(shirt, uTrim, clamp(collarEdge + cuff + hem, 0.0, 1.0));
