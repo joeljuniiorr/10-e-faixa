@@ -15,9 +15,13 @@ import {
 } from '../utils/playerRoundOutcome'
 import { AvatarContent } from '../components/AvatarContent'
 import { PlayerEvolution } from '../components/PlayerEvolution'
+import { PlayerCard } from '../components/PlayerCard'
+import { usePlayerHistory } from '../hooks/usePlayerHistory'
 
 type PlayerPageProps = {
   groupId: string | null
+  groupName: string
+  currentPlayerId: string | null
   players: Player[]
   assignments: RoundPlayerAssignment[]
   roundResult: RoundResult | null
@@ -151,6 +155,8 @@ function getOutcomeLabel(
 
 export function PlayerPage({
   groupId,
+  groupName,
+  currentPlayerId,
   players,
   assignments,
   roundResult,
@@ -170,6 +176,10 @@ export function PlayerPage({
     useState<string | null>(null)
 
   const targetPlayerId = player?.id ?? null
+  const { history, hasError: historyError } = usePlayerHistory(
+    groupId,
+    targetPlayerId,
+  )
 
   useEffect(() => {
     let ignoreResult = false
@@ -297,6 +307,13 @@ const playerOutcome = getPlayerRoundOutcome(
           </p>
         </div>
       </header>
+
+      <PlayerCard
+        player={player}
+        groupName={groupName}
+        history={history}
+        isMe={player.id === currentPlayerId}
+      />
 
       <section className="profile-card">
         <p className="eyebrow">Próxima rodada</p>
@@ -450,7 +467,7 @@ const playerOutcome = getPlayerRoundOutcome(
           )}
       </section>
 
-      <PlayerEvolution groupId={groupId} playerId={player.id} />
+      <PlayerEvolution history={history} hasError={historyError} />
     </section>
   )
 }

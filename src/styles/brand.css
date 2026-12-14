@@ -2496,3 +2496,218 @@ a.profile-button {
   font-size: 0.6875rem;
   text-transform: uppercase;
 }
+
+/* ---------- Carta do jogador ---------- */
+.player-card-section {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.player-card {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 300px);
+  padding: 20px 20px 18px;
+  border-radius: 28px;
+  background: linear-gradient(150deg, var(--card-from), var(--card-to));
+  color: var(--card-text);
+  box-shadow:
+    0 22px 40px rgb(12 42 27 / 28%),
+    inset 0 0 0 2px rgb(255 255 255 / 25%);
+  animation: card-in 500ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.player-card--bronze {
+  --card-from: #b9773f;
+  --card-to: #5a3216;
+  --card-text: #fff7ef;
+  --card-accent: #ffd3a8;
+}
+
+.player-card--silver {
+  --card-from: #e3e8eb;
+  --card-to: #7d8992;
+  --card-text: #0c1a22;
+  --card-accent: #0c2a1b;
+}
+
+.player-card--gold {
+  --card-from: #f8dc7a;
+  --card-to: #b8860b;
+  --card-text: #1d1400;
+  --card-accent: #0c2a1b;
+}
+
+.player-card--legend {
+  --card-from: #d7ff3a;
+  --card-to: #13a150;
+  --card-text: #06170e;
+  --card-accent: #0c2a1b;
+}
+
+.player-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 35%) 45%, transparent 60%);
+  transform: translateX(-100%);
+  animation: card-shine 2.8s ease 600ms 1;
+  pointer-events: none;
+}
+
+.player-card__band {
+  position: absolute;
+  top: 56%;
+  left: -20%;
+  width: 140%;
+  height: 34px;
+  background: rgb(12 42 27 / 16%);
+  transform: rotate(-12deg);
+}
+
+.player-card > *:not(.player-card__band) {
+  position: relative;
+}
+
+.player-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.player-card__overall {
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+}
+
+.player-card__overall strong {
+  font-family: var(--font-display);
+  font-size: 4.25rem;
+  font-weight: 800;
+}
+
+.player-card__overall span {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.player-card__overall small {
+  margin-top: 4px;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.player-card__photo.player-avatar {
+  width: 128px;
+  height: 128px;
+  border: 4px solid var(--card-accent);
+  background: var(--brand);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 3.25rem;
+}
+
+.player-card__name {
+  margin: 12px 0 8px;
+  overflow: hidden;
+  padding-bottom: 8px;
+  border-bottom: 2px solid color-mix(in srgb, var(--card-text) 30%, transparent);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.player-card__attributes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, auto);
+  gap: 4px 18px;
+  margin: 0;
+}
+
+.player-card__attributes div {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.player-card__attributes dd {
+  margin: 0;
+  min-width: 2ch;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+.player-card__attributes dt {
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.player-card__attributes abbr {
+  text-decoration: none;
+}
+
+.player-card__hint {
+  max-width: 320px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.player-card__share {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.player-card--loading {
+  display: grid;
+  min-height: 200px;
+  place-items: center;
+  color: var(--text-muted);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotateX(18deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes card-shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-card,
+  .player-card::after {
+    animation: none;
+  }
+}
