@@ -941,3 +941,65 @@ a.profile-button {
 .avatar-form .login-message {
   margin: 4px 0 0;
 }
+
+/* ---------- Compartilhar no WhatsApp ---------- */
+.share-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.share-actions__whatsapp {
+  display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  white-space: nowrap;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: #1fa855;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.share-actions__whatsapp:hover {
+  background: #178a45;
+}
+
+.share-actions__copy {
+  flex: 0 1 auto;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.share-actions__whatsapp:focus-visible,
+.share-actions__copy:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.share-actions__whatsapp svg {
+  flex-shrink: 0;
+}
+
+.share-actions__copy {
+  flex: 0 0 auto;
+}
+
+.share-actions__whatsapp,
+.share-actions__copy {
+  padding: 0 12px;
+  font-size: 0.95rem;
+}

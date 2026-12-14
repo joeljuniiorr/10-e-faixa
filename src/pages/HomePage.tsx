@@ -1,5 +1,7 @@
 import { ConfirmationCard } from '../components/ConfirmationCard'
-import type { ConfirmationStatus } from '../data/players'
+import type { ConfirmationStatus, Player } from '../data/players'
+import { ShareActions } from '../components/ShareActions'
+import { buildAttendanceShareText } from '../utils/shareText'
 
 type ConfirmationChoice = Exclude<
   ConfirmationStatus,
@@ -17,6 +19,7 @@ type HomePageProps = {
   outsideCount: number
   pendingCount: number
   playersCount: number
+  players: Player[]
   onConfirm: (confirmation: ConfirmationChoice) => void
 }
 
@@ -30,6 +33,7 @@ export function HomePage({
   outsideCount,
   pendingCount,
   playersCount,
+  players,
   groupName,
   onConfirm,
 }: HomePageProps) {
@@ -78,6 +82,20 @@ export function HomePage({
             <span>Pendentes</span>
           </div>
         </div>
+
+        {players.length > 0 && (
+          <ShareActions
+            label="Enviar no WhatsApp"
+            text={buildAttendanceShareText(
+              {
+                groupName,
+                roundDateLabel: formattedRoundDate,
+                appUrl: window.location.origin,
+              },
+              players,
+            )}
+          />
+        )}
       </section>
     </>
   )
