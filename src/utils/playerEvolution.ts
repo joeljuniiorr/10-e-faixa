@@ -9,9 +9,11 @@ export type PlayerRoundHistory = {
   roundId: string
   scheduledAt: string
   team: 'blue' | 'black'
+  position: 'goalkeeper' | 'line' | 'reserve'
   goals: number
   assists: number
   saves: number
+  goalsAgainst: number
   outcome: HistoryOutcome
   scoreLabel: string
   average: number | null
@@ -40,9 +42,14 @@ export function normalizeHistory(rows: PlayerHistoryRow[]): PlayerRoundHistory[]
       roundId: row.round_id,
       scheduledAt: row.scheduled_at,
       team: row.team,
+      position:
+        row.position === 'goalkeeper' || row.position === 'reserve'
+          ? row.position
+          : 'line',
       goals: Number(row.goals) || 0,
       assists: Number(row.assists) || 0,
       saves: Number(row.goalkeeper_saves) || 0,
+      goalsAgainst: theirs,
       outcome: mine > theirs ? 'win' : mine === theirs ? 'draw' : 'loss',
       scoreLabel: `${row.blue_score} x ${row.black_score}`,
       average:

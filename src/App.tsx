@@ -1384,6 +1384,8 @@ return (
         element={protect(
           <PlayerPage
             groupId={activeGroup?.id ?? null}
+            groupName={activeGroup?.name ?? '10 e Faixa'}
+            currentPlayerId={authenticatedPlayer?.id ?? null}
             players={players}
             assignments={roundAssignments}
             roundResult={roundResult}

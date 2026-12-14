@@ -16,17 +16,19 @@ export type MvpCardData = {
   footer: string
 }
 
-const width = 1080
-const height = 1350
+export const cardWidth = 1080
+export const cardHeight = 1350
+const width = cardWidth
+const height = cardHeight
 const ink = '#0c2a1b'
 const lime = '#d7ff3a'
 const brand = '#13a150'
-const display = '"Barlow Condensed", "Inter Variable", system-ui, sans-serif'
-const body = '"Inter Variable", system-ui, sans-serif'
+export const display = '"Barlow Condensed", "Inter Variable", system-ui, sans-serif'
+export const body = '"Inter Variable", system-ui, sans-serif'
 
-const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64"><defs><clipPath id="t"><rect width="64" height="64" rx="16"/></clipPath></defs><g clip-path="url(#t)"><rect width="64" height="64" fill="#0C2A1B"/><path d="M13 9H24.5V55H13V24.5L6 28.5V18.5Z" fill="#FFFFFF"/><rect x="32" y="14.5" width="21" height="35" rx="10.5" fill="none" stroke="#FFFFFF" stroke-width="11"/><g transform="rotate(-12 32 40.0)"><path d="M-8 32.4Q32 36.4 72 32.4V48.4Q32 52.4 -8 48.4Z" fill="#06170e" opacity=".6"/><path d="M-8 30Q32 34 72 30V46Q32 50 -8 46Z" fill="#D7FF3A"/><path d="M-8 30Q32 34 72 30V33Q32 37 -8 33Z" fill="#FFFFFF" opacity=".3"/><path d="M35.15 36.55A4.9 4.9 0 1 0 35.15 44.05" fill="none" stroke="#0C2A1B" stroke-width="3.8" stroke-linecap="round"/></g></g></svg>`
+export const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64"><defs><clipPath id="t"><rect width="64" height="64" rx="16"/></clipPath></defs><g clip-path="url(#t)"><rect width="64" height="64" fill="#0C2A1B"/><path d="M13 9H24.5V55H13V24.5L6 28.5V18.5Z" fill="#FFFFFF"/><rect x="32" y="14.5" width="21" height="35" rx="10.5" fill="none" stroke="#FFFFFF" stroke-width="11"/><g transform="rotate(-12 32 40.0)"><path d="M-8 32.4Q32 36.4 72 32.4V48.4Q32 52.4 -8 48.4Z" fill="#06170e" opacity=".6"/><path d="M-8 30Q32 34 72 30V46Q32 50 -8 46Z" fill="#D7FF3A"/><path d="M-8 30Q32 34 72 30V33Q32 37 -8 33Z" fill="#FFFFFF" opacity=".3"/><path d="M35.15 36.55A4.9 4.9 0 1 0 35.15 44.05" fill="none" stroke="#0C2A1B" stroke-width="3.8" stroke-linecap="round"/></g></g></svg>`
 
-function loadImage(src: string, crossOrigin = false): Promise<HTMLImageElement | null> {
+export function loadImage(src: string, crossOrigin = false): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const image = new Image()
 
@@ -47,7 +49,7 @@ function loadImage(src: string, crossOrigin = false): Promise<HTMLImageElement |
   })
 }
 
-function fitFont(
+export function fitFont(
   context: CanvasRenderingContext2D,
   text: string,
   maxWidth: number,
@@ -63,7 +65,7 @@ function fitFont(
   } while (context.measureText(text).width > maxWidth && size > 24)
 }
 
-function initials(name: string): string {
+export function initials(name: string): string {
   return name
     .split(' ')
     .filter(Boolean)

@@ -1,19 +1,16 @@
-import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { useState } from 'react'
 import {
   niceMax,
-  normalizeHistory,
   shortRoundDate,
   summarizeEvolution,
   type HistoryOutcome,
-  type PlayerHistoryRow,
   type PlayerRoundHistory,
 } from '../utils/playerEvolution'
 import { formatRating } from '../utils/roundMvp'
 
 type PlayerEvolutionProps = {
-  groupId: string | null
-  playerId: string
+  history: PlayerRoundHistory[] | null
+  hasError: boolean
 }
 
 const outcomeShort: Record<HistoryOutcome, string> = {
@@ -34,44 +31,7 @@ const maxRounds = 12
  * Evolução do jogador: resumo, forma recente e dois gráficos simples
  * (nota da galera e participação em gols) das últimas rodadas.
  */
-export function PlayerEvolution({ groupId, playerId }: PlayerEvolutionProps) {
-  const [history, setHistory] = useState<PlayerRoundHistory[] | null>(null)
-  const [hasError, setHasError] = useState(false)
-
-  useEffect(() => {
-    if (!groupId) {
-      return
-    }
-
-    let ignoreResult = false
-
-    async function loadHistory() {
-      const { data, error } = await supabase.rpc('get_player_round_history', {
-        target_group_id: groupId,
-        target_player_id: playerId,
-      })
-
-      if (ignoreResult) {
-        return
-      }
-
-      if (error) {
-        console.error('Erro ao carregar a evolução:', error)
-        setHasError(true)
-        return
-      }
-
-      setHasError(false)
-      setHistory(normalizeHistory((data ?? []) as PlayerHistoryRow[]))
-    }
-
-    void loadHistory()
-
-    return () => {
-      ignoreResult = true
-    }
-  }, [groupId, playerId])
-
+export function PlayerEvolution({ history, hasError }: PlayerEvolutionProps) {
   if (hasError) {
     return (
       <section className="profile-card evolution">
