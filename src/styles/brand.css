@@ -1652,3 +1652,448 @@ a.profile-button {
     transition: none;
   }
 }
+
+/* ---------- Jogo ao vivo ---------- */
+.live-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 0;
+  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(120deg, var(--ink) 0%, #164b30 100%);
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: var(--shadow-float);
+}
+
+.live-cta__dot,
+.live-badge__dot {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff4d3d;
+  box-shadow: 0 0 0 0 rgb(255 77 61 / 60%);
+  animation: live-pulse 1.6s ease-out infinite;
+}
+
+.live-cta__text {
+  display: grid;
+  flex: 1;
+}
+
+.live-cta__text strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.live-cta__text small {
+  color: rgb(255 255 255 / 70%);
+}
+
+.live-cta__arrow {
+  color: var(--accent);
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(255 77 61 / 60%); }
+  70% { box-shadow: 0 0 0 10px rgb(255 77 61 / 0%); }
+  100% { box-shadow: 0 0 0 0 rgb(255 77 61 / 0%); }
+}
+
+.live-page {
+  display: grid;
+  gap: 16px;
+}
+
+.live-page .back-link {
+  margin-bottom: 0;
+}
+
+.live-page .players-card {
+  margin-top: 0;
+}
+
+.live-board {
+  padding: 18px 18px 20px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% -40%, rgb(215 255 58 / 22%), transparent 60%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 2.5%) 0 28px, transparent 28px 56px),
+    linear-gradient(180deg, #0f3a24 0%, var(--ink) 100%);
+  color: #ffffff;
+  box-shadow: var(--shadow-float);
+  text-align: center;
+}
+
+.live-board__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.live-board__group {
+  overflow: hidden;
+  color: rgb(255 255 255 / 60%);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(255 77 61 / 18%);
+  color: #ffd2cc;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.live-badge--paused {
+  background: rgb(255 255 255 / 10%);
+  color: rgb(255 255 255 / 80%);
+}
+
+.live-badge--finished {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.live-score {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.live-score__team {
+  display: grid;
+  gap: 2px;
+}
+
+.live-score__team span {
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.live-score__team--blue span {
+  color: #8fb6ff;
+}
+
+.live-score__team--black span {
+  color: #d9dee1;
+}
+
+.live-score__team strong {
+  font-family: var(--font-display);
+  font-size: 5.5rem;
+  font-weight: 800;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-score__x {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+}
+
+.live-clock {
+  margin: 8px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-clock strong {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+}
+
+.live-clock span {
+  color: rgb(255 255 255 / 55%);
+  font-weight: 700;
+}
+
+.live-clock-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.live-clock-button {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 14%);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.live-clock-button--start {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.live-clock-button--ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%);
+}
+
+.live-goal-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.live-goal-button {
+  min-height: 72px;
+  border: 0;
+  border-radius: 20px;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: transform 120ms ease;
+}
+
+.live-goal-button:active {
+  transform: scale(0.97);
+}
+
+.live-goal-button--blue {
+  background: linear-gradient(160deg, #2f74ef, var(--team-blue));
+}
+
+.live-goal-button--black {
+  background: linear-gradient(160deg, #343b40, var(--team-black));
+}
+
+.live-sheet {
+  border-width: 2px;
+}
+
+.live-sheet--blue {
+  border-color: var(--team-blue);
+}
+
+.live-sheet--black {
+  border-color: var(--team-black);
+}
+
+.live-sheet h2 {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.live-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.live-pick {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.live-pick:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.live-pick .player-avatar {
+  width: 44px;
+  height: 44px;
+}
+
+.live-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.live-teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.live-team {
+  padding: 16px 14px;
+  border-top: 5px solid var(--team-blue);
+}
+
+.live-team--black {
+  border-top-color: var(--team-black);
+}
+
+.live-team h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  text-transform: uppercase;
+}
+
+.live-team ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.live-team li {
+  display: grid;
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.live-team__name small {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.live-team__marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+
+.live-team__marks:empty {
+  display: none;
+}
+
+.live-save-button {
+  justify-self: start;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.live-timeline__list {
+  display: grid;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.live-event {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding-left: 10px;
+  border-left: 4px solid var(--team-blue);
+  border-bottom: 1px solid var(--line);
+}
+
+.live-event--black {
+  border-left-color: var(--team-black);
+}
+
+.live-event:last-child {
+  border-bottom: 0;
+}
+
+.live-event__minute {
+  flex: 0 0 34px;
+  color: var(--brand-strong);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.live-event__text {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.live-event--save .live-event__text {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.live-finish {
+  display: grid;
+  gap: 10px;
+}
+
+.live-finish h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.live-finish p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.live-finish__button {
+  min-height: 56px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-cta__dot,
+  .live-badge__dot {
+    animation: none;
+  }
+
+  .live-goal-button {
+    transition: none;
+  }
+}

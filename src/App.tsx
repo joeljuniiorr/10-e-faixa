@@ -21,6 +21,7 @@ import { InvitePage } from './pages/InvitePage'
 import { RankingsPage } from './pages/RankingsPage'
 import { LineupBuilderPage } from './pages/LineupBuilderPage'
 import { FinancePage } from './pages/FinancePage'
+import { LiveMatchPage } from './pages/LiveMatchPage'
 import { AppNoticeBanner } from './components/AppNoticeBanner'
 import { BrandLogo } from './components/BrandLogo'
 import { AvatarContent } from './components/AvatarContent'
@@ -1249,6 +1250,34 @@ return (
               setRoundAssignments(lineup)
               showNotice('success', 'Times salvos.')
             }}
+          />
+          )}
+      />
+
+      <Route
+        path="/jogos/ao-vivo"
+        element={protect(
+          <LiveMatchPage
+            roundId={activeRoundId ?? null}
+            groupName={activeGroup?.name ?? '10 e Faixa'}
+            isReady={Boolean(currentPlayer)}
+            isAdmin={currentPlayer?.role === 'admin'}
+            players={players}
+            assignments={roundAssignments}
+            matchMinutes={
+              activeRound
+                ? Math.max(
+                    1,
+                    Math.round(
+                      (new Date(activeRound.endsAt).getTime() -
+                        new Date(activeRound.scheduledAt).getTime()) /
+                        60000,
+                    ),
+                  )
+                : 60
+            }
+            onFinished={setRoundResult}
+            onNotice={showNotice}
           />
           )}
       />
