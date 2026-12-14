@@ -529,6 +529,59 @@ select pg_temp.expect_error($q$
 $q$, 'visitante sem login não troca foto');
 reset role;
 
+-- ---------- Visual do boneco 3D ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect(
+  (public.update_my_avatar_look(
+    '{"skin":"#a8693f","hairStyle":"black","hairColor":"#16110d","beard":true,"kit":"black","number":7,"boots":"#ff5a36"}'::jsonb
+  ))->>'hairStyle' = 'black',
+  'jogador salva o visual do próprio boneco');
+select pg_temp.expect(
+  (select avatar_look->>'number' = '7' from public.players
+   where id = '10000000-0000-0000-0000-00000000000b'),
+  'visual fica gravado na linha do jogador');
+select pg_temp.expect(
+  (select avatar_look is null from public.players
+   where id = '10000000-0000-0000-0000-00000000000c'),
+  'visual dos outros não muda');
+select pg_temp.expect_error($q$
+  select public.update_my_avatar_look('{"script":"<b>oi</b>"}'::jsonb)
+$q$, 'visual com chave desconhecida');
+select pg_temp.expect_error($q$
+  select public.update_my_avatar_look('{"skin":"red"}'::jsonb)
+$q$, 'visual com cor fora do formato');
+select pg_temp.expect_error($q$
+  select public.update_my_avatar_look('{"number":100}'::jsonb)
+$q$, 'número de camisa acima de 99');
+select pg_temp.expect_error($q$
+  select public.update_my_avatar_look('{"number":2.5}'::jsonb)
+$q$, 'número de camisa quebrado');
+select pg_temp.expect_error($q$
+  select public.update_my_avatar_look('[1,2]'::jsonb)
+$q$, 'visual que não é objeto');
+with tentativa as (
+  update public.players set avatar_look = '{}'::jsonb
+  where id = '10000000-0000-0000-0000-00000000000c'
+  returning 1
+)
+select pg_temp.expect(
+  (select count(*) from tentativa) = 0,
+  'ninguém grava visual direto na tabela');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect(
+  (select avatar_look->>'kit' = 'black' from public.players
+   where id = '10000000-0000-0000-0000-00000000000b'),
+  'colega do grupo enxerga o boneco do outro');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.update_my_avatar_look('{}'::jsonb)
+$q$, 'visitante sem login não mexe no boneco');
+reset role;
+
 -- ---------- Financeiro ----------
 select pg_temp.login('00000000-0000-0000-0000-00000000000a');
 select public.admin_save_finance_settings('20000000-0000-0000-0000-000000000001', 5000, 10, '  pix@grupo.com ');

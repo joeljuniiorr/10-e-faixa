@@ -1165,6 +1165,8 @@ return (
         element={protect(
           <HomePage
           groupId={activeGroup?.id ?? null}
+          currentPlayerId={authenticatedPlayer?.id ?? null}
+          onNotice={showNotice}
           groupName={
             activeGroup?.name ?? '10 e Faixa'
           }

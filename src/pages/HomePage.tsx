@@ -4,6 +4,9 @@ import { ShareActions } from '../components/ShareActions'
 import { AttendanceList } from '../components/AttendanceList'
 import { InstallAppCard } from '../components/InstallAppCard'
 import { RoundMvpSpotlight } from '../components/RoundMvpSpotlight'
+import { PlayerHero } from '../components/PlayerHero'
+import { usePlayerHistory } from '../hooks/usePlayerHistory'
+import type { AppNoticeKind } from '../hooks/useAppNotice'
 import { buildAttendanceShareText } from '../utils/shareText'
 
 type ConfirmationChoice = Exclude<
@@ -13,6 +16,8 @@ type ConfirmationChoice = Exclude<
 
 type HomePageProps = {
   groupId: string | null
+  currentPlayerId: string | null
+  onNotice: (kind: AppNoticeKind, message: string) => void
   groupName: string
   formattedRoundDate: string
   currentConfirmation: ConfirmationStatus | undefined
@@ -29,6 +34,8 @@ type HomePageProps = {
 
 export function HomePage({
   groupId,
+  currentPlayerId,
+  onNotice,
   formattedRoundDate,
   currentConfirmation,
   isConfirmationOpen,
@@ -42,8 +49,22 @@ export function HomePage({
   groupName,
   onConfirm,
 }: HomePageProps) {
+  const { history } = usePlayerHistory(groupId, currentPlayerId)
+  const me = players.find((player) => player.id === currentPlayerId) ?? null
+
   return (
     <>
+      {me && (
+        <PlayerHero
+          player={me}
+          groupName={groupName}
+          history={history}
+          isMe
+          isCaptain={me.role === 'admin'}
+          onNotice={onNotice}
+        />
+      )}
+
       <section className="welcome">
         <p className="eyebrow">Próxima rodada</p>
         <h1>{groupName}</h1>

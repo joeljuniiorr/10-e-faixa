@@ -2711,3 +2711,478 @@ a.profile-button {
     animation: none;
   }
 }
+
+/* ---------- Boneco 3D (herói da tela inicial) ---------- */
+.player-hero {
+  --hero-glow: rgb(215 255 58 / 28%);
+  --hero-badge-from: #e3e8eb;
+  --hero-badge-to: #7d8992;
+  --hero-badge-text: #0c1a22;
+  position: relative;
+  margin-bottom: 18px;
+  padding: 0 0 16px;
+  overflow: hidden;
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 70% at 50% 18%, var(--hero-glow), transparent 62%),
+    linear-gradient(180deg, #0c2a1b 0%, #0f3a24 58%, #0a2216 100%);
+  color: #f4fff0;
+  box-shadow: 0 24px 48px rgb(12 42 27 / 30%);
+}
+
+.player-hero--bronze {
+  --hero-badge-from: #d08a4c;
+  --hero-badge-to: #5a3216;
+  --hero-badge-text: #fff7ef;
+}
+
+.player-hero--gold {
+  --hero-glow: rgb(248 220 122 / 30%);
+  --hero-badge-from: #f8dc7a;
+  --hero-badge-to: #b8860b;
+  --hero-badge-text: #1d1400;
+}
+
+.player-hero--legend {
+  --hero-glow: rgb(215 255 58 / 42%);
+  --hero-badge-from: #d7ff3a;
+  --hero-badge-to: #13a150;
+  --hero-badge-text: #06170e;
+}
+
+.player-hero__stage {
+  position: relative;
+  height: clamp(320px, 86vw, 410px);
+}
+
+.player-hero__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.player-hero__canvas:active {
+  cursor: grabbing;
+}
+
+.player-hero__loading,
+.player-hero__fallback {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  height: 100%;
+  color: rgb(244 255 240 / 75%);
+  font-weight: 600;
+  text-align: center;
+}
+
+.player-hero__loading::before {
+  content: '';
+  width: 56px;
+  height: 56px;
+  border: 4px solid rgb(215 255 58 / 25%);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: hero-spin 900ms linear infinite;
+}
+
+@keyframes hero-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.player-hero__fallback .player-avatar {
+  width: 120px;
+  height: 120px;
+  font-size: 2.6rem;
+}
+
+.player-hero__badge {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: grid;
+  justify-items: center;
+  min-width: 72px;
+  padding: 10px 10px 8px;
+  border-radius: 18px;
+  background: linear-gradient(150deg, var(--hero-badge-from), var(--hero-badge-to));
+  color: var(--hero-badge-text);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 30%), inset 0 0 0 2px rgb(255 255 255 / 30%);
+  pointer-events: none;
+}
+
+.player-hero__badge strong {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  line-height: 0.9;
+}
+
+.player-hero__badge span {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.player-hero__badge small {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.player-hero__identity {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  max-width: 52%;
+  text-align: right;
+  pointer-events: none;
+}
+
+.player-hero__identity .eyebrow {
+  margin: 0;
+  color: var(--accent);
+}
+
+.player-hero__identity h2 {
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.player-hero__identity p:last-child {
+  margin: 4px 0 0;
+  color: rgb(244 255 240 / 75%);
+  font-size: 0.85rem;
+}
+
+.player-hero__hint {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: rgb(244 255 240 / 60%);
+  font-size: 0.75rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.player-hero__attributes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 14px 12px;
+}
+
+.player-hero__attributes div {
+  display: grid;
+  justify-items: center;
+  padding: 8px 2px 6px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 8%);
+}
+
+.player-hero__attributes dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.player-hero__attributes dt {
+  color: rgb(244 255 240 / 70%);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.player-hero__attributes abbr {
+  text-decoration: none;
+}
+
+.player-hero__controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 14px;
+}
+
+.player-hero__skills {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+}
+
+.player-hero__skills button,
+.player-hero__pause {
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.player-hero__skills button {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  background: transparent;
+  color: rgb(244 255 240 / 80%);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.player-hero__skills button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.player-hero__skills button.is-pinned {
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+.player-hero__pause {
+  padding: 0 14px;
+  background: rgb(255 255 255 / 12%);
+  color: #f4fff0;
+}
+
+.player-hero__skills button:focus-visible,
+.player-hero__pause:focus-visible,
+.player-hero__customize:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.player-hero__customize {
+  display: block;
+  width: calc(100% - 28px);
+  min-height: 46px;
+  margin: 12px 14px 0;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.player-hero__customize:hover {
+  background: rgb(215 255 58 / 12%);
+}
+
+/* Página do jogador: o boneco fica mais baixo. */
+.player-page .player-hero__stage {
+  height: clamp(300px, 80vw, 380px);
+}
+
+/* ---------- Personalizar boneco ---------- */
+.look-editor {
+  display: grid;
+  gap: 14px;
+  margin: 14px 14px 0;
+  padding: 16px;
+  border-radius: 20px;
+  background: #ffffff;
+  color: var(--ink);
+  animation: card-in 300ms ease both;
+}
+
+.look-editor__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.look-editor__group legend,
+.look-editor__number span {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.look-editor__swatches,
+.look-editor__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.look-swatch {
+  position: relative;
+  cursor: pointer;
+}
+
+.look-swatch input,
+.look-chip input,
+.look-editor__toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.look-swatch span[aria-hidden='true'] {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
+  transition: transform 140ms ease;
+}
+
+.look-swatch input:checked + span {
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px var(--ink);
+  transform: scale(1.06);
+}
+
+.look-swatch input:focus-visible + span,
+.look-chip input:focus-visible + span,
+.look-editor__toggle input:focus-visible + span {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.look-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.look-chip input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--accent);
+}
+
+.look-chip--blue input:checked + span {
+  border-color: var(--team-blue);
+  background: var(--team-blue);
+  color: #ffffff;
+}
+
+.look-chip--black input:checked + span {
+  border-color: var(--team-black);
+  background: var(--team-black);
+  color: var(--accent);
+}
+
+.look-editor__row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.look-editor__number {
+  display: grid;
+}
+
+.look-editor__number input {
+  width: 84px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.look-editor__toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.look-editor__toggle span::before {
+  content: '';
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  margin-right: 10px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  vertical-align: middle;
+  transition: background 160ms ease;
+}
+
+.look-editor__toggle input:checked + span::before {
+  background: var(--brand);
+}
+
+.look-editor__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.look-editor__save,
+.look-editor__cancel {
+  min-height: 46px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.look-editor__save {
+  flex: 1;
+  border: 0;
+  background: var(--ink);
+  color: var(--accent);
+}
+
+.look-editor__cancel {
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+}
+
+.look-editor__save:disabled,
+.look-editor__cancel:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-hero__loading::before {
+    animation: none;
+  }
+}
