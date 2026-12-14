@@ -5,13 +5,15 @@ import {
   type Round,
 } from './data/round'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Route, Routes, Navigate } from 'react-router'
+import { Link, Route, Routes, Navigate, useLocation } from 'react-router'
 import type { ReactElement } from 'react'
 import { BottomNavigation } from './components/BottomNavigation'
 import { GroupPage } from './pages/GroupPage'
 import { LoginPage } from './pages/LoginPage'
 import { HomePage } from './pages/HomePage'
 import { useRoundGuests } from './hooks/useRoundGuests'
+import { useWallUnread } from './hooks/useWall'
+import { WallPage } from './pages/WallPage'
 import { guestAsPlayer, splitGuests } from './utils/roundGuests'
 import { PlayerPage } from './pages/PlayerPage'
 import { GamesPage } from './pages/GamesPage'
@@ -842,6 +844,12 @@ useEffect(() => {
           guestAsPlayer(guest, playingGuestIds.has(guest.playerId)),
         ),
       ]
+  const location = useLocation()
+  const wallUnread = useWallUnread(
+    activeGroupId ?? null,
+    authenticatedPlayer?.id ?? null,
+    location.pathname === '/mural',
+  )
   const isGuestListOpen = Boolean(
     activeRound &&
       activeRound.status === 'scheduled' &&
@@ -1418,6 +1426,20 @@ return (
       />
 
       <Route
+        path="/mural"
+        element={protect(
+          <WallPage
+            groupId={activeGroup?.id ?? null}
+            groupName={activeGroup?.name ?? '10 e Faixa'}
+            players={players}
+            currentPlayerId={authenticatedPlayer?.id ?? null}
+            isAdmin={currentPlayer?.role === 'admin'}
+            onNotice={showNotice}
+          />
+          )}
+      />
+
+      <Route
         path="/jogadores/:playerId"
         element={protect(
           <PlayerPage
@@ -1437,7 +1459,7 @@ return (
       onDismiss={dismissNotice}
     />
 
-    {authStatus === 'authenticated' && <BottomNavigation />}
+    {authStatus === 'authenticated' && <BottomNavigation wallUnread={wallUnread} />}
   </main>
 )
 }
