@@ -4,7 +4,7 @@ import {
   type RoundResult,
   type Round,
 } from './data/round'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, Navigate, useLocation } from 'react-router'
 import type { ReactElement } from 'react'
 import { BottomNavigation } from './components/BottomNavigation'
@@ -13,6 +13,13 @@ import { LoginPage } from './pages/LoginPage'
 import { HomePage } from './pages/HomePage'
 import { useRoundGuests } from './hooks/useRoundGuests'
 import { useWallUnread } from './hooks/useWall'
+import { useRoundSchedule } from './hooks/useRoundSchedule'
+import {
+  defaultTimeZone,
+  formatRoundHour,
+  formatRoundTimeRange,
+  upcomingCancelledRounds,
+} from './utils/roundSchedule'
 import { WallPage } from './pages/WallPage'
 import { guestAsPlayer, splitGuests } from './utils/roundGuests'
 import { PlayerPage } from './pages/PlayerPage'
@@ -122,6 +129,8 @@ function App() {
   const { notice, showNotice, dismissNotice } = useAppNotice()
   const isSavingConfirmationRef = useRef(false)
   const [rosterVersion, setRosterVersion] = useState(0)
+  const [roundVersion, setRoundVersion] = useState(0)
+  const reloadRound = useCallback(() => setRoundVersion((version) => version + 1), [])
 
   const [players, setPlayers] =
   useState<Player[]>([])
@@ -517,7 +526,7 @@ useEffect(() => {
     ignoreResult = true
     activeRoundIdRef.current = undefined
   }
-}, [activeGroup?.id, showNotice])
+}, [activeGroup?.id, showNotice, roundVersion])
 
 useEffect(() => {
   async function loadRoundConfirmations() {
@@ -844,6 +853,17 @@ useEffect(() => {
           guestAsPlayer(guest, playingGuestIds.has(guest.playerId)),
         ),
       ]
+  const roundSchedule = useRoundSchedule(activeGroupId ?? null, roundVersion, reloadRound)
+  const scheduleTimeZone = roundSchedule.schedule?.timeZone ?? defaultTimeZone
+  const activeScheduleRound =
+    roundSchedule.rounds.find((round) => round.id === activeRoundId) ?? null
+  const cancelledUpcoming = upcomingCancelledRounds(roundSchedule.rounds, referenceDate)
+  const roundTimeRange = activeRound
+    ? formatRoundTimeRange(activeRound.scheduledAt, activeRound.endsAt, scheduleTimeZone)
+    : '20h às 21h'
+  const roundStartLabel = activeRound
+    ? formatRoundHour(activeRound.scheduledAt, scheduleTimeZone)
+    : '20h'
   const location = useLocation()
   const wallUnread = useWallUnread(
     activeGroupId ?? null,
@@ -1228,6 +1248,11 @@ return (
             isGuestListOpen={isGuestListOpen}
             onAddGuest={addGuest}
             onRemoveGuest={removeGuest}
+            roundTimeRange={roundTimeRange}
+            roundStartLabel={roundStartLabel}
+            cancelledRounds={cancelledUpcoming}
+            activeScheduleRound={activeScheduleRound}
+            scheduleTimeZone={scheduleTimeZone}
           />
           )}
       />
@@ -1262,6 +1287,8 @@ return (
           <GamesPage
             groupName={activeGroup?.name ?? '10 e Faixa'}
             formattedRoundDate={formattedRoundDate}
+            roundTimeRange={roundTimeRange}
+            roundStartLabel={roundStartLabel}
             isResultsOpen={isResultsOpen}
             isEvaluationOpen={isEvaluationOpen}
             evaluationStatusText={
@@ -1421,6 +1448,21 @@ return (
             maxPlayers={maxPlayers}
             onSetMaxPlayers={setMaxPlayers}
             onNotice={showNotice}
+            agenda={{
+              schedule: roundSchedule.schedule,
+              nextRound:
+                roundSchedule.rounds.find(
+                  (round) =>
+                    round.status !== 'cancelled' &&
+                    Date.parse(round.endsAt) > referenceDate.getTime(),
+                ) ?? null,
+              cancelledRounds: cancelledUpcoming,
+              timeZone: scheduleTimeZone,
+              onSaveSchedule: roundSchedule.saveSchedule,
+              onReschedule: roundSchedule.rescheduleRound,
+              onCancel: roundSchedule.cancelRound,
+              onRestore: roundSchedule.restoreRound,
+            }}
           />
           )}
       />

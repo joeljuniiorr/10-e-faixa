@@ -1043,6 +1043,132 @@ select pg_temp.expect_error($q$
 $q$, 'visitante não lê o mural');
 reset role;
 
+-- ---------- Agenda: remarcar, cancelar e dia do jogo ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select scheduled_at as round_two_original, ends_at as round_two_ends
+  from public.rounds where id = '30000000-0000-0000-0000-000000000002' \gset
+select pg_temp.expect(
+  public.admin_reschedule_round('30000000-0000-0000-0000-000000000002',
+    date_trunc('minute', :'round_two_original'::timestamptz) + interval '1 day')
+    = date_trunc('minute', :'round_two_original'::timestamptz) + interval '1 day',
+  'admin remarca o jogo para o dia seguinte');
+select pg_temp.expect(
+  (select original_scheduled_at = :'round_two_original'::timestamptz
+      and ends_at - :'round_two_ends'::timestamptz
+        = date_trunc('minute', :'round_two_original'::timestamptz) + interval '1 day' - :'round_two_original'::timestamptz
+     from public.rounds where id = '30000000-0000-0000-0000-000000000002'),
+  'remarcar guarda a data original e move o fim do jogo junto');
+select pg_temp.expect_error(format($q$
+  select public.admin_reschedule_round('30000000-0000-0000-0000-000000000002', %L::timestamptz + interval '4 days')
+$q$, :'round_two_original'), 'não remarca para mais de 3 dias da data original');
+select pg_temp.expect_error($q$
+  select public.admin_reschedule_round('30000000-0000-0000-0000-000000000001', now() + interval '1 day')
+$q$, 'não remarca jogo que já começou');
+select public.admin_reschedule_round('30000000-0000-0000-0000-000000000002', :'round_two_original');
+select pg_temp.expect(
+  (select original_scheduled_at is null from public.rounds where id = '30000000-0000-0000-0000-000000000002'),
+  'voltar para a data original limpa a remarcação');
+select pg_temp.expect_error($q$
+  select public.admin_cancel_round('30000000-0000-0000-0000-000000000002', 'x')
+$q$, 'cancelar exige motivo');
+select public.admin_cancel_round('30000000-0000-0000-0000-000000000002', '  Feriado   de Natal ');
+select pg_temp.expect(
+  (select status = 'cancelled' and cancel_reason = 'Feriado de Natal'
+          and cancelled_by = '10000000-0000-0000-0000-00000000000a'
+     from public.rounds where id = '30000000-0000-0000-0000-000000000002'),
+  'admin cancela o jogo com motivo');
+select pg_temp.expect_error($q$
+  select public.admin_cancel_round('30000000-0000-0000-0000-000000000002', 'De novo')
+$q$, 'não cancela duas vezes');
+select pg_temp.expect_error($q$
+  select public.admin_reschedule_round('30000000-0000-0000-0000-000000000002', now() + interval '6 days')
+$q$, 'não remarca jogo cancelado');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect(
+  (select cancel_reason = 'Feriado de Natal' from public.rounds where id = '30000000-0000-0000-0000-000000000002'),
+  'membro vê o motivo do cancelamento');
+select pg_temp.expect_error($q$
+  select public.admin_restore_round('30000000-0000-0000-0000-000000000002')
+$q$, 'membro não desfaz cancelamento');
+select pg_temp.expect_error($q$
+  select public.admin_cancel_round('30000000-0000-0000-0000-000000000001', 'Chuva forte')
+$q$, 'membro não cancela jogo');
+select pg_temp.expect_error($q$
+  select public.admin_reschedule_round('30000000-0000-0000-0000-000000000002', now() + interval '5 days')
+$q$, 'membro não remarca jogo');
+select pg_temp.expect_error($q$
+  select public.admin_update_game_schedule('20000000-0000-0000-0000-000000000001', 2, '21:00', 60)
+$q$, 'membro não muda o dia do jogo');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000ff');
+select pg_temp.expect_error($q$
+  select public.admin_cancel_round('30000000-0000-0000-0000-000000000002', 'Invasão')
+$q$, 'admin de outro grupo não cancela');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select public.admin_restore_round('30000000-0000-0000-0000-000000000002');
+select pg_temp.expect(
+  (select status = 'scheduled' and cancel_reason is null
+     from public.rounds where id = '30000000-0000-0000-0000-000000000002'),
+  'admin desfaz o cancelamento');
+select pg_temp.expect_error($q$
+  select public.admin_update_game_schedule('20000000-0000-0000-0000-000000000001', 9, '21:00', 60)
+$q$, 'dia da semana inválido');
+select pg_temp.expect_error($q$
+  select public.admin_update_game_schedule('20000000-0000-0000-0000-000000000001', 3, '21:00', 10)
+$q$, 'duração curta demais');
+select public.admin_update_game_schedule('20000000-0000-0000-0000-000000000001', 3, '19:30:45', 90);
+select pg_temp.expect(
+  (select weekly_game_day = 3 and weekly_game_time = '19:30' and duration_minutes = 90
+     from public.groups where id = '20000000-0000-0000-0000-000000000001'),
+  'admin muda dia, horário e duração do jogo');
+select public.admin_cancel_round('30000000-0000-0000-0000-000000000002', 'Quadra fechada');
+select pg_temp.logout();
+
+-- Sem rodada ativa: a rodada automática pula a semana cancelada
+update public.rounds set evaluation_closes_at = now() - interval '1 minute'
+ where id in ('30000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000003');
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select public.ensure_group_active_round('20000000-0000-0000-0000-000000000001') as auto_round \gset
+select scheduled_at as auto_round_at from public.rounds where id = :'auto_round' \gset
+select pg_temp.expect(
+  (select extract(isodow from scheduled_at at time zone 'America/Sao_Paulo') = 3
+          and (scheduled_at at time zone 'America/Sao_Paulo')::time = '19:30'
+          and ends_at - scheduled_at = interval '90 minutes'
+     from public.rounds where id = :'auto_round'),
+  'rodada nova usa o novo dia, horário e duração');
+select public.admin_cancel_round(:'auto_round', 'Chuva');
+select public.ensure_group_active_round('20000000-0000-0000-0000-000000000001') as next_round \gset
+select pg_temp.expect(
+  (select scheduled_at = :'auto_round_at'::timestamptz + interval '7 days'
+     from public.rounds where id = :'next_round'),
+  'rodada automática pula a semana cancelada');
+select scheduled_at as next_round_at from public.rounds where id = :'next_round' \gset
+select public.admin_reschedule_round(:'next_round', :'next_round_at'::timestamptz - interval '1 day');
+select pg_temp.logout();
+
+update public.rounds set evaluation_closes_at = now() - interval '1 minute'
+ where id = :'next_round';
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select public.ensure_group_active_round('20000000-0000-0000-0000-000000000001') as after_moved \gset
+select pg_temp.expect(
+  (select scheduled_at = :'next_round_at'::timestamptz + interval '7 days'
+     from public.rounds where id = :'after_moved'),
+  'rodada automática não repete a data original de um jogo remarcado');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.admin_cancel_round('30000000-0000-0000-0000-000000000002', 'Anônimo')
+$q$, 'visitante sem login não cancela jogo');
+reset role;
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;

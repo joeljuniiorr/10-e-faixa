@@ -3685,3 +3685,255 @@ a.profile-button {
 .wall-post__header a.player-avatar {
   text-decoration: none;
 }
+
+/* ---------- Agenda do jogo ---------- */
+.schedule-notices {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.schedule-notice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+}
+
+.schedule-notice--cancelled {
+  border-color: #f3b5ad;
+  background: #fff4f2;
+}
+
+.schedule-notice--moved {
+  border-color: rgba(19, 161, 80, 0.35);
+  background: var(--brand-soft, #eaf7ef);
+}
+
+.schedule-notice__icon {
+  flex: none;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.schedule-notice__body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.schedule-notice__title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.schedule-notice__reason,
+.schedule-notice__next {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.schedule-notice__next {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.schedule-notice .share-actions {
+  margin-top: 8px;
+}
+
+.agenda-card {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.agenda-card .eyebrow {
+  margin: 0;
+}
+
+.agenda-card__next {
+  margin: 4px 0 0;
+  color: var(--ink);
+}
+
+.agenda-card__moved {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.agenda-card__cancelled {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda-card__cancelled li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff4f2;
+  color: #8a2c20;
+  font-size: 0.9rem;
+}
+
+.agenda-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agenda-card__actions button {
+  flex: 1 1 140px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.agenda-card__actions .agenda-card__danger {
+  background: #c23a2b;
+  color: #ffffff;
+}
+
+.agenda-card__actions .agenda-card__ghost {
+  border: 1px solid var(--line-strong);
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.agenda-card__actions button:disabled,
+.agenda-card__link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.agenda-card__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.agenda-card__form {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface-muted);
+}
+
+.agenda-card__form label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.agenda-card__form input,
+.agenda-card__form select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+
+.agenda-card__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.agenda-card__question {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.agenda-card__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.agenda-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.agenda-card__chips button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.agenda-card__chips button.is-selected {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--accent);
+}
+
+.agenda-card__weekly {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.agenda-card__weekly p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.agenda-card button:focus-visible,
+.agenda-card input:focus-visible,
+.agenda-card select:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}

@@ -13,6 +13,8 @@ import type {
 type GamesPageProps = {
   groupName: string
   formattedRoundDate: string
+  roundTimeRange?: string
+  roundStartLabel?: string
   isResultsOpen: boolean
   isEvaluationOpen: boolean
   evaluationStatusText: string
@@ -36,6 +38,8 @@ type GamesPageProps = {
 export function GamesPage({
   groupName,
   formattedRoundDate,
+  roundTimeRange = '20h às 21h',
+  roundStartLabel = '20h',
   isResultsOpen,
   isEvaluationOpen,
   evaluationStatusText,
@@ -130,7 +134,7 @@ export function GamesPage({
 
           <h2>{formattedRoundDate}</h2>
 
-          <p>20h às 21h</p>
+          <p>{roundTimeRange}</p>
         </div>
 
         <span
@@ -284,6 +288,7 @@ export function GamesPage({
               {
                 groupName,
                 roundDateLabel: formattedRoundDate,
+                roundTimeLabel: roundStartLabel,
                 appUrl: window.location.origin,
               },
               players,
