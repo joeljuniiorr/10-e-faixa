@@ -3,6 +3,7 @@ import type { ConfirmationStatus, Player } from '../data/players'
 import { ShareActions } from '../components/ShareActions'
 import { AttendanceList } from '../components/AttendanceList'
 import { InstallAppCard } from '../components/InstallAppCard'
+import { RoundMvpSpotlight } from '../components/RoundMvpSpotlight'
 import { buildAttendanceShareText } from '../utils/shareText'
 
 type ConfirmationChoice = Exclude<
@@ -11,6 +12,7 @@ type ConfirmationChoice = Exclude<
 >
 
 type HomePageProps = {
+  groupId: string | null
   groupName: string
   formattedRoundDate: string
   currentConfirmation: ConfirmationStatus | undefined
@@ -26,6 +28,7 @@ type HomePageProps = {
 }
 
 export function HomePage({
+  groupId,
   formattedRoundDate,
   currentConfirmation,
   isConfirmationOpen,
@@ -53,6 +56,12 @@ export function HomePage({
         statusText={confirmationStatusText}
         deadlineText={confirmationDeadlineText}
         onConfirm={onConfirm}
+      />
+
+      <RoundMvpSpotlight
+        groupId={groupId}
+        groupName={groupName}
+        players={players}
       />
 
       <InstallAppCard />

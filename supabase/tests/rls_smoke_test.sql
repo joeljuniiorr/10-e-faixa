@@ -529,6 +529,278 @@ select pg_temp.expect_error($q$
 $q$, 'visitante sem login não troca foto');
 reset role;
 
+-- ---------- Financeiro ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select public.admin_save_finance_settings('20000000-0000-0000-0000-000000000001', 5000, 10, '  pix@grupo.com ');
+select pg_temp.expect(
+  (select monthly_fee_cents = 5000 and due_day = 10 and pix_key = 'pix@grupo.com'
+   from public.group_finance_settings
+   where group_id = '20000000-0000-0000-0000-000000000001'),
+  'admin configura mensalidade, vencimento e Pix');
+select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+  '10000000-0000-0000-0000-00000000000b', '2026-12-15', 'paid');
+select pg_temp.expect(
+  (select amount_cents = 5000 and reference_month = '2026-12-01'
+   from public.member_monthly_payments
+   where player_id = '10000000-0000-0000-0000-00000000000b'),
+  'pagamento usa o valor da mensalidade e o primeiro dia do mês');
+select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+  '10000000-0000-0000-0000-00000000000c', '2026-12-01', 'exempt');
+select pg_temp.expect(
+  (select status = 'exempt' and amount_cents = 0 from public.member_monthly_payments
+   where player_id = '10000000-0000-0000-0000-00000000000c'),
+  'admin marca isento com valor zero');
+select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+  '10000000-0000-0000-0000-00000000000c', '2026-12-01', null);
+select pg_temp.expect(
+  not exists (select 1 from public.member_monthly_payments
+   where player_id = '10000000-0000-0000-0000-00000000000c'),
+  'admin desfaz pagamento (volta para em aberto)');
+select pg_temp.expect_error($q$
+  select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-0000000000ff', '2026-12-01', 'paid')
+$q$, 'marcar pagamento de quem não é do grupo');
+select pg_temp.expect_error($q$
+  select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-00000000000b', '2026-12-01', 'talvez')
+$q$, 'situação de pagamento inválida');
+select pg_temp.expect(
+  public.admin_add_cash_entry('20000000-0000-0000-0000-000000000001', 'out', 30000,
+    '  Aluguel   da quadra ', '2026-12-07') is not null,
+  'admin lança saída no caixa');
+select pg_temp.expect(
+  (select description = 'Aluguel da quadra' from public.group_cash_entries
+   where group_id = '20000000-0000-0000-0000-000000000001'),
+  'descrição do caixa é limpa');
+select pg_temp.expect_error($q$
+  select public.admin_add_cash_entry('20000000-0000-0000-0000-000000000001', 'out', 0, 'Bola')
+$q$, 'lançamento com valor zero');
+select pg_temp.expect_error($q$
+  select public.admin_add_cash_entry('20000000-0000-0000-0000-000000000002', 'in', 100, 'Intruso')
+$q$, 'admin de um grupo não lança no caixa de outro');
+select pg_temp.expect_error($q$
+  insert into public.group_cash_entries (group_id, kind, amount_cents, description)
+  values ('20000000-0000-0000-0000-000000000001', 'in', 100, 'Direto')
+$q$, 'ninguém grava no caixa sem passar pela função');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect(
+  (select count(*) from public.member_monthly_payments) = 1
+  and (select count(*) from public.group_cash_entries) = 1
+  and (select count(*) from public.group_finance_settings) = 1,
+  'membro vê mensalidades, caixa e configuração do grupo');
+select pg_temp.expect_error($q$
+  select public.admin_set_monthly_payment('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-00000000000b', '2026-11-01', 'paid')
+$q$, 'membro comum não marca o próprio pagamento');
+select pg_temp.expect_error($q$
+  select public.admin_add_cash_entry('20000000-0000-0000-0000-000000000001', 'in', 100, 'Gorjeta')
+$q$, 'membro comum não lança no caixa');
+select pg_temp.expect_error($q$
+  select public.admin_delete_cash_entry((select id from public.group_cash_entries limit 1))
+$q$, 'membro comum não apaga lançamento');
+select pg_temp.expect_error($q$
+  update public.member_monthly_payments set amount_cents = 1
+$q$, 'membro comum não altera mensalidade direto na tabela');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000ff');
+select pg_temp.expect(
+  (select count(*) from public.member_monthly_payments) = 0
+  and (select count(*) from public.group_cash_entries) = 0
+  and (select count(*) from public.group_finance_settings) = 0,
+  'quem é de outro grupo não vê o financeiro');
+select pg_temp.expect_error($q$
+  select public.admin_delete_cash_entry((select id from public.group_cash_entries limit 1))
+$q$, 'admin de outro grupo não apaga lançamento');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select public.admin_delete_cash_entry((select id from public.group_cash_entries limit 1));
+select pg_temp.expect(
+  (select count(*) from public.group_cash_entries) = 0,
+  'admin apaga lançamento do caixa');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.admin_save_finance_settings('20000000-0000-0000-0000-000000000001', 1, 1, null)
+$q$, 'visitante sem login não mexe no financeiro');
+select pg_temp.expect_error($q$
+  select count(*) from public.member_monthly_payments
+$q$, 'visitante sem login não lê mensalidades');
+reset role;
+
+-- ---------- Jogo ao vivo ----------
+insert into public.rounds (id, group_id, scheduled_at, ends_at, confirmation_opens_at,
+  confirmation_closes_at, results_open_at, evaluation_closes_at) values
+  ('30000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000001',
+   now() - interval '10 minutes', now() + interval '50 minutes', now() - interval '6 days',
+   now() - interval '5 hours', now() + interval '50 minutes', now() + interval '2 days');
+insert into public.round_assignments (round_id, player_id, team, position) values
+  ('30000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-00000000000a', 'blue', 'line'),
+  ('30000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-00000000000b', 'blue', 'goalkeeper'),
+  ('30000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-00000000000c', 'black', 'line'),
+  ('30000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-00000000000d', 'black', 'goalkeeper');
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select public.admin_control_live_clock('30000000-0000-0000-0000-000000000003', 'start');
+select pg_temp.expect(
+  (select running_since is not null from public.round_live_clock
+   where round_id = '30000000-0000-0000-0000-000000000003'),
+  'admin liga o cronômetro');
+select public.admin_control_live_clock('30000000-0000-0000-0000-000000000003', 'pause');
+select pg_temp.expect(
+  (select running_since is null from public.round_live_clock
+   where round_id = '30000000-0000-0000-0000-000000000003'),
+  'admin pausa o cronômetro');
+select pg_temp.expect(
+  public.admin_add_match_event('30000000-0000-0000-0000-000000000003', 'goal', 'blue',
+    '10000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-00000000000b', 3) is not null,
+  'admin lança gol com assistência');
+select public.admin_add_match_event('30000000-0000-0000-0000-000000000003', 'goal', 'blue',
+  '10000000-0000-0000-0000-00000000000a', null, 12);
+select public.admin_add_match_event('30000000-0000-0000-0000-000000000003', 'own_goal', 'black',
+  '10000000-0000-0000-0000-00000000000b', null, 20);
+select public.admin_add_match_event('30000000-0000-0000-0000-000000000003', 'save', 'black',
+  '10000000-0000-0000-0000-00000000000d', null, 25);
+select public.admin_add_match_event('30000000-0000-0000-0000-000000000003', 'goal', 'black',
+  null, null, 30);
+select pg_temp.expect_error($q$
+  select public.admin_add_match_event('30000000-0000-0000-0000-000000000003', 'goal', 'black',
+    '10000000-0000-0000-0000-00000000000a', null, 31)
+$q$, 'gol creditado a jogador do outro time');
+select pg_temp.expect_error($q$
+  select public.admin_add_match_event('30000000-0000-0000-0000-000000000003', 'goal', 'blue',
+    '10000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-00000000000c', 31)
+$q$, 'assistência de jogador do outro time');
+select pg_temp.expect_error($q$
+  select public.admin_add_match_event('30000000-0000-0000-0000-000000000003', 'goal', 'blue',
+    '10000000-0000-0000-0000-0000000000e1', null, 31)
+$q$, 'gol de quem não está nos times');
+select pg_temp.expect_error($q$
+  select public.admin_add_match_event('30000000-0000-0000-0000-000000000003', 'save', 'blue', null, null, 31)
+$q$, 'defesa sem goleiro');
+select pg_temp.expect_error($q$
+  select public.admin_add_match_event('30000000-0000-0000-0000-000000000002', 'goal', 'blue', null, null, 1)
+$q$, 'lance em jogo que só acontece semana que vem');
+select pg_temp.expect_error($q$
+  select public.admin_add_match_event('30000000-0000-0000-0000-000000000001', 'goal', 'blue', null, null, 1)
+$q$, 'lance em rodada com avaliações encerradas');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect(
+  (select count(*) from public.round_match_events
+   where round_id = '30000000-0000-0000-0000-000000000003') = 5
+  and (select count(*) from public.round_live_clock) = 1,
+  'membro acompanha lances e cronômetro');
+select pg_temp.expect_error($q$
+  select public.admin_add_match_event('30000000-0000-0000-0000-000000000003', 'goal', 'black',
+    '10000000-0000-0000-0000-00000000000c', null, 40)
+$q$, 'membro comum não lança gol');
+select pg_temp.expect_error($q$
+  select public.admin_finish_live_match('30000000-0000-0000-0000-000000000003')
+$q$, 'membro comum não encerra o jogo');
+select pg_temp.expect_error($q$
+  select public.admin_control_live_clock('30000000-0000-0000-0000-000000000003', 'reset')
+$q$, 'membro comum não mexe no cronômetro');
+select pg_temp.expect_error($q$
+  insert into public.round_match_events (round_id, kind, team)
+  values ('30000000-0000-0000-0000-000000000003', 'goal', 'black')
+$q$, 'ninguém grava lance direto na tabela');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000ff');
+select pg_temp.expect(
+  (select count(*) from public.round_match_events) = 0
+  and (select count(*) from public.round_live_clock) = 0,
+  'outro grupo não vê o jogo ao vivo');
+select pg_temp.expect_error($q$
+  select public.admin_finish_live_match('30000000-0000-0000-0000-000000000003')
+$q$, 'admin de outro grupo não encerra o jogo');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select public.admin_remove_match_event((
+  select id from public.round_match_events
+  where round_id = '30000000-0000-0000-0000-000000000003' and minute = 12));
+select pg_temp.expect(
+  (select count(*) from public.round_match_events
+   where round_id = '30000000-0000-0000-0000-000000000003') = 4,
+  'admin desfaz um lance');
+select pg_temp.expect(
+  (select blue_score = 1 and black_score = 2
+   from public.admin_finish_live_match('30000000-0000-0000-0000-000000000003')),
+  'apito final calcula o placar (gol contra conta para o outro time)');
+select pg_temp.expect(
+  (select blue_score = 1 and black_score = 2 from public.round_results
+   where round_id = '30000000-0000-0000-0000-000000000003'),
+  'placar oficial gravado');
+select pg_temp.expect(
+  (select goals = 1 and assists = 0 from public.round_player_stats
+   where round_id = '30000000-0000-0000-0000-000000000003'
+     and player_id = '10000000-0000-0000-0000-00000000000a')
+  and (select goals = 0 and assists = 1 from public.round_player_stats
+   where round_id = '30000000-0000-0000-0000-000000000003'
+     and player_id = '10000000-0000-0000-0000-00000000000b')
+  and (select goalkeeper_saves = 1 from public.round_player_stats
+   where round_id = '30000000-0000-0000-0000-000000000003'
+     and player_id = '10000000-0000-0000-0000-00000000000d'),
+  'gols, assistências e defesas viram estatística (gol contra não conta como gol)');
+select pg_temp.expect(
+  (select finished_at is not null and running_since is null from public.round_live_clock
+   where round_id = '30000000-0000-0000-0000-000000000003'),
+  'apito final para o cronômetro');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select count(*) from public.round_match_events
+$q$, 'visitante sem login não vê lances');
+reset role;
+
+-- ---------- Evolução do jogador ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect(
+  (select count(*) from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-00000000000a')) = 2,
+  'membro vê a evolução de um colega (rodadas com placar)');
+select pg_temp.expect(
+  (select goals = 2 and assists = 1 and blue_score = 5 and team = 'blue'
+   from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+     '10000000-0000-0000-0000-00000000000a')
+   where round_id = '30000000-0000-0000-0000-000000000001'),
+  'evolução traz time, placar e números da rodada');
+select pg_temp.expect(
+  (select average_rating is null and ratings_count is null
+   from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+     '10000000-0000-0000-0000-00000000000a')
+   where round_id = '30000000-0000-0000-0000-000000000003'),
+  'nota não aparece com a janela de avaliação aberta');
+select pg_temp.expect(
+  (select average_rating is null and ratings_count is not null
+   from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+     '10000000-0000-0000-0000-00000000000c')
+   where round_id = '30000000-0000-0000-0000-000000000001'),
+  'nota escondida com menos de 3 avaliações');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000ff');
+select pg_temp.expect(
+  (select count(*) from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-00000000000a')) = 0,
+  'outro grupo não vê a evolução');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select * from public.get_player_round_history('20000000-0000-0000-0000-000000000001',
+    '10000000-0000-0000-0000-00000000000a')
+$q$, 'visitante sem login não vê evolução');
+reset role;
+
 do $$ begin raise notice 'TODOS OS TESTES PASSARAM'; end $$;
 
 rollback;

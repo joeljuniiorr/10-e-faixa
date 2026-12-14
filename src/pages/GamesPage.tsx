@@ -146,6 +146,25 @@ export function GamesPage({
         </span>
       </section>
 
+      {assignments.length > 0 && (
+        <Link className="live-cta" to="/jogos/ao-vivo">
+          <span className="live-cta__dot" aria-hidden="true" />
+          <span className="live-cta__text">
+            <strong>
+              {isAdmin ? 'Comandar o jogo ao vivo' : 'Acompanhar ao vivo'}
+            </strong>
+            <small>
+              {isAdmin
+                ? 'Cronômetro, gols e assistências na hora'
+                : 'Placar e lances em tempo real'}
+            </small>
+          </span>
+          <span className="live-cta__arrow" aria-hidden="true">
+            →
+          </span>
+        </Link>
+      )}
+
       <section className="lineup-section">
         <div className="section-heading">
           <div>

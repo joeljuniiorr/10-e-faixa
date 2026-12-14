@@ -57,6 +57,18 @@ const navigationItems: NavigationItem[] = [
     ),
   },
   {
+    to: '/caixa',
+    label: 'Caixa',
+    icon: (
+      <svg {...iconProps}>
+        <rect x="2.5" y="6" width="19" height="13" rx="2.5" />
+        <path d="M2.5 10h19" />
+        <path d="M16 14.5h2" />
+        <path d="M6 6V4.8A1.8 1.8 0 0 1 8.2 3l8.6 2.2" />
+      </svg>
+    ),
+  },
+  {
     to: '/grupo',
     label: 'Grupo',
     icon: (
