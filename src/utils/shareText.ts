@@ -8,6 +8,8 @@ import type {
 type ShareContext = {
   groupName: string
   roundDateLabel: string
+  /** Ex.: "20h". Padrão: 20h. */
+  roundTimeLabel?: string
   appUrl?: string
 }
 
@@ -64,7 +66,10 @@ export function buildLineupShareText(
   assignments: RoundPlayerAssignment[],
   result: RoundResult | null = null,
 ) {
-  const lines = [`*${context.groupName}*`, `${context.roundDateLabel} · 20h`]
+  const lines = [
+    `*${context.groupName}*`,
+    `${context.roundDateLabel} · ${context.roundTimeLabel ?? '20h'}`,
+  ]
 
   if (result) {
     lines.push(
@@ -115,7 +120,7 @@ export function buildAttendanceShareText(
 
   const lines = [
     `*${context.groupName}*`,
-    `${context.roundDateLabel} · 20h`,
+    `${context.roundDateLabel} · ${context.roundTimeLabel ?? '20h'}`,
     '',
     group('✅ Dentro', inside),
     group('❌ Fora', outside),

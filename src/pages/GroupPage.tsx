@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ComponentProps } from 'react'
 import { AddPlayerForm } from '../components/AddPlayerForm'
 import { MaxPlayersSetting } from '../components/MaxPlayersSetting'
+import { RoundAgendaAdmin } from '../components/RoundAgendaAdmin'
 import type { AppNoticeKind } from '../hooks/useAppNotice'
 import type { GuestActionResult } from '../hooks/useRoundGuests'
 import { supabaseErrorMessage } from '../utils/supabaseErrorMessage'
@@ -22,6 +23,7 @@ type GroupPageProps = {
   maxPlayers: number
   onSetMaxPlayers: (value: number) => Promise<GuestActionResult>
   onNotice: (kind: AppNoticeKind, message: string) => void
+  agenda?: Omit<ComponentProps<typeof RoundAgendaAdmin>, 'onNotice'>
 }
 
 type InactiveMember = {
@@ -46,6 +48,7 @@ export function GroupPage({
   maxPlayers,
   onSetMaxPlayers,
   onNotice,
+  agenda,
 }: GroupPageProps) {
   const [isAdding, setIsAdding] = useState(false)
   const [isManaging, setIsManaging] = useState(false)
@@ -224,6 +227,10 @@ export function GroupPage({
             {isManaging ? 'Concluir' : 'Gerenciar'}
           </button>
         </div>
+      )}
+
+      {canManage && !isAdding && agenda && (
+        <RoundAgendaAdmin {...agenda} onNotice={onNotice} />
       )}
 
       {canManage && !isAdding && (

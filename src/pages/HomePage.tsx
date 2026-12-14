@@ -11,6 +11,8 @@ import { buildAttendanceShareText } from '../utils/shareText'
 import { RoundGuestsCard } from '../components/RoundGuestsCard'
 import type { GuestActionResult } from '../hooks/useRoundGuests'
 import type { GuestSplit, RoundGuest } from '../utils/roundGuests'
+import { RoundScheduleNotice } from '../components/RoundScheduleNotice'
+import type { ScheduleRound } from '../utils/roundSchedule'
 
 type ConfirmationChoice = Exclude<
   ConfirmationStatus,
@@ -40,6 +42,11 @@ type HomePageProps = {
   isGuestListOpen: boolean
   onAddGuest: (name: string) => Promise<GuestActionResult>
   onRemoveGuest: (playerId: string) => Promise<GuestActionResult>
+  roundTimeRange?: string
+  roundStartLabel?: string
+  cancelledRounds?: ScheduleRound[]
+  activeScheduleRound?: ScheduleRound | null
+  scheduleTimeZone?: string
 }
 
 export function HomePage({
@@ -65,12 +72,25 @@ export function HomePage({
   isGuestListOpen,
   onAddGuest,
   onRemoveGuest,
+  roundTimeRange = '20h às 21h',
+  roundStartLabel = '20h',
+  cancelledRounds = [],
+  activeScheduleRound = null,
+  scheduleTimeZone = 'America/Sao_Paulo',
 }: HomePageProps) {
   const { history } = usePlayerHistory(groupId, currentPlayerId)
   const me = players.find((player) => player.id === currentPlayerId) ?? null
 
   return (
     <>
+      <RoundScheduleNotice
+        groupName={groupName}
+        cancelledRounds={cancelledRounds}
+        activeRound={activeScheduleRound}
+        timeZone={scheduleTimeZone}
+        canShare={isAdmin}
+      />
+
       {me && (
         <PlayerHero
           player={me}
@@ -85,7 +105,7 @@ export function HomePage({
       <section className="welcome">
         <p className="eyebrow">Próxima rodada</p>
         <h1>{groupName}</h1>
-        <p>{formattedRoundDate} · 20h às 21h</p>
+        <p>{formattedRoundDate} · {roundTimeRange}</p>
       </section>
 
       <ConfirmationCard
@@ -93,6 +113,7 @@ export function HomePage({
         isOpen={isConfirmationOpen}
         statusText={confirmationStatusText}
         deadlineText={confirmationDeadlineText}
+        startLabel={roundStartLabel}
         onConfirm={onConfirm}
       />
 
@@ -143,6 +164,7 @@ export function HomePage({
               {
                 groupName,
                 roundDateLabel: formattedRoundDate,
+                roundTimeLabel: roundStartLabel,
                 appUrl: window.location.origin,
               },
               players,

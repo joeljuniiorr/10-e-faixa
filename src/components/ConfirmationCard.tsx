@@ -10,6 +10,8 @@ type ConfirmationCardProps = {
   isOpen: boolean
   statusText: string
   deadlineText: string
+  /** Ex.: "20h". */
+  startLabel?: string
   onConfirm: (confirmation: ConfirmationChoice) => void
 }
 
@@ -18,6 +20,7 @@ export function ConfirmationCard({
   isOpen,
   statusText,
   deadlineText,
+  startLabel = '20h',
   onConfirm,
 }: ConfirmationCardProps) {
   return (
@@ -28,7 +31,7 @@ export function ConfirmationCard({
           <h2>Você vai jogar?</h2>
         </div>
 
-        <span className="match-time">20h</span>
+        <span className="match-time">{startLabel}</span>
       </div>
 
       <p className="deadline">{deadlineText}</p>
