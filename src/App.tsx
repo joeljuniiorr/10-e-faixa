@@ -1420,6 +1420,7 @@ return (
               activeGroup?.name ?? '10 e Faixa'
             }
             currentPlayerId={authenticatedPlayer?.id ?? null}
+            members={players}
           />
           )}
       />

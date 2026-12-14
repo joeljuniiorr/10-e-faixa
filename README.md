@@ -72,7 +72,7 @@ Funções (RPC) do Supabase usadas pelo app:
 - `get_round_evaluation_summary`
 - `close_round_evaluation`
 - `create_group_invite`, `get_group_invite`, `accept_group_invite` (convites)
-- `get_group_stats_ranking` (rankings de gols, assistências, defesas, vitórias e presença)
+- `get_group_stats_ranking` (ranking geral no banco; a aba Rankings agora soma as rodadas no próprio app, lendo `rounds`, `round_results`, `round_assignments` e `round_player_stats`, para filtrar por período: geral, ano, mês e mês passado)
 - `update_my_nickname` (cada jogador troca só o próprio apelido)
 - `admin_add_group_player`, `admin_set_member_active`, `get_group_inactive_members` (admin adiciona, desativa e reativa mensalistas)
 - `admin_save_round_lineup` (admin monta os times da rodada antes de os resultados serem liberados)
