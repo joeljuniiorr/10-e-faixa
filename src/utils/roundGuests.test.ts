@@ -61,3 +61,14 @@ describe('avulsos e lista de espera', () => {
     expect(guestsAddedBy([guest('a', 1)], null)).toBe(0)
   })
 })
+
+describe('pagamento do avulso', () => {
+  it('marca como pago quem tem lançamento no caixa', () => {
+    const guests = normalizeGuests([
+      { player_id: 'a', added_by: null, created_at: '2026-12-14T10:00:00Z', paid_entry_id: 'e1', players: { name: 'Zé' } },
+      { player_id: 'b', added_by: null, created_at: '2026-12-14T11:00:00Z', paid_entry_id: null, players: { name: 'Tico' } },
+      { player_id: 'c', added_by: null, created_at: '2026-12-14T12:00:00Z', players: [{ name: 'Teco' }] },
+    ])
+    expect(guests.map((guest) => guest.paid)).toEqual([true, false, false])
+  })
+})

@@ -11,6 +11,7 @@ import { buildAttendanceShareText } from '../utils/shareText'
 import { RoundGuestsCard } from '../components/RoundGuestsCard'
 import type { GuestActionResult } from '../hooks/useRoundGuests'
 import type { GuestSplit, RoundGuest } from '../utils/roundGuests'
+import { formatCents } from '../utils/finance'
 import { RoundScheduleNotice } from '../components/RoundScheduleNotice'
 import type { ScheduleRound } from '../utils/roundSchedule'
 
@@ -42,6 +43,9 @@ type HomePageProps = {
   isGuestListOpen: boolean
   onAddGuest: (name: string) => Promise<GuestActionResult>
   onRemoveGuest: (playerId: string) => Promise<GuestActionResult>
+  guestFeeCents?: number
+  pixKey?: string | null
+  onSetGuestPaid?: (playerId: string, paid: boolean) => Promise<GuestActionResult>
   roundTimeRange?: string
   roundStartLabel?: string
   cancelledRounds?: ScheduleRound[]
@@ -72,6 +76,9 @@ export function HomePage({
   isGuestListOpen,
   onAddGuest,
   onRemoveGuest,
+  guestFeeCents = 0,
+  pixKey = null,
+  onSetGuestPaid,
   roundTimeRange = '20h às 21h',
   roundStartLabel = '20h',
   cancelledRounds = [],
@@ -173,6 +180,7 @@ export function HomePage({
                 waitlist: guestSplit.waitlist.map((guest) => guest.name),
                 filled: guestSplit.filled,
                 maxPlayers,
+                feeLabel: guestFeeCents > 0 ? formatCents(guestFeeCents) : undefined,
               },
             )}
           />
@@ -190,6 +198,9 @@ export function HomePage({
         isOpen={isGuestListOpen}
         onAdd={onAddGuest}
         onRemove={onRemoveGuest}
+        guestFeeCents={guestFeeCents}
+        pixKey={pixKey}
+        onSetPaid={onSetGuestPaid}
         onNotice={onNotice}
       />
     </>

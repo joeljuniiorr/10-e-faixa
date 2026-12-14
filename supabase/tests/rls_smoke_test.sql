@@ -941,6 +941,75 @@ select pg_temp.expect_error($q$
 $q$, 'visitante sem login não leva avulso');
 reset role;
 
+-- ---------- Avulso paga por jogo ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect_error(format($q$
+  select public.admin_set_guest_paid('30000000-0000-0000-0000-000000000002', %L, true)
+$q$, :'guest_three'), 'sem valor do avulso não marca pagamento');
+select pg_temp.expect(
+  public.admin_set_guest_fee('20000000-0000-0000-0000-000000000001', 2000) = 2000,
+  'admin define quanto o avulso paga');
+select pg_temp.expect_error($q$
+  select public.admin_set_guest_fee('20000000-0000-0000-0000-000000000001', -1)
+$q$, 'valor do avulso negativo');
+select pg_temp.expect(
+  public.admin_set_guest_paid('30000000-0000-0000-0000-000000000002', :'guest_three', true) = true,
+  'admin marca que recebeu do avulso');
+select pg_temp.expect(
+  (select count(*) = 1
+     from public.group_cash_entries e
+     join public.round_guests g on g.paid_entry_id = e.id
+    where g.player_id = :'guest_three' and e.kind = 'in' and e.amount_cents = 2000
+      and e.description like 'Avulso: Teco (%'),
+  'pagamento do avulso vira entrada no caixa');
+select public.admin_set_guest_paid('30000000-0000-0000-0000-000000000002', :'guest_three', true);
+select pg_temp.expect(
+  (select count(*) = 1 from public.group_cash_entries where description like 'Avulso: Teco%'),
+  'marcar de novo não lança duas vezes');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect(
+  (select paid_entry_id is not null from public.round_guests where player_id = :'guest_three'),
+  'membro vê que o avulso pagou');
+select pg_temp.expect(
+  (select guest_fee_cents = 2000 from public.group_finance_settings
+    where group_id = '20000000-0000-0000-0000-000000000001'),
+  'membro vê o valor do avulso');
+select pg_temp.expect_error(format($q$
+  select public.admin_set_guest_paid('30000000-0000-0000-0000-000000000002', %L, false)
+$q$, :'guest_three'), 'membro não mexe no pagamento do avulso');
+select pg_temp.expect_error($q$
+  select public.admin_set_guest_fee('20000000-0000-0000-0000-000000000001', 0)
+$q$, 'membro não muda o valor do avulso');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000ff');
+select pg_temp.expect_error(format($q$
+  select public.admin_set_guest_paid('30000000-0000-0000-0000-000000000002', %L, false)
+$q$, :'guest_three'), 'admin de outro grupo não mexe no pagamento');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect(
+  public.admin_set_guest_paid('30000000-0000-0000-0000-000000000002', :'guest_three', false) = false,
+  'admin desmarca o pagamento');
+select pg_temp.expect(
+  (select count(*) = 0 from public.group_cash_entries where description like 'Avulso: Teco%'),
+  'desmarcar apaga o lançamento do caixa');
+select public.admin_set_guest_paid('30000000-0000-0000-0000-000000000002', :'guest_three', true);
+select public.remove_round_guest('30000000-0000-0000-0000-000000000002', :'guest_three');
+select pg_temp.expect(
+  (select count(*) = 1 from public.group_cash_entries where description like 'Avulso: Teco%'),
+  'dinheiro fica no caixa mesmo se o avulso sair');
+select pg_temp.logout();
+
+set local role anon;
+select pg_temp.expect_error($q$
+  select public.admin_set_guest_fee('20000000-0000-0000-0000-000000000001', 1000)
+$q$, 'visitante sem login não muda o valor do avulso');
+reset role;
+
 -- ---------- Mural do grupo ----------
 select pg_temp.login('00000000-0000-0000-0000-00000000000b');
 select public.create_group_post('20000000-0000-0000-0000-000000000001', '  Bora que hoje tem jogo!  ') as post_one \gset

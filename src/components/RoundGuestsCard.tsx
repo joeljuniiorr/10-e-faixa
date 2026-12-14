@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import type { Player } from '../data/players'
 import type { AppNoticeKind } from '../hooks/useAppNotice'
 import type { GuestActionResult } from '../hooks/useRoundGuests'
+import { formatCents } from '../utils/finance'
+import { PixKey } from './PixKey'
 import {
   guestsAddedBy,
   maxGuestsPerMember,
@@ -20,6 +22,10 @@ type RoundGuestsCardProps = {
   isOpen: boolean
   onAdd: (name: string) => Promise<GuestActionResult>
   onRemove: (playerId: string) => Promise<GuestActionResult>
+  /** Quanto o avulso paga por jogo (0 = não cobra). */
+  guestFeeCents?: number
+  pixKey?: string | null
+  onSetPaid?: (playerId: string, paid: boolean) => Promise<GuestActionResult>
   onNotice: (kind: AppNoticeKind, message: string) => void
 }
 
@@ -35,11 +41,16 @@ export function RoundGuestsCard({
   isOpen,
   onAdd,
   onRemove,
+  guestFeeCents = 0,
+  pixKey = null,
+  onSetPaid,
   onNotice,
 }: RoundGuestsCardProps) {
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [removing, setRemoving] = useState<string | null>(null)
+  const [paying, setPaying] = useState<string | null>(null)
+  const charges = guestFeeCents > 0
 
   const myCount = guestsAddedBy(guests, currentPlayerId)
   const canAddMore = myCount < maxGuestsPerMember
@@ -88,6 +99,29 @@ export function RoundGuestsCard({
     onNotice('success', `${guest.name} saiu da rodada.`)
   }
 
+  async function handleTogglePaid(guest: RoundGuest) {
+    if (!onSetPaid) {
+      return
+    }
+
+    const paid = !guest.paid
+    setPaying(guest.playerId)
+    const result = await onSetPaid(guest.playerId, paid)
+    setPaying(null)
+
+    if (!result.ok) {
+      onNotice('error', result.message)
+      return
+    }
+
+    onNotice(
+      'success',
+      paid
+        ? `Pagamento de ${guest.name} lançado no caixa (${formatCents(guestFeeCents)}).`
+        : `Pagamento de ${guest.name} desfeito.`,
+    )
+  }
+
   const renderGuest = (guest: RoundGuest, position?: number) => {
     const broughtBy = nameOf(guest.addedBy)
     const canRemove = isOpen && (isAdmin || guest.addedBy === currentPlayerId)
@@ -103,6 +137,23 @@ export function RoundGuestsCard({
           <strong>{guest.name}</strong>
           {broughtBy && <small>levado por {broughtBy}</small>}
         </span>
+        {charges && isAdmin && onSetPaid && (
+          <button
+            type="button"
+            className={`guest-row__pay${guest.paid ? ' is-paid' : ''}`}
+            aria-pressed={Boolean(guest.paid)}
+            aria-label={`Pagamento de ${guest.name}`}
+            disabled={paying === guest.playerId}
+            onClick={() => void handleTogglePaid(guest)}
+          >
+            {paying === guest.playerId ? '...' : guest.paid ? 'Pago ✓' : 'Recebi'}
+          </button>
+        )}
+        {charges && !isAdmin && (
+          <span className={`guest-row__status${guest.paid ? ' is-paid' : ''}`}>
+            {guest.paid ? 'Pago' : 'A pagar'}
+          </span>
+        )}
         {canRemove && (
           <button
             type="button"
@@ -147,6 +198,15 @@ export function RoundGuestsCard({
           ? 'sem vagas livres'
           : `${split.openSpots} ${split.openSpots === 1 ? 'vaga livre' : 'vagas livres'}`}
       </p>
+
+      {charges && (
+        <div className="guests-card__fee">
+          <p>
+            Avulso paga <strong>{formatCents(guestFeeCents)}</strong> por jogo.
+          </p>
+          {pixKey && guests.length > 0 && <PixKey pixKey={pixKey} />}
+        </div>
+      )}
 
       {split.playing.length > 0 && (
         <div className="guests-card__group">

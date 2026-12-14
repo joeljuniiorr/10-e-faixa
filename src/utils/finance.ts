@@ -24,6 +24,8 @@ export type FinanceSettings = {
   monthlyFeeCents: number
   dueDay: number
   pixKey: string | null
+  /** Quanto o avulso paga por jogo (0 = não cobra). */
+  guestFeeCents: number
 }
 
 export type MemberMonthSituation =
@@ -36,6 +38,7 @@ export const defaultFinanceSettings: FinanceSettings = {
   monthlyFeeCents: 0,
   dueDay: 10,
   pixKey: null,
+  guestFeeCents: 0,
 }
 
 const brlFormatter = new Intl.NumberFormat('pt-BR', {

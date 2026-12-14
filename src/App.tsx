@@ -841,6 +841,9 @@ useEffect(() => {
     addGuest,
     removeGuest,
     setMaxPlayers,
+    guestFeeCents,
+    pixKey: groupPixKey,
+    setGuestPaid,
   } = useRoundGuests(activeRoundId ?? null, activeGroupId ?? null)
   const guestSplit = splitGuests(roundGuests, insideCount, maxPlayers)
   const playingGuestIds = new Set(guestSplit.playing.map((guest) => guest.playerId))
@@ -1248,6 +1251,9 @@ return (
             isGuestListOpen={isGuestListOpen}
             onAddGuest={addGuest}
             onRemoveGuest={removeGuest}
+            guestFeeCents={guestFeeCents}
+            pixKey={groupPixKey}
+            onSetGuestPaid={setGuestPaid}
             roundTimeRange={roundTimeRange}
             roundStartLabel={roundStartLabel}
             cancelledRounds={cancelledUpcoming}

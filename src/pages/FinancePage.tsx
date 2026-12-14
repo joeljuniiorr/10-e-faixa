@@ -4,6 +4,7 @@ import { AvatarContent } from '../components/AvatarContent'
 import { ShareActions } from '../components/ShareActions'
 import type { Player } from '../data/players'
 import type { AppNoticeKind } from '../hooks/useAppNotice'
+import { PixKey } from '../components/PixKey'
 import { supabase } from '../lib/supabase'
 import {
   buildChargeShareText,
@@ -47,6 +48,7 @@ type SettingsRow = {
   monthly_fee_cents: number
   due_day: number
   pix_key: string | null
+  guest_fee_cents: number | null
 }
 
 type PaymentRow = {
@@ -104,7 +106,7 @@ export function FinancePage({
         await Promise.all([
           supabase
             .from('group_finance_settings')
-            .select('monthly_fee_cents, due_day, pix_key')
+            .select('monthly_fee_cents, due_day, pix_key, guest_fee_cents')
             .eq('group_id', groupId)
             .maybeSingle(),
           supabase
@@ -143,6 +145,7 @@ export function FinancePage({
               monthlyFeeCents: settingsRow.monthly_fee_cents,
               dueDay: settingsRow.due_day,
               pixKey: settingsRow.pix_key,
+              guestFeeCents: Number(settingsRow.guest_fee_cents ?? 0) || 0,
             }
           : defaultFinanceSettings,
         payments: ((paymentsResult.data ?? []) as PaymentRow[]).map(
@@ -621,7 +624,7 @@ export function FinancePage({
 
       {isAdmin && data && (
         <FinanceSettingsForm
-          key={`${settings.monthlyFeeCents}-${settings.dueDay}-${settings.pixKey ?? ''}`}
+          key={`${settings.monthlyFeeCents}-${settings.dueDay}-${settings.pixKey ?? ''}-${settings.guestFeeCents}`}
           groupId={groupId}
           settings={settings}
           onSaved={() => {
@@ -631,40 +634,6 @@ export function FinancePage({
         />
       )}
     </section>
-  )
-}
-
-function PixKey({ pixKey }: { pixKey: string }) {
-  const [copied, setCopied] = useState(false)
-
-  useEffect(() => {
-    if (!copied) {
-      return
-    }
-
-    const timer = window.setTimeout(() => setCopied(false), 2500)
-    return () => window.clearTimeout(timer)
-  }, [copied])
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(pixKey)
-      setCopied(true)
-    } catch {
-      setCopied(false)
-    }
-  }
-
-  return (
-    <div className="finance-pix">
-      <span>
-        <small>Chave Pix do grupo</small>
-        <strong>{pixKey}</strong>
-      </span>
-      <button type="button" onClick={() => void handleCopy()}>
-        {copied ? 'Copiada!' : 'Copiar'}
-      </button>
-    </div>
   )
 }
 
@@ -824,6 +793,9 @@ function FinanceSettingsForm({
   )
   const [dueDay, setDueDay] = useState(String(settings.dueDay))
   const [pixKey, setPixKey] = useState(settings.pixKey ?? '')
+  const [guestFee, setGuestFee] = useState(
+    settings.guestFeeCents > 0 ? centsToInput(settings.guestFeeCents) : '',
+  )
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -834,6 +806,13 @@ function FinanceSettingsForm({
 
     if (cents === null) {
       setError('Valor da mensalidade inválido. Ex.: 90,00')
+      return
+    }
+
+    const guestCents = guestFee.trim() ? parseBrlToCents(guestFee) : 0
+
+    if (guestCents === null) {
+      setError('Valor do avulso inválido. Ex.: 20,00')
       return
     }
 
@@ -863,6 +842,19 @@ function FinanceSettingsForm({
       return
     }
 
+    if (guestCents !== settings.guestFeeCents) {
+      const { error: guestError } = await supabase.rpc('admin_set_guest_fee', {
+        target_group_id: groupId,
+        new_guest_fee_cents: guestCents,
+      })
+
+      if (guestError) {
+        console.error('Erro ao salvar o valor do avulso:', guestError)
+        setError(supabaseErrorMessage('salvar o valor do avulso', guestError))
+        return
+      }
+    }
+
     onSaved()
   }
 
@@ -886,6 +878,18 @@ function FinanceSettingsForm({
             placeholder="Ex.: 90,00"
             value={fee}
             onChange={(event) => setFee(event.target.value)}
+          />
+        </label>
+
+        <label>
+          Avulso por jogo (R$) <span className="optional-label">(vazio = não cobra)</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="Ex.: 20,00"
+            value={guestFee}
+            onChange={(event) => setGuestFee(event.target.value)}
           />
         </label>
 

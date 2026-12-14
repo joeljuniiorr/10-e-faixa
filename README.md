@@ -81,6 +81,7 @@ Funções (RPC) do Supabase usadas pelo app:
 - `add_round_guest` / `remove_round_guest` (mensalista leva até 3 avulsos por rodada; quem levou ou o admin tira até abrir os resultados) e `admin_set_max_players` (vagas por rodada; a lista de espera é calculada no app)
 - `create_group_post`, `delete_group_post`, `admin_pin_group_post`, `toggle_post_reaction`, `mark_group_wall_read` (Mural: recados de até 500 letras, reações, até 3 fixados pelo admin; quem escreveu ou o admin apaga)
 - `admin_update_game_schedule`, `admin_reschedule_round`, `admin_cancel_round`, `admin_restore_round` (Agenda: dia/horário fixo, remarcar até 3 dias da data original, cancelar com motivo e desfazer; `ensure_group_active_round` pula semanas canceladas e a data original de jogo remarcado)
+- `admin_set_guest_fee`, `admin_set_guest_paid` (Avulso paga por jogo: valor no Caixa; "Recebi" lança a entrada no caixa e desmarcar apaga o lançamento; se o avulso sair depois de pagar, o dinheiro fica)
 - `admin_save_finance_settings`, `admin_set_monthly_payment`, `admin_add_cash_entry`, `admin_delete_cash_entry` (Caixa: só o admin muda; todo o grupo enxerga mensalidades e movimentações)
 - `admin_add_match_event`, `admin_remove_match_event`, `admin_control_live_clock`, `admin_finish_live_match` (jogo ao vivo: admin lança gols, assistências, gols contra e defesas; o apito final grava placar e estatísticas)
 - `get_player_round_history` (evolução do jogador rodada a rodada; nota só depois que a avaliação fecha e com 3+ notas)

@@ -105,3 +105,15 @@ describe('lista com avulsos', () => {
     expect(text).toContain('Vagas: 18/18')
   })
 })
+
+describe('valor do avulso', () => {
+  it('avisa quanto o avulso paga e o horário real', () => {
+    const text = buildAttendanceShareText(
+      { groupName: 'Futebol da Raça', roundDateLabel: 'Quarta, 23/12', roundTimeLabel: '19h30' },
+      [],
+      { playing: ['Zé'], waitlist: [], filled: 10, maxPlayers: 18, feeLabel: 'R$ 20,00' },
+    )
+    expect(text).toContain('Quarta, 23/12 · 19h30')
+    expect(text).toContain('Avulso paga R$ 20,00 por jogo')
+  })
+})

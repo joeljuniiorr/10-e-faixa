@@ -98,6 +98,8 @@ export type GuestShareInfo = {
   waitlist: string[]
   filled: number
   maxPlayers: number
+  /** Ex.: "R$ 20,00" quando o avulso paga por jogo. */
+  feeLabel?: string
 }
 
 export function buildAttendanceShareText(
@@ -141,6 +143,10 @@ export function buildAttendanceShareText(
 
   if (guests) {
     lines.push(`Vagas: ${guests.filled}/${guests.maxPlayers}`)
+
+    if (guests.feeLabel) {
+      lines.push(`Avulso paga ${guests.feeLabel} por jogo`)
+    }
   }
 
   if (context.appUrl) {
